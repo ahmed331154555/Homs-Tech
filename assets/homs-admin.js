@@ -4,7 +4,7 @@ let data = {};
 let loading = false;
 let autoSaveTimer = null;
 let autoSaveAgain = false;
-let currentPage = (()=>{try{return localStorage.getItem("homsAdminCurrentPage")||"general";}catch{return "general";}})();
+let currentPage = (()=>{try{return localStorage.getItem("homsAdminCurrentPage")||"overview";}catch{return "overview";}})();
 let currentUser = {username:"",role:"admin",permissions:[]};
 let selectedBuybackBrandId = "";
 let buybackSearch = "";
@@ -19,7 +19,7 @@ const deletingBuybackOrderIds = new Set();
 const deletingWebshopOrderIds = new Set();
 
 const PAGE_PERMISSIONS = {
-  "all-orders":"orders.view","live-chat":"orders.view",
+  overview:"orders.view","all-orders":"orders.view","live-chat":"orders.view",
   general:"general.view",services:"services.view",repair:"site.save",phones:"phones.view",shop:"site.save",discounts:"site.save","easy-unlocker":"site.save","eu-requests":"site.save",categories:"categories.view",
 why:"why.view",customers:"customers.view",orders:"orders.view","repair-requests":"orders.view",
   "webshop-orders":"webshop_orders.view","invoices":"site.save","order-settings":"site.save",search:"search",admins:"admins.manage",
@@ -50,7 +50,7 @@ function canEditCurrentPage(){
   return canEditSite();
 }
 function firstAllowedPage(){
-  const pages=["general","services","repair","phones","shop","discounts","buyback","buyback-orders","categories","why","customers","orders","repair-requests","webshop-orders","emails","invoices","inventory","partners","device-register","search","admins"];
+  const pages=["overview","general","services","repair","phones","shop","discounts","buyback","buyback-orders","categories","why","customers","orders","repair-requests","webshop-orders","emails","invoices","inventory","partners","device-register","search","admins"];
   return pages.find(p=>hasPermission(PAGE_PERMISSIONS[p]))||null;
 }
 function applyPermissionUI(){

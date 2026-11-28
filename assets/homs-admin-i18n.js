@@ -37,6 +37,19 @@
     "Beheer & instellingen": "الإدارة والإعدادات", "Zoeken": "بحث", "Admins": "المشرفون",
     "Uitloggen": "تسجيل الخروج", "Telefoonbestellingen": "طلبات الهواتف",
     "Shop": "المتجر", "Inkoop": "الشراء من الزبائن", "Repair": "التصليح",
+    // overview
+    "Overzicht": "نظرة عامة", "Alles wat vandaag aandacht nodig heeft.": "كل ما يحتاج انتباهك اليوم.",
+    "Vraagt uw aandacht": "يحتاج انتباهك", "Aanvragen per maand": "الطلبات حسب الشهر",
+    "Populairste reparaties": "أكثر التصليحات طلباً", "Laatste aanvragen": "آخر الطلبات",
+    "nieuwe reparatieaanvragen": "طلبات تصليح جديدة",
+    "klanten akkoord met offerte, klaar om te repareren": "زبائن وافقوا على العرض، جاهزة للتصليح",
+    "betaalde bestellingen om te verzenden": "طلبات مدفوعة بانتظار الشحن",
+    "inkoopaanvragen om te beoordelen": "طلبات شراء بانتظار التقييم", "open chatgesprekken": "محادثات مفتوحة",
+    "Open reparaties": "تصليحات مفتوحة", "Bestellingen (30 dagen)": "الطلبات (30 يوم)",
+    "Omzet (30 dagen)": "الإيرادات (30 يوم)", "Inkoopaanvragen": "طلبات الشراء", "Open chats": "محادثات مفتوحة",
+    "alleen betaald": "المدفوعة فقط", "wachten op actie": "بانتظار إجراء", "webshop": "المتجر",
+    "Alles is bijgewerkt. Er is nu niets dat aandacht nodig heeft. ✓": "كل شي محدّث. ما في شي يحتاج انتباه حالياً. ✓",
+    "Nog geen gegevens.": "لا توجد بيانات بعد.", "Nog geen aanvragen.": "لا توجد طلبات بعد.",
     // login
     "Admin login": "تسجيل دخول المشرف", "Log in om de website te beheren.": "سجّل الدخول لإدارة الموقع.",
     "Gebruikersnaam": "اسم المستخدم", "Wachtwoord": "كلمة المرور", "Inloggen": "دخول",
@@ -151,6 +164,7 @@
     [/^(\d+) berichten$/, function (m) { return m[1] + " رسائل"; }],
     [/^Offerte verstuurd per e-mail op (.+) · € (.+)$/, function (m) { return "تم إرسال عرض السعر بالبريد في " + m[1] + " · € " + m[2]; }],
     [/^Statusupdate per e-mail verzonden: (.+)$/, function (m) { return "تم إرسال تحديث الحالة بالبريد: " + m[1]; }],
+    [/^(\d+) in totaal$/, function (m) { return m[1] + " بالمجموع"; }],
     [/^Status: (.+)$/, function (m) { return "الحالة: " + (D[m[1]] || m[1]); }]
   ];
 
