@@ -1,0 +1,60 @@
+/* HOMS TECH admin: "Tiger" look on the HOMS blue brand.
+ * One small override layer (loaded last): tokens, sidebar, header, buttons,
+ * fields, badges, cards and dialogs. Colours come from the variables below, so
+ * the whole admin can be re-themed from this one block. */
+:root{
+  --tg-bg:#f4f6fa;--tg-card:#fff;--tg-ink:#14181f;--tg-mut:#5f6673;--tg-line:#e3e8ef;--tg-soft:#eef2f7;
+  --tg-ac:#2563eb;--tg-ac2:#1d4ed8;--tg-ac-soft:#e8f0ff;--tg-dk:#14181f;--tg-dk2:#222833;
+  --tg-ok:#16935a;--tg-warn:#c98700;--tg-bad:#d23b3b;--tg-info:#2f6fd6;
+  --tg-r-card:14px;--tg-r-ctl:10px;
+  --tg-shadow:0 1px 2px #0000000d,0 6px 20px #0000000a;
+  --tg-focus:0 0 0 4px rgba(37,99,235,.16);
+}
+html body{background:var(--tg-bg);color:var(--tg-ink)}
+
+/* header */
+html body .topbar{background:#fff;border-bottom:1px solid var(--tg-line);box-shadow:none}
+html body .topbar .logo::after{content:"Beheer";display:inline-block;margin-inline-start:10px;padding:3px 10px;border-radius:999px;background:var(--tg-dk);color:#fff;font-size:12px;font-weight:700;line-height:1.4;letter-spacing:.02em;vertical-align:middle}
+@media(max-width:640px){html body .topbar .logo::after{display:none}}
+html[lang=ar] body .topbar .logo::after{content:"لوحة الإدارة"}
+
+/* sidebar: dark selected item, accent icon */
+html body #adminNav .nav-btn{border-radius:var(--tg-r-ctl);color:var(--tg-ink);font-weight:600;transition:background .15s,color .15s}
+html body #adminNav .nav-btn:hover{background:var(--tg-soft)}
+html body #adminNav .nav-btn.active,html body #adminNav .nav-btn[aria-current=page]{background:var(--tg-dk)!important;color:#fff!important;box-shadow:none!important}
+html body #adminNav .nav-btn.active svg,html body #adminNav .nav-btn.active .nav-ico,html body #adminNav .nav-btn[aria-current=page] svg{color:#8fb3ff!important;stroke:#8fb3ff!important}
+html body #adminNav .admin-nav-section{color:var(--tg-mut);letter-spacing:.08em}
+
+/* cards */
+html body #dashboard .section,html body #dashboard .order-card,html body #dashboard .ov-card{border-radius:var(--tg-r-card);border-color:var(--tg-line);box-shadow:var(--tg-shadow)}
+
+/* buttons: bold, at least 44px; small ones 36px */
+html body .btn{min-height:44px;border-radius:var(--tg-r-ctl);font-weight:700;letter-spacing:0}
+html body .btn.btn-sm,html body .btn-small,html body .order-actions .btn{min-height:36px}
+html body .btn-blue,html body .btn-primary{background:var(--tg-ac);border-color:var(--tg-ac);color:#fff}
+html body .btn-blue:hover,html body .btn-primary:hover{background:var(--tg-ac2);border-color:var(--tg-ac2)}
+html body .btn-light{background:transparent;border:1px solid var(--tg-line);color:var(--tg-ink)}
+html body .btn-light:hover{background:var(--tg-soft)}
+html body .btn-dark{background:var(--tg-dk);border-color:var(--tg-dk);color:#fff}
+html body .btn-green{background:var(--tg-ok);border-color:var(--tg-ok);color:#fff}
+html body .btn-red{background:var(--tg-bad);border-color:var(--tg-bad);color:#fff}
+html body .btn:focus-visible,html body .nav-btn:focus-visible{outline:none;box-shadow:var(--tg-focus)}
+
+/* fields: 16px (no iOS zoom), accent focus ring */
+html body #dashboard input:not([type=checkbox]):not([type=radio]):not([type=range]),html body #dashboard select,html body #dashboard textarea,html body .login input{font-size:16px;border:1px solid var(--tg-line);border-radius:var(--tg-r-ctl);background:#fff;color:var(--tg-ink)}
+html body #dashboard input:not([type=checkbox]):not([type=radio]):not([type=range]),html body #dashboard select{min-height:44px}
+html body #dashboard input:focus,html body #dashboard select:focus,html body #dashboard textarea:focus,html body .login input:focus{outline:none;border-color:var(--tg-ac);box-shadow:var(--tg-focus)}
+html body #dashboard label{font-weight:600;color:var(--tg-ink)}
+html body #dashboard .small,html body #dashboard small{color:var(--tg-mut)}
+
+/* status pills in order cards */
+html body #dashboard .repair-request-summary-status,html body #dashboard .order-status-pill{border-radius:999px;font-weight:700}
+
+/* modal dialogs */
+html body #orderDetailsModal>div{border-radius:18px;box-shadow:0 24px 64px rgba(15,23,42,.35)}
+
+/* login */
+html body .login{border-radius:var(--tg-r-card);border:1px solid var(--tg-line);box-shadow:var(--tg-shadow)}
+
+/* dashboard background fills the window */
+html body #dashboard{background:var(--tg-bg);min-height:100vh}
