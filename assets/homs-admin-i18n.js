@@ -37,6 +37,8 @@
     "Beheer & instellingen": "الإدارة والإعدادات", "Zoeken": "بحث", "Admins": "المشرفون",
     "Uitloggen": "تسجيل الخروج", "Telefoonbestellingen": "طلبات الهواتف",
     "Shop": "المتجر", "Inkoop": "الشراء من الزبائن", "Repair": "التصليح",
+    // app bar
+    "Chat": "محادثة", "Orders": "الطلبات", "Menu": "القائمة", "Snelle navigatie": "تنقّل سريع",
     // overview
     "Overzicht": "نظرة عامة", "Alles wat vandaag aandacht nodig heeft.": "كل ما يحتاج انتباهك اليوم.",
     "Vraagt uw aandacht": "يحتاج انتباهك", "Aanvragen per maand": "الطلبات حسب الشهر",
