@@ -38,6 +38,7 @@ const ADMIN_PERMISSION_LABELS = {
 "site.save":"Websitegegevens opslaan","search":"Admin zoeken","admins.manage":"Admins beheren"
 };
 
+function pageAllowed(page){return page==="settings-hub"||hasPermission(PAGE_PERMISSIONS[page]||"");}
 function hasPermission(p){return currentUser.role==="superadmin"||currentUser.permissions.includes("*")||currentUser.permissions.includes(p)||(["buyback_orders.delete","webshop_orders.delete"].includes(p)&&currentUser.permissions.includes("site.save"));}
 function canEditSite(){return hasPermission("site.save");}
 function canEditCurrentPage(){
@@ -129,7 +130,7 @@ document.getElementById("liveChatCloseBtn")?.addEventListener("click",async e=>{
 function showPage(page){
   if(["orders","repair-requests","webshop-orders","buyback-orders"].includes(page))page="all-orders";
   const unifiedOrdersAllowed=page==="all-orders"&&(hasPermission("orders.view")||hasPermission("webshop_orders.view")||hasPermission("buyback_orders.view"));
-  if(!unifiedOrdersAllowed&&!hasPermission(PAGE_PERMISSIONS[page]||""))page=firstAllowedPage();
+  if(!unifiedOrdersAllowed&&!pageAllowed(page))page=firstAllowedPage();
   if(!page)return;
   if(currentPage==="live-chat"&&page!=="live-chat")stopLiveChatPolling();
   currentPage=page;
@@ -223,7 +224,7 @@ function showDashboard(){
   document.getElementById("dashboard").style.display="block";
   document.getElementById("logoutBtn").style.display="block";
   document.getElementById("adminNav").style.display="block";
-  if(!hasPermission(PAGE_PERMISSIONS[currentPage]||""))currentPage=firstAllowedPage()||"general";
+  if(!pageAllowed(currentPage))currentPage=firstAllowedPage()||"general";
   // Build the unified orders workspace before the large site-catalog request.
   // This lets the selected orders tab render and fetch its own data immediately.
   try{setupUnifiedOrdersAdmin();}catch(error){console.error("[HOMS TECH] Orders workspace initialization failed:",error);}

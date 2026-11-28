@@ -40,6 +40,14 @@
     // app bar
     "Chat": "محادثة", "Orders": "الطلبات", "Menu": "القائمة", "Snelle navigatie": "تنقّل سريع",
     // overview
+    "Dashboard": "لوحة التحكم", "Welkom": "أهلاً", "Beheer je winkel, reparaties, producten en bestellingen.": "أدِر متجرك وتصليحاتك ومنتجاتك وطلباتك.",
+    "Vernieuwen": "تحديث", "↻ Vernieuwen": "↻ تحديث", "Bestellingen": "الطلبات", "Reparaties (open)": "التصليحات (مفتوحة)", "Omzet (30 dagen)": "الإيرادات (30 يوم)",
+    "Klanten": "الزبائن", "geregistreerd": "مسجّلين", "Omzet": "الإيرادات", "(laatste 30 dagen)": "(آخر 30 يوم)", "Verkoop per categorie": "المبيعات حسب الفئة",
+    "Recente bestellingen": "آخر الطلبات", "Recente reparaties": "آخر التصليحات", "Alles bekijken →": "عرض الكل ←", "Telefoons": "الهواتف", "Reparaties": "التصليحات",
+    "Inkoop": "الشراء", "Shop": "المتجر", "aanvragen": "طلبات", "Apparaat": "الجهاز", "Klant": "الزبون", "Bedrag": "المبلغ", "Nog geen gegevens.": "ما في بيانات بعد.",
+    "Nog geen aanvragen in de laatste 30 dagen.": "ما في طلبات خلال آخر 30 يوم.", "Alles is bijgewerkt. Er is nu niets dat aandacht nodig heeft. ✓": "كل شي محدّث. ما في شي بحاجة لانتباهك هلق ✓",
+    "Telefoonbestellingen": "طلبات الهواتف", "Shop bestellingen": "طلبات المتجر", "E-mail": "البريد", "Producten": "المنتجات", "Prijzen": "الأسعار", "Voorraad": "المخزون",
+    "Facturen": "الفواتير", "Marketing": "التسويق", "Instellingen": "الإعدادات", "Live Chat": "الدردشة المباشرة",
     "Overzicht": "نظرة عامة", "Alles wat vandaag aandacht nodig heeft.": "كل ما يحتاج انتباهك اليوم.",
     "Vraagt uw aandacht": "يحتاج انتباهك", "Aanvragen per maand": "الطلبات حسب الشهر",
     "Populairste reparaties": "أكثر التصليحات طلباً", "Laatste aanvragen": "آخر الطلبات",
