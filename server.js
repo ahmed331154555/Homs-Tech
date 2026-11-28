@@ -1356,6 +1356,14 @@ app.post("/api/login", async (req, res) => {
     const username = String(req.body?.username || "").trim();
     const password = String(req.body?.password || "");
 
+    // Per-account limit too, so a botnet spread over many IPs cannot guess one password.
+    if (username && !checkAuthLoginRateLimit("admin-user", username.toLowerCase())) {
+      return res.status(429).json({
+        error:
+          "Te veel inlogpogingen voor dit account. Wacht 15 minuten en probeer het opnieuw.",
+      });
+    }
+
     if (
       username === String(process.env.ADMIN_USERNAME || "") &&
       password === String(process.env.ADMIN_PASSWORD || "")
