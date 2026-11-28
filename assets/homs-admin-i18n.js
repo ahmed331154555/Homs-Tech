@@ -26,7 +26,7 @@
     "Diensten": "الخدمات", "Reparatiepagina": "صفحة التصليح",
     "Producten & voorraad": "المنتجات والمخزون",
     "Telefoons & prijzen": "الهواتف والأسعار", "Shop producten": "منتجات المتجر",
-    "Kortingen": "الخصومات", "Aanvragen": "الطلبات", "Easy Unlocker": "Easy Unlocker",
+    "Kortingen": "الخصومات", "Aanvragen": "الطلبات",
     "Voorraad & magazijn": "المخزون والمستودع", "Partners": "الشركاء",
     "Toestelregister": "سجل الأجهزة", "Uw toestel verkopen": "بيع جهازك",
     "Waarom HOMS TECH": "لماذا HOMS TECH",

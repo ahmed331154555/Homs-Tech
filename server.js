@@ -33,15 +33,7 @@ const { registerAdminInvoiceRoutes } = require("./routes/admin-invoices");
 const { registerAdminInventoryRoutes } = require("./routes/admin-inventory");
 const { registerAdminDiscountRoutes } = require("./routes/admin-discounts");
 const { registerAdminEmailRoutes } = require("./routes/admin-emails");
-const {
-  registerAdminEasyUnlockerRoutes,
-  ensureEasyUnlockerSchema,
-} = require("./routes/admin-easy-unlocker");
 const { buildSitemapXml } = require("./utils/sitemap");
-const {
-  registerEasyUnlockerPublicRoutes,
-  ensureEasyUnlockerRequestSchema,
-} = require("./routes/easy-unlocker-public");
 const {
   registerRepairTrackingRoutes,
   ensureRepairTrackingSchema,
@@ -280,6 +272,7 @@ const REMOVED_PAGES = new Set([
   "/firmware.html",
   "/gsm-home.html",
   "/gsm-services.html",
+  "/services.html",
   "/used.html",
 ]);
 app.use((req, res, next) => {
@@ -294,18 +287,13 @@ app.use((req, res, next) => {
 // Falls back to the static file when the database cannot be read.
 app.get("/sitemap.xml", async (req, res) => {
   try {
-    const [settings, shop, services] = await Promise.all([
+    const [settings, shop] = await Promise.all([
       queryWithConnectionRetry(
         "SELECT data->'phones' AS phones, data->'shopProducts' AS shop_products FROM site_settings WHERE id = 1",
         [],
         3,
       ),
       queryWithConnectionRetry(SHOP_ENABLED_SQL, [], 3),
-      queryWithConnectionRetry(
-        "SELECT 1 FROM eu_services WHERE published = TRUE AND in_catalog = TRUE LIMIT 1",
-        [],
-        3,
-      ).catch(() => ({ rows: [] })),
     ]);
     const row = settings.rows[0] || {};
     res.set("Cache-Control", "public, max-age=3600");
@@ -314,7 +302,6 @@ app.get("/sitemap.xml", async (req, res) => {
         phones: row.phones,
         shopProducts: row.shop_products,
         shopEnabled: !shop.rows.length || shop.rows[0].enabled !== false,
-        hasServices: services.rows.length > 0,
       }),
     );
   } catch (error) {
@@ -596,17 +583,6 @@ registerBenefitsStripRoutes(app, {
   queryWithConnectionRetry,
 });
 registerAdminDiscountRoutes(app, {
-  requirePermission,
-  queryWithConnectionRetry,
-});
-
-registerAdminEasyUnlockerRoutes(app, {
-  requirePermission,
-  queryWithConnectionRetry,
-  pool,
-});
-
-registerEasyUnlockerPublicRoutes(app, {
   requirePermission,
   queryWithConnectionRetry,
 });
@@ -2068,8 +2044,6 @@ registerSupplierPhonesRoutes(app);
 initializeDatabaseWithRetry(async () => {
   await initializeDatabaseSchema(pool);
   await customerReviewRoutes.ensureCustomerReviewSchema(pool);
-  await ensureEasyUnlockerSchema(pool);
-  await ensureEasyUnlockerRequestSchema(pool);
   await ensureRepairTrackingSchema(pool);
   try {
     await getPublicBuybackCatalog();

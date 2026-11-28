@@ -149,24 +149,6 @@
         <button
           type="button"
           class="nav-btn"
-          data-page="eu-requests"
-          data-permission="site.save"
-          onclick="showPage('eu-requests')"
-        >
-          📨 Aanvragen <span class="eu-badge" id="euReqBadge" hidden></span>
-        </button>
-        <button
-          type="button"
-          class="nav-btn"
-          data-page="easy-unlocker"
-          data-permission="site.save"
-          onclick="showPage('easy-unlocker')"
-        >
-          🔓 Easy Unlocker
-        </button>
-        <button
-          type="button"
-          class="nav-btn"
           data-page="inventory"
           data-permission="site.save"
           onclick="showPage('inventory')"
@@ -899,84 +881,6 @@
               role="status"
               aria-live="polite"
             ></p>
-          </div>
-        </section>
-
-        <!-- EASY UNLOCKER -->
-        <section
-          class="section admin-page"
-          id="page-easy-unlocker"
-          data-permission="site.save"
-        >
-          <div class="section-head">
-            <div>
-              <h2>🔓 Easy Unlocker</h2>
-              <p>
-                Diensten van de leverancier. Alles staat standaard verborgen:
-                jij kiest wat je wilt aanbieden. Er wordt niets besteld of
-                betaald via deze pagina.
-              </p>
-            </div>
-          </div>
-          <div class="eu-wrap">
-            <div class="eu-toolbar">
-              <label class="btn btn-light eu-file">
-                ⬆️ Catalogus uploaden (products.json)
-                <input type="file" id="euFile" accept="application/json,.json" hidden />
-              </label>
-              <button class="btn btn-light" type="button" id="euSync">🔄 Synchroniseren</button>
-              <button class="btn btn-light" type="button" id="euTest">🔌 Verbinding testen</button>
-            </div>
-            <div class="eu-rate">
-              <label for="euRate">Wisselkoers: 1 USD =</label>
-              <input type="text" id="euRate" inputmode="decimal" placeholder="0,86" aria-label="Wisselkoers USD naar EUR" />
-              <span>EUR</span>
-              <button class="btn btn-light" type="button" id="euRateSave">Opslaan</button>
-              <span class="small">Zonder koers toont de website "Prijs op aanvraag".</span>
-            </div>
-            <p class="small" id="euSummary" role="status" aria-live="polite"></p>
-            <p class="small" id="euStatus" role="status" aria-live="polite"></p>
-            <div class="eu-filters">
-              <input type="search" id="euQuery" placeholder="Zoek dienst…" aria-label="Zoek dienst" />
-              <select id="euCategory" aria-label="Categorie"><option value="">Alle categorieën</option></select>
-              <select id="euPublished" aria-label="Status">
-                <option value="">Alle</option>
-                <option value="1">Gekozen</option>
-                <option value="0">Niet gekozen</option>
-              </select>
-            </div>
-            <div id="euList"></div>
-            <div class="eu-pager">
-              <button class="btn btn-light" type="button" id="euPrev">← Vorige</button>
-              <span id="euPage" class="small"></span>
-              <button class="btn btn-light" type="button" id="euNext">Volgende →</button>
-            </div>
-          </div>
-        </section>
-
-        <section
-          class="section admin-page"
-          id="page-eu-requests"
-          data-permission="site.save"
-        >
-          <div class="section-head">
-            <div>
-              <h2>📨 Aanvragen van klanten</h2>
-              <p>
-                Aanvragen via de pagina Digitale diensten. Neem contact op met
-                de klant, ontvang de betaling en voer de dienst zelf uit.
-              </p>
-            </div>
-          </div>
-          <div class="eu-wrap">
-            <div class="eu-tabs" id="euReqTabs" role="tablist"></div>
-            <p class="small" id="euReqStatus" role="status" aria-live="polite"></p>
-            <div id="euReqList" class="eu-reqlist"></div>
-            <div class="eu-pager">
-              <button class="btn btn-light" type="button" id="euReqPrev">← Vorige</button>
-              <span id="euReqPage" class="small"></span>
-              <button class="btn btn-light" type="button" id="euReqNext">Volgende →</button>
-            </div>
           </div>
         </section>
 
@@ -2726,14 +2630,12 @@
       </div>
     </div>
 
-    <script src="../assets/homs-admin.js?v=20261128-sh4" defer></script>
-    <script src="../assets/homs-admin-easy-unlocker.js?v=20261126-eu6" defer></script>
+    <script src="../assets/homs-admin.js?v=20261128-sh5" defer></script>
     <script src="../assets/homs-admin-repair-track.js?v=20261127-rt2" defer></script>
     <script src="../assets/homs-admin-shell.js?v=20261128-sh1" defer></script>
     <script src="../assets/homs-admin-overview.js?v=20261128-ov5" defer></script>
     <script src="../assets/homs-admin-appbar.js?v=20261128-ab2" defer></script>
-    <script src="../assets/homs-admin-i18n.js?v=20261128-i18n6" defer></script>
-    <link rel="stylesheet" href="../assets/homs-admin-easy-unlocker.css?v=20261126-eu6" />
+    <script src="../assets/homs-admin-i18n.js?v=20261128-i18n7" defer></script>
     <link rel="stylesheet" href="../assets/homs-admin-tiger.css?v=20261128-tg5" />
     <link rel="stylesheet" href="../assets/homs-admin-shell.css?v=20261128-sh4" />
     <link rel="manifest" href="/admin/manifest.webmanifest" />

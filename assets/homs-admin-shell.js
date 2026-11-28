@@ -61,8 +61,6 @@
     ["Website", "Voordelenbalk", "Korte voordelen onder de header", "stock", { href: "/admin/benefits-strip.html" }, "site.save"],
     ["Website", "Reviews & beoordelingen", "Klantbeoordelingen beheren", "users", { href: "/admin/reviews.html" }, "orders.view"],
     ["Winkel", "Orderinstellingen", "Betaling, verzending en kosten", "gear", { page: "order-settings" }, "site.save"],
-    ["Winkel", "Aanvragen", "Easy Unlocker aanvragen", "mail", { page: "eu-requests" }, "site.save"],
-    ["Winkel", "Easy Unlocker", "Diensten en prijzen", "box", { page: "easy-unlocker" }, "site.save"],
     ["Winkel", "Partners", "Partners en partnerbestellingen", "users", { page: "partners" }, "site.save"],
     ["Winkel", "Toestelregister", "Geregistreerde toestellen", "phone", { page: "device-register" }, "device_register.view"],
     ["Systeem", "Zoeken", "Zoek klanten en bestellingen", "search", { page: "search" }, "search"],

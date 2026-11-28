@@ -11,7 +11,6 @@ const STATIC_PAGES = [
   "/",
   "/devices.html",
   "/shop.html",
-  "/services.html",
   "/prices.html",
   "/repair.html",
   "/uw-toestel-verkopen.html",
@@ -34,12 +33,10 @@ function buildSitemapUrls({
   phones = [],
   shopProducts = [],
   shopEnabled = true,
-  hasServices = false,
 } = {}) {
   const urls = [];
   for (const path of STATIC_PAGES) {
     if (path === "/shop.html" && !shopEnabled) continue;
-    if (path === "/services.html" && !hasServices) continue;
     urls.push(BASE_URL + path);
   }
 
