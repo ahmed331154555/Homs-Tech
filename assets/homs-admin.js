@@ -6712,9 +6712,9 @@ async function deleteBuybackOrder(id){
 let unifiedOrdersActiveKey="";
 const unifiedOrderCategories=[
   {id:"page-phone-orders",key:"phone-orders",permission:"webshop_orders.view",updatePermission:"webshop_orders.update",icon:"📱",title:"Telefoonbestellingen",description:"Telefoonbestellingen van klanten",loader:()=>loadWebshopOrders()},
-  {id:"page-webshop-orders",key:"webshop-orders",permission:"webshop_orders.view",updatePermission:"webshop_orders.update",icon:"🛍️",title:"Shop",description:"Bestellingen uit de HOMS TECH webshop",loader:()=>loadWebshopOrders()},
+  {id:"page-webshop-orders",key:"webshop-orders",permission:"webshop_orders.view",updatePermission:"webshop_orders.update",icon:"🛍️",title:"Shop bestellingen",description:"Bestellingen uit de HOMS TECH webshop",loader:()=>loadWebshopOrders()},
   {id:"page-buyback-orders",key:"buyback-orders",permission:"buyback_orders.view",updatePermission:"buyback_orders.update",icon:"📥",title:"Inkoop",description:"Telefoons die klanten aan HOMS TECH verkopen",loader:()=>loadBuybackOrders()},
-  {id:"page-repair-requests",key:"repair-requests",permission:"orders.view",updatePermission:"orders.update",icon:"🔧",title:"Repair",description:"Reparatie- en prijsaanvragen",loader:()=>loadOrders()}
+  {id:"page-repair-requests",key:"repair-requests",permission:"orders.view",updatePermission:"orders.update",icon:"🔧",title:"Reparaties",description:"Reparatie- en prijsaanvragen",loader:()=>loadOrders()}
 ];
 function showUnifiedOrderSection(key,shouldLoad=true){
   const category=unifiedOrderCategories.find(item=>item.key===key&&hasPermission(item.permission));
