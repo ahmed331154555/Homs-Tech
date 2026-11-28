@@ -16,9 +16,12 @@ const {
   sanitizeDevicesCatalogData,
   sanitizeCartStockData,
 } = require("./utils/catalog-sanitizers");
+const { securityHeaders, sameOriginGuard } = require("./utils/security");
 const app = express();
 // Render runs the app behind one trusted reverse proxy; use its client IP for rate limits.
 app.set("trust proxy", 1);
+app.use(securityHeaders({ production: process.env.NODE_ENV === "production" }));
+app.use(sameOriginGuard());
 const { registerAdminOrderRoutes } = require("./routes/admin-orders");
 const {
   registerAdminWebshopOrderRoutes,
