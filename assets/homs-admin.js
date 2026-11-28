@@ -238,8 +238,9 @@ async function login(){
   status.className="status info";
   status.textContent="Inloggen...";
   try{
-    const r=await fetch("/api/login",{method:"POST",headers:{"Content-Type":"application/json"},credentials:"same-origin",cache:"no-store",body:JSON.stringify({username,password})});
+    const r=await fetch("/api/login",{method:"POST",headers:{"Content-Type":"application/json"},credentials:"same-origin",cache:"no-store",body:JSON.stringify({username,password,code:(document.getElementById("loginCode")||{}).value||""})});
     const x=await r.json().catch(()=>({}));
+    if(x&&x.needs_code){const f=document.getElementById("loginCodeField");if(f){f.hidden=false;document.getElementById("loginCode").focus();}}
     if(!r.ok)throw new Error(x.error||("Inloggen mislukt (HTTP "+r.status+")"));
     await loadCurrentUser();
     status.className="status success";

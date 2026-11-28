@@ -84,6 +84,7 @@ const {
   checkRepairRequestRateLimit,
 } = require("./utils/repair-request-rate-limit");
 const { checkAuthLoginRateLimit } = require("./utils/auth-login-rate-limit");
+const { verifyTotp } = require("./utils/totp");
 const { startMemoryMonitor } = require("./utils/memory-monitor");
 const {
   resolveRepairRequestCustomerId,
@@ -1368,6 +1369,23 @@ app.post("/api/login", async (req, res) => {
       username === String(process.env.ADMIN_USERNAME || "") &&
       password === String(process.env.ADMIN_PASSWORD || "")
     ) {
+      // Optional 2FA for the owner account: set ADMIN_TOTP_SECRET (base32) on Render.
+      const totpSecret = String(process.env.ADMIN_TOTP_SECRET || "").trim();
+      if (totpSecret) {
+        const code = String(req.body?.code || "");
+        if (!code) {
+          return res.status(401).json({
+            error: "Voer de 6-cijferige code uit je authenticator-app in.",
+            needs_code: true,
+          });
+        }
+        if (!verifyTotp(totpSecret, code)) {
+          return res.status(401).json({
+            error: "Onjuiste code. Probeer het opnieuw.",
+            needs_code: true,
+          });
+        }
+      }
       const user = getSuperAdminUser(username);
       const token = jwt.sign(user, process.env.JWT_SECRET, { expiresIn: "7d" });
       res.cookie("token", token, {

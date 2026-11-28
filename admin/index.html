@@ -314,6 +314,19 @@
         />
       </div>
 
+      <div class="field" id="loginCodeField" hidden>
+        <label for="loginCode">Verificatiecode (2FA)</label>
+        <input
+          id="loginCode"
+          name="code"
+          type="text"
+          inputmode="numeric"
+          autocomplete="one-time-code"
+          maxlength="6"
+          placeholder="123456"
+        />
+      </div>
+
       <button
         type="button"
         class="btn btn-green"
@@ -2713,7 +2726,7 @@
       </div>
     </div>
 
-    <script src="../assets/homs-admin.js?v=20261128-sh3" defer></script>
+    <script src="../assets/homs-admin.js?v=20261128-sh4" defer></script>
     <script src="../assets/homs-admin-easy-unlocker.js?v=20261126-eu6" defer></script>
     <script src="../assets/homs-admin-repair-track.js?v=20261127-rt2" defer></script>
     <script src="../assets/homs-admin-shell.js?v=20261128-sh1" defer></script>
