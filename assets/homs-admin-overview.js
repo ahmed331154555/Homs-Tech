@@ -146,13 +146,13 @@
     defs.appendChild(grad);
     for (var g = 0; g <= top; g += step) {
       add("line", { x1: L, x2: W - R, y1: y(g), y2: y(g), stroke: "#e8edf5", "stroke-width": 1 });
-      add("text", { x: L - 8, y: y(g) + 4, "text-anchor": "end", "font-size": 11, fill: "#7b8798" }, money(g));
+      add("text", { x: L - 8, y: y(g) + 4, "text-anchor": "end", direction: "ltr", "font-size": 11, fill: "#7b8798" }, money(g));
     }
     var pts = days.map(function (p, i) { return x(i) + "," + y(p.v); });
     add("polygon", { points: L + "," + y(0) + " " + pts.join(" ") + " " + x(29) + "," + y(0), fill: "url(#ovGrad)" });
     add("polyline", { points: pts.join(" "), fill: "none", stroke: "#2563eb", "stroke-width": 2.5, "stroke-linejoin": "round", "stroke-linecap": "round" });
     days.forEach(function (p, i) {
-      if (i % 5 === 0 || i === 29) add("text", { x: x(i), y: H - 8, "text-anchor": i === 29 ? "end" : "middle", "font-size": 11, fill: "#7b8798" }, dayLabel(p.d));
+      if (i % 5 === 0 || i === 29) add("text", { x: x(i), y: H - 8, "text-anchor": i === 29 ? "end" : "middle", direction: "ltr", "font-size": 11, fill: "#7b8798" }, dayLabel(p.d));
       var hit = add("circle", { cx: x(i), cy: y(p.v), r: 9, fill: "transparent" });
       var t = document.createElementNS(ns, "title");
       t.textContent = dayLabel(p.d) + ": " + money(p.v);

@@ -168,6 +168,7 @@
 
   // Dynamic text (counters, dates in sentences).
   var RULES = [
+    [/^Welkom, (.+?) 👋$/, function (m) { return "أهلاً " + m[1] + " 👋"; }],
     [/^(\d+) van (\d+) repair request\(s\) zichtbaar$/, function (m) { return m[1] + " من " + m[2] + " طلب تصليح ظاهر"; }],
     [/^Reparatieaanvraag #(\d+)$/, function (m) { return "طلب تصليح #" + m[1]; }],
     [/^(\d+) ongelezen$/, function (m) { return m[1] + " غير مقروءة"; }],
