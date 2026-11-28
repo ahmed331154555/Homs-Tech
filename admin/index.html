@@ -60,52 +60,63 @@
             ✕
           </button>
         </div>
-        <div class="admin-nav-section">Website & pagina's</div>
-        <a
+        <div class="admin-nav-section">Klanten & bestellingen</div>
+        <button
+          type="button"
           class="nav-btn"
-          data-permission="site.save"
-          href="/admin/announcement-bars.html"
-          >📢 Announcement bars</a
-        >
-        <a
-          class="nav-btn"
-          data-permission="site.save"
-          href="/admin/benefits-strip.html"
-          >✓ Voordelenbalk</a
-        >
-        <a
-          class="nav-btn"
+          data-page="live-chat"
           data-permission="orders.view"
-          href="/admin/reviews.html"
-          >⭐ Reviews & beoordelingen</a
+          onclick="showPage('live-chat')"
         >
-        <div class="admin-nav-section">Inhoud beheren</div>
-        <button
-          type="button"
-          class="nav-btn active"
-          data-page="general"
-          data-permission="general.view"
-          onclick="showPage('general')"
-        >
-          🏠 Homepage
+          💬 Live Chat
         </button>
         <button
           type="button"
           class="nav-btn"
-          data-page="services"
-          data-permission="services.view"
-          onclick="showPage('services')"
+          data-page="customers"
+          data-permission="customers.view"
+          onclick="showPage('customers')"
         >
-          🔧 Diensten
+          👥 Klanten
         </button>
         <button
           type="button"
           class="nav-btn"
-          data-page="repair"
+          data-page="emails"
           data-permission="site.save"
-          onclick="showPage('repair')"
+          onclick="showPage('emails')"
         >
-          🛠️ Reparatiepagina
+          ✉️ E-mail inbox
+        </button>
+        <button
+          type="button"
+          class="nav-btn"
+          data-page="invoices"
+          data-permission="site.save"
+          onclick="showPage('invoices')"
+        >
+          🧾 Facturen
+        </button>
+        <button
+          type="button"
+          class="nav-btn nav-orders-parent"
+          data-page="all-orders"
+          aria-expanded="false"
+          aria-controls="ordersSubmenu"
+          onclick="toggleOrdersMenu()"
+        >
+          📋 Alle bestellingen
+          <span class="nav-orders-chevron" aria-hidden="true">⌄</span>
+        </button>
+        <div id="ordersSubmenu" class="nav-orders-submenu" hidden></div>
+        <button
+          type="button"
+          class="nav-btn"
+          data-page="order-settings"
+          data-permission="site.save"
+          onclick="showPage('order-settings')"
+        >
+          📦 Orderinstellingen
         </button>
         <div class="admin-nav-section">Producten & voorraad</div>
         <button
@@ -198,64 +209,53 @@
         >
           ⭐ Waarom HOMS TECH
         </button>
-        <div class="admin-nav-section">Klanten & bestellingen</div>
+        <div class="admin-nav-section">Inhoud beheren</div>
+        <button
+          type="button"
+          class="nav-btn active"
+          data-page="general"
+          data-permission="general.view"
+          onclick="showPage('general')"
+        >
+          🏠 Homepage
+        </button>
         <button
           type="button"
           class="nav-btn"
-          data-page="live-chat"
+          data-page="services"
+          data-permission="services.view"
+          onclick="showPage('services')"
+        >
+          🔧 Diensten
+        </button>
+        <button
+          type="button"
+          class="nav-btn"
+          data-page="repair"
+          data-permission="site.save"
+          onclick="showPage('repair')"
+        >
+          🛠️ Reparatiepagina
+        </button>
+        <div class="admin-nav-section">Website & pagina's</div>
+        <a
+          class="nav-btn"
+          data-permission="site.save"
+          href="/admin/announcement-bars.html"
+          >📢 Announcement bars</a
+        >
+        <a
+          class="nav-btn"
+          data-permission="site.save"
+          href="/admin/benefits-strip.html"
+          >✓ Voordelenbalk</a
+        >
+        <a
+          class="nav-btn"
           data-permission="orders.view"
-          onclick="showPage('live-chat')"
+          href="/admin/reviews.html"
+          >⭐ Reviews & beoordelingen</a
         >
-          💬 Live Chat
-        </button>
-        <button
-          type="button"
-          class="nav-btn"
-          data-page="customers"
-          data-permission="customers.view"
-          onclick="showPage('customers')"
-        >
-          👥 Klanten
-        </button>
-        <button
-          type="button"
-          class="nav-btn"
-          data-page="emails"
-          data-permission="site.save"
-          onclick="showPage('emails')"
-        >
-          ✉️ E-mail inbox
-        </button>
-        <button
-          type="button"
-          class="nav-btn"
-          data-page="invoices"
-          data-permission="site.save"
-          onclick="showPage('invoices')"
-        >
-          🧾 Facturen
-        </button>
-        <button
-          type="button"
-          class="nav-btn nav-orders-parent"
-          data-page="all-orders"
-          aria-expanded="false"
-          aria-controls="ordersSubmenu"
-          onclick="toggleOrdersMenu()"
-        >
-          📋 Alle bestellingen
-          <span class="nav-orders-chevron" aria-hidden="true">⌄</span>
-        </button>
-        <div id="ordersSubmenu" class="nav-orders-submenu" hidden></div>
-        <button
-          type="button"
-          class="nav-btn"
-          data-page="order-settings"
-          data-permission="site.save"
-          onclick="showPage('order-settings')"
-        >
-          📦 Orderinstellingen
-        </button>
         <div class="admin-nav-section">Beheer & instellingen</div>
         <button
           type="button"
