@@ -4070,6 +4070,22 @@ function renderWebshopOrderList(type){
     return (!query||(orderSearchText(order)+" "+itemText).toLowerCase().includes(query))&&(!statusFilter||order.status===statusFilter)&&paymentMatch&&periodMatch;
   });
 
+  if(phone){
+    const tabsHost=document.getElementById("phoneOrderTabs");
+    if(tabsHost){
+      const tabDefs=[["","Alle"],["Nieuw","Nieuw"],["In behandeling","In behandeling"],["Verzonden","Verzonden"],["Voltooid","Voltooid"],["Geannuleerd","Geannuleerd"]];
+      tabsHost.innerHTML=tabDefs.map(([value,labelText])=>{
+        const n=value?orders.filter(order=>order.status===value).length:orders.length;
+        return '<button type="button" class="ht-status-tab'+(statusFilter===value?" is-active":"")+'" data-status="'+esc(value)+'">'+esc(labelText)+' <b>'+n+'</b></button>';
+      }).join("");
+      tabsHost.onclick=event=>{
+        const btn=event.target.closest(".ht-status-tab");
+        if(!btn)return;
+        const select=document.getElementById("phoneOrderStatusFilter");
+        if(select){select.value=btn.dataset.status;renderPhoneOrders();}
+      };
+    }
+  }
   renderOrderSummary(phone?"phoneOrderSummary":"webshopOrderSummary",orders,type);
   const count=document.getElementById(phone?"phoneOrdersStatus":"webshopOrdersStatus");
   const label=phone?"bestelling(en)":"shopbestelling(en)";
@@ -5527,25 +5543,31 @@ async function showWebshopOrderDetails(id){
     }).join(""):'<div class="ht-order-empty-items">Geen productregels beschikbaar voor deze bestelling.</div>';
     const total=Number(order.total||0);
     const subtotal=items.reduce((sum,item)=>sum+Number(item.unitPrice??item.unit_price??item.price??0)*Number(item.qty||item.quantity||1),0);
-    const phoneStatusStages=[
-      {status:"Nieuw",title:"Bestelling geplaatst",description:"De bestelling is succesvol ontvangen."},
-      {status:"In behandeling",title:"In behandeling",description:"De bestelling wordt momenteel verwerkt."},
-      {status:"Verzonden",title:"Verzonden",description:"De bestelling is verzonden naar de klant."},
-      {status:"Voltooid",title:"Voltooid",description:"De bestelling is afgerond."}
-    ];
     const statusHistory=Array.isArray(order.status_history)?order.status_history:[];
-    const statusIndex=phoneStatusStages.findIndex(stage=>stage.status===status);
-    const currentStageIndex=statusIndex>=0?statusIndex:(status==="Geannuleerd"?4:0);
-    const timelineRows=phoneStatusStages.map((stage,index)=>{
-      const events=statusHistory.filter(event=>event.status===stage.status);
-      const event=events.length?events[events.length-1]:null;
-      const isDone=index<currentStageIndex;
-      const isCurrent=index===currentStageIndex;
-      const timestamp=index===0?(event?.created_at||order.created_at):event?.created_at;
-      const formatted=timestamp?formatPhoneOrderDateTime(timestamp):null;
-      const dateLabel=formatted?(formatted.date+(formatted.time?" "+formatted.time:"")):(isCurrent?"Tijdstip niet geregistreerd":(isDone?"Historisch tijdstip niet beschikbaar":"—"));
-      return '<div class="ht-phone-timeline-row '+(isDone?"is-done":(isCurrent?"is-current":""))+'"><span class="ht-phone-timeline-dot">'+(isDone?"✓":(isCurrent?"◷":""))+'</span><span class="ht-phone-timeline-copy"><strong>'+esc(stage.title)+'</strong><small>'+esc(stage.description)+'</small></span><span class="ht-phone-timeline-date">'+esc(dateLabel)+'</span></div>';
-    }).join("")+(status==="Geannuleerd"?'<div class="ht-phone-timeline-row is-current"><span class="ht-phone-timeline-dot">!</span><span class="ht-phone-timeline-copy"><strong>Geannuleerd</strong><small>Deze bestelling is geannuleerd.</small></span><span class="ht-phone-timeline-date">'+(statusHistory.some(event=>event.status==="Geannuleerd")?esc((()=>{const event=statusHistory.filter(item=>item.status==="Geannuleerd").slice(-1)[0];const value=formatPhoneOrderDateTime(event.created_at);return value.date+(value.time?" "+value.time:"");})()):"Tijdstip niet geregistreerd")+'</span></div>':"");
+    const fmtTs=ts=>{if(!ts)return "";const f=formatPhoneOrderDateTime(ts);return f.date+(f.time?" "+f.time:"");};
+    const lastEvent=name=>{const list=statusHistory.filter(event=>event.status===name);return list.length?list[list.length-1]:null;};
+    const wfRank={"Nieuw":0,"In behandeling":1,"Verzonden":2,"Voltooid":3};
+    const wfCancelled=status==="Geannuleerd";
+    const wfReached=wfCancelled?Math.max(0,...Object.keys(wfRank).filter(name=>lastEvent(name)).map(name=>wfRank[name])):(wfRank[status]??0);
+    const wfPayKey=String(order.payment_status||"").trim().toLowerCase();
+    const wfPaid=/^(paid|betaald|completed)$/.test(wfPayKey);
+    const wfPayFailed=/^(failed|mislukt|cancelled|canceled|geannuleerd)$/.test(wfPayKey);
+    const wfRefunded=(Array.isArray(order.refunds)?order.refunds:[]).filter(refund=>refund.status==="Processed");
+    const wfRow=(cls,dot,title,text,when)=>'<div class="ht-phone-timeline-row '+cls+'"><span class="ht-phone-timeline-dot">'+dot+'</span><span class="ht-phone-timeline-copy"><strong>'+esc(title)+'</strong><small>'+esc(text)+'</small></span><span class="ht-phone-timeline-date">'+esc(when||"")+'</span></div>';
+    const wfStage=(rank,title,text)=>{
+      const event=lastEvent(["Nieuw","In behandeling","Verzonden","Voltooid"][rank]);
+      const done=rank<wfReached||(rank===3&&wfReached===3&&!wfCancelled);
+      const current=!wfCancelled&&rank===wfReached&&!done;
+      return wfRow(done?"is-done":(current?"is-current":""),done?"✓":(current?"◷":""),title,text,event?fmtTs(event.created_at):(done?"Tijdstip niet geregistreerd":""));
+    };
+    const timelineRows=
+      wfRow("is-done","✓","Bestelling ontvangen","De bestelling is succesvol geplaatst.",fmtTs(order.created_at))+
+      wfRow(wfPaid?"is-done":(wfPayFailed?"is-current":""),wfPaid?"✓":(wfPayFailed?"!":""),wfPaid?"Betaling bevestigd":(wfPayFailed?"Betaling mislukt":"Wacht op betaling"),wfPaid?("Betaald"+(order.payment_method?" via "+order.payment_method:"")+"."):(wfPayFailed?"De betaling is niet gelukt of geannuleerd.":"De bestelling geldt pas als betaald na bevestiging door de betaalprovider."),"")+
+      wfStage(1,"In behandeling","De bestelling wordt klaargemaakt (picken & verpakken).")+
+      wfStage(2,"Verzonden","De bestelling is verzonden naar de klant.")+
+      wfStage(3,"Afgeleverd & afgerond","De bestelling is bij de klant en afgerond.")+
+      (wfCancelled?wfRow("is-current","!","Geannuleerd","Deze bestelling is geannuleerd.",lastEvent("Geannuleerd")?fmtTs(lastEvent("Geannuleerd").created_at):""):"")+
+      wfRefunded.map(refund=>wfRow("is-done","↩","Terugbetaald","€ "+Number(refund.amount).toFixed(2).replace(".",",")+" terugbetaald"+(refund.method?" ("+refund.method+")":"")+".",fmtTs(refund.processed_at||refund.created_at))).join("");
     const firstPhoneItem=items[0]||{};
     const firstPhoneOptions=firstPhoneItem.options&&typeof firstPhoneItem.options==="object"?firstPhoneItem.options:{};
     const firstPhoneImages=[...resolveOrderItemImages(firstPhoneItem),...(Array.isArray(firstPhoneOptions.images)?firstPhoneOptions.images:[])].filter((value,index,array)=>typeof value==="string"&&value.trim()&&array.indexOf(value)===index).slice(0,5);
@@ -5809,7 +5831,7 @@ async function showWebshopOrderDetails(id){
           <div class="ht-phone-detail-card-body">${phoneNotesMarkup}${phoneNoteForm}</div>
         </section>
 <section class="ht-phone-detail-card" style="margin-bottom:12px">
-          <div class="ht-phone-detail-card-head"><span class="icon">◷</span>Bestelstatus (log)</div>
+          <div class="ht-phone-detail-card-head"><span class="icon">◷</span>Orderstatus (Workflow)</div>
           <div class="ht-phone-timeline">${timelineRows}</div>
         </section>${(Array.isArray(order.refunds)&&order.refunds.length)?'<section class="ht-phone-detail-card" style="margin-bottom:12px"><div class="ht-phone-detail-card-head"><span class="icon">↩</span>Terugbetalingen</div><div class="ht-phone-detail-card-body">'+order.refunds.map(refund=>{const stamp=refund.created_at?formatPhoneOrderDateTime(refund.created_at):null;const state=refund.status==="Processed"?"Terugbetaald":(refund.status==="Pending manual"?"Handmatig uit te voeren":(refund.status==="Processing"?"Wordt verwerkt":"Mislukt"));return '<div class="ht-phone-note-entry"><div class="ht-phone-note-meta">'+esc(state)+' · '+esc(refund.method||"")+' · '+esc(stamp?stamp.date+" "+stamp.time:"")+'</div><strong>'+money(refund.amount)+'</strong><p>'+esc(refund.reason||"")+'</p>'+(refund.status==="Pending manual"&&hasPermission("webshop_orders.update")?'<button type="button" class="btn btn-light" style="margin-top:7px" onclick="completeWebshopManualRefund('+Number(order.id)+','+Number(refund.id)+')">Handmatige terugbetaling bevestigen</button>':'')+'</div>';}).join("")+'</div></section>':""}<div class="ht-phone-detail-actions">${hasPermission("webshop_orders.update")?'<button class="btn btn-light" type="button" onclick="focusPhoneOrderNote()">Notitie</button>':""}${hasPermission("webshop_orders.delete")?'<button class="btn btn-red" type="button" onclick="deleteWebshopOrder('+Number(order.id)+')">Verwijderen</button>':""}<button class="btn btn-light" type="button" onclick="window.print()">Afdrukken</button><button class="btn btn-light" type="button" onclick="closeWebshopOrderDetails()">Sluiten</button></div>
       </div>`;
@@ -5913,6 +5935,15 @@ async function showWebshopOrderDetails(id){
         const actions=document.createElement("section");
         actions.className="ht-phone-dashboard-card ht-phone-dashboard-actions";
         actions.innerHTML='<div class="ht-phone-dashboard-card-head"><span>⇄</span> Snelle acties</div><div class="ht-phone-dashboard-action-list"><button type="button" class="btn btn-light" data-phone-quick-action="label">♧ Verzendlabel (PostNL)</button><button type="button" class="btn btn-light" data-phone-quick-action="print">▤ Bestelling afdrukken</button></div>';
+        const nextStep={"Nieuw":["In behandeling","▶ Naar in behandeling"],"In behandeling":["Verzonden","🚚 Markeer als verzonden"],"Verzonden":["Voltooid","✓ Bestelling afronden"]}[status];
+        if(nextStep&&hasPermission("webshop_orders.update")){
+          const nextBtn=document.createElement("button");
+          nextBtn.type="button";
+          nextBtn.className="btn btn-green ht-phone-next-step";
+          nextBtn.textContent=nextStep[1];
+          nextBtn.addEventListener("click",()=>updateWebshopOrderStatus(Number(order.id),nextStep[0]));
+          actions.querySelector(".ht-phone-dashboard-action-list").prepend(nextBtn);
+        }
         actions.querySelector('[data-phone-quick-action="label"]').addEventListener("click",()=>printWebshopShippingLabel(Number(order.id)));
         actions.querySelector('[data-phone-quick-action="print"]').addEventListener("click",()=>window.print());
         if(product)top.append(product);
@@ -6750,7 +6781,7 @@ function setupUnifiedOrdersAdmin(){
     phoneSection.className="section admin-page";
     phoneSection.id="page-phone-orders";
     phoneSection.dataset.permission="webshop_orders.view";
-    phoneSection.innerHTML='<div id="phoneOrderSummary" class="order-summary phone-order-summary"></div><div class="ht-phone-orders-searchbar"><label class="phone-orders-search" for="phoneOrderSearch"><svg class="ht-phone-search-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m16 16 4.2 4.2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><input id="phoneOrderSearch" type="search" placeholder="Zoek in bestellingen..." oninput="renderPhoneOrders()" aria-label="Zoek telefoonbestellingen"></label><label class="ht-phone-orders-filter" for="phoneOrderStatusFilter"><select id="phoneOrderStatusFilter" onchange="renderPhoneOrders()" aria-label="Filter op status"><option value="">Status: Alle</option><option value="Nieuw">Status: Nieuw</option><option value="In behandeling">Status: In behandeling</option><option value="Geaccepteerd">Status: Geaccepteerd</option><option value="Verzonden">Status: Verzonden</option><option value="Voltooid">Status: Voltooid</option><option value="Geannuleerd">Status: Geannuleerd</option></select></label><label class="ht-phone-orders-filter" for="phoneOrderPeriodFilter"><select id="phoneOrderPeriodFilter" onchange="renderPhoneOrders()" aria-label="Filter op periode"><option value="">Periode: Alle</option><option value="today">Periode: Vandaag</option><option value="7days">Periode: Laatste 7 dagen</option><option value="30days">Periode: Laatste 30 dagen</option><option value="month">Periode: Deze maand</option></select></label><span id="phoneOrdersStatus" class="ht-phone-orders-result-count" aria-live="polite"></span></div><div class="ht-phone-orders-workspace"><section class="ht-phone-orders-list-pane"><div id="phoneOrdersList" class="orders-list phone-orders-list"></div></section><aside class="ht-phone-orders-detail-pane"><div id="phoneOrderDetailHost" class="ht-phone-orders-detail-host" aria-live="polite"></div></aside></div>';
+    phoneSection.innerHTML='<div id="phoneOrderSummary" class="order-summary phone-order-summary"></div><div id="phoneOrderTabs" class="ht-status-tabs" role="tablist" aria-label="Filter op status"></div><div class="ht-phone-orders-searchbar"><label class="phone-orders-search" for="phoneOrderSearch"><svg class="ht-phone-search-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m16 16 4.2 4.2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><input id="phoneOrderSearch" type="search" placeholder="Zoek in bestellingen..." oninput="renderPhoneOrders()" aria-label="Zoek telefoonbestellingen"></label><label class="ht-phone-orders-filter" for="phoneOrderStatusFilter"><select id="phoneOrderStatusFilter" onchange="renderPhoneOrders()" aria-label="Filter op status"><option value="">Status: Alle</option><option value="Nieuw">Status: Nieuw</option><option value="In behandeling">Status: In behandeling</option><option value="Geaccepteerd">Status: Geaccepteerd</option><option value="Verzonden">Status: Verzonden</option><option value="Voltooid">Status: Voltooid</option><option value="Geannuleerd">Status: Geannuleerd</option></select></label><label class="ht-phone-orders-filter" for="phoneOrderPeriodFilter"><select id="phoneOrderPeriodFilter" onchange="renderPhoneOrders()" aria-label="Filter op periode"><option value="">Periode: Alle</option><option value="today">Periode: Vandaag</option><option value="7days">Periode: Laatste 7 dagen</option><option value="30days">Periode: Laatste 30 dagen</option><option value="month">Periode: Deze maand</option></select></label><span id="phoneOrdersStatus" class="ht-phone-orders-result-count" aria-live="polite"></span></div><div class="ht-phone-orders-workspace"><section class="ht-phone-orders-list-pane"><div id="phoneOrdersList" class="orders-list phone-orders-list"></div></section><aside class="ht-phone-orders-detail-pane"><div id="phoneOrderDetailHost" class="ht-phone-orders-detail-host" aria-live="polite"></div></aside></div>';
     document.querySelector("#dashboard .container")?.appendChild(phoneSection);
   }
   const sections=unifiedOrderCategories.map(item=>({item,section:document.getElementById(item.id)})).filter(entry=>entry.section);

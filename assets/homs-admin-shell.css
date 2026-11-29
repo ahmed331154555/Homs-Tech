@@ -84,3 +84,17 @@ html body #dashboard #page-webshop-orders .orders-toolbar input[type=search]{pad
 html body #dashboard #page-webshop-orders .order-stat b{font-size:24px!important}
 html body #dashboard #page-webshop-orders .order-stat span:not(.stat-icon){font-size:13px!important;font-weight:600!important}
 html body #dashboard #page-webshop-orders .order-stat,html body #dashboard #page-webshop-orders .orders-toolbar .order-filter-btn,html body #dashboard #page-webshop-orders .orders-toolbar select,html body #dashboard #page-webshop-orders .orders-toolbar input{min-height:44px!important}
+
+/* ---- Phone orders: status tabs with counts + order number fix ---- */
+.ht-status-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 14px}
+html body #dashboard .ht-status-tab{display:inline-flex;align-items:center;gap:8px;min-height:38px;padding:0 14px;border:1px solid #dbe3ee;border-radius:999px;background:#fff;color:#334155;font:600 13.5px/1 inherit;font-family:inherit;cursor:pointer;box-shadow:none}
+html body #dashboard .ht-status-tab b{display:inline-grid;place-items:center;min-width:24px;height:22px;padding:0 6px;border-radius:999px;background:#eef2f8;color:#334155;font-size:12px}
+html body #dashboard .ht-status-tab:hover{background:#f1f5fb}
+html body #dashboard .ht-status-tab.is-active{background:#2563eb;border-color:#2563eb;color:#fff}
+html body #dashboard .ht-status-tab.is-active b{background:#ffffff33;color:#fff}
+html body #dashboard .ht-phone-sale-number{white-space:nowrap}
+@media(max-width:760px){.ht-status-tabs{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px;-webkit-overflow-scrolling:touch}html body #dashboard .ht-status-tab{flex:0 0 auto}}
+html body #dashboard .ht-phone-sale-number{padding-right:10px;font-size:13.5px}
+html body #dashboard .ht-phone-next-step{background:#2563eb!important;border-color:#2563eb!important;color:#fff!important;min-height:44px}
+html body:has(#orderDetailsModal) .ht-appbar{display:none!important}
+html body #dashboard .ht-phone-dashboard-action-list .btn.ht-phone-next-step{background:#2563eb!important;border-color:#2563eb!important;color:#fff!important}
