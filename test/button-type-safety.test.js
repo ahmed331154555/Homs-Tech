@@ -5,7 +5,7 @@ const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
 
-const pages = ["admin/index.html", "shop.html", "uw-toestel-verkopen.html"];
+const pages = ["admin/legacy.html", "shop.html", "uw-toestel-verkopen.html"];
 
 for (const page of pages) {
   test(page + " gives every button an explicit type", () => {
@@ -28,7 +28,7 @@ for (const page of pages) {
 
 test("critical admin navigation and save actions remain wired", () => {
   const html = fs.readFileSync(
-    path.resolve(__dirname, "..", "admin/index.html"),
+    path.resolve(__dirname, "..", "admin/legacy.html"),
     "utf8",
   );
 

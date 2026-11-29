@@ -60,7 +60,7 @@ test("admin email detail ignores stale responses after a newer selection", () =>
 });
 
 const adminHtml = fs.readFileSync(
-  path.resolve(__dirname, "../admin/index.html"),
+  path.resolve(__dirname, "../admin/legacy.html"),
   "utf8",
 );
 

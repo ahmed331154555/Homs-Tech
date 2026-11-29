@@ -437,7 +437,7 @@ test("admin interface has visible keyboard focus and compact mobile layout rules
 });
 
 test("admin document head does not contain excessive blank-line blocks", () => {
-  const html = fs.readFileSync(path.join(root, "admin/index.html"), "utf8");
+  const html = fs.readFileSync(path.join(root, "admin/legacy.html"), "utf8");
   const head = html.split("</head>")[0];
   assert.doesNotMatch(head, /\\n[ \\t]*\\n[ \\t]*\\n[ \\t]*\\n/);
   assert.ok(head.includes("assets/homs-admin.css"));

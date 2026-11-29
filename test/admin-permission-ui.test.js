@@ -7,7 +7,7 @@ const path = require("node:path");
 const { ADMIN_PERMISSION_KEYS } = require("../utils/admin-permissions");
 
 const root = path.resolve(__dirname, "..");
-const adminHtml = fs.readFileSync(path.join(root, "admin/index.html"), "utf8");
+const adminHtml = fs.readFileSync(path.join(root, "admin/legacy.html"), "utf8");
 const adminJs = fs.readFileSync(
   path.join(root, "assets/homs-admin.js"),
   "utf8",

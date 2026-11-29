@@ -6,7 +6,7 @@ const fs = require("node:fs");
 const path = require("node:path");
 
 const adminHtml = fs.readFileSync(
-  path.resolve(__dirname, "../admin/index.html"),
+  path.resolve(__dirname, "../admin/legacy.html"),
   "utf8",
 );
 const layoutCss = fs.readFileSync(

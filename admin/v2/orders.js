@@ -1,0 +1,340 @@
+/* HOMS TECH admin v2: webshop orders (phones + shop) with a full detail drawer. */
+(function () {
+  "use strict";
+  var HT = window.HT, t = HT.t, esc = HT.esc;
+  var STATUSES = ["Nieuw", "In behandeling", "Verzonden", "Voltooid", "Geannuleerd"];
+  var PHONE_TYPES = ["phone", "telefoon", "smartphone", "iphone", "mobile", "device"];
+  var CHECKS = [
+    ["model_storage_color", "Model, opslag en kleur komen overeen"], ["screen_touch", "Scherm en touchscreen werken correct"],
+    ["battery", "Batterij gecontroleerd"], ["face_id_touch_id", "Face ID / Touch ID gecontroleerd"],
+    ["cameras", "Voor- en achtercamera gecontroleerd"], ["speakers_microphone", "Luidsprekers en microfoon gecontroleerd"],
+    ["charging", "Opladen en laadpoort gecontroleerd"], ["network_wifi_sim", "Netwerk, wifi en simkaart gecontroleerd"],
+    ["icloud_activation_lock", "iCloud en activeringsslot gecontroleerd"], ["cosmetic_condition", "Uiterlijke staat gecontroleerd"],
+    ["cleaning", "Toestel gereinigd"], ["accessories", "Accessoires gecontroleerd"],
+    ["secure_packaging", "Veilig verpakt"], ["shipping_address", "Verzendadres gecontroleerd"]
+  ];
+  var NEXT = { "Nieuw": ["In behandeling", "▶ Naar in behandeling", "btn-violet"], "In behandeling": ["Verzonden", "Verzenden", "btn-violet"], "Verzonden": ["Voltooid", "✓ Afronden", "btn-green"] };
+
+  function items(o) { return Array.isArray(o.items) ? o.items : []; }
+  function hasPhone(o) { return items(o).some(function (i) { return PHONE_TYPES.indexOf(String(i && (i.type || i.product_type || i.category || i.kind) || "").trim().toLowerCase()) > -1; }); }
+  function opt(i, k) { var o = i.options && typeof i.options === "object" ? i.options : {}; return o[k] || i[k] || ""; }
+  function unit(i) { return Number(i.unitPrice != null ? i.unitPrice : i.unit_price != null ? i.unit_price : i.price) || 0; }
+  function qty(i) { return Math.max(1, Number(i.qty || i.quantity || 1)); }
+  function img(i) { return i.image || i.image_url || i.imageUrl || i.thumbnail || i.photo || (Array.isArray(i.images) && i.images[0]) || ""; }
+  function pillHtml(text, tone) { return HT.pill(text, tone); }
+  function fmt(v) { return v ? HT.date(v) : ""; }
+
+  /* ---------------- List page ---------------- */
+  function listPage(kind) {
+    var title = kind === "shop" ? "Shop bestellingen" : "Telefoonbestellingen";
+    return {
+      render: function (view) {
+        var state = { all: [], status: "", q: "" };
+        var tabs = HT.el("div.tabs", { role: "tablist" });
+        var search = HT.el("input.input", { type: "search", placeholder: t("Zoeken op klant, e-mail, telefoon, ordernummer…"), "aria-label": t("Zoeken"), style: "max-width:420px" });
+        var body = HT.el("div.card", { style: "padding:0;overflow:hidden" });
+        view.append(
+          HT.el("div.page-head", null, [
+            HT.el("div", null, [HT.el("h1", { text: t(title) }), HT.el("p", { text: kind === "shop" ? t("Bestellingen van onderdelen en accessoires.") : t("Telefoons die klanten bij HOMS TECH kopen.") })]),
+            HT.el("button.btn", { type: "button", html: HT.icon("refresh", 16) + "<span>" + esc(t("Vernieuwen")) + "</span>", onclick: load })
+          ]),
+          HT.el("div", { style: "margin-bottom:14px" }, [tabs]),
+          HT.el("div", { style: "margin-bottom:14px" }, [search]),
+          body
+        );
+        search.addEventListener("input", function () { state.q = search.value.trim().toLowerCase(); paint(); });
+
+        function mine() { return state.all.filter(function (o) { return kind === "shop" ? HT.isShopOrder(o) : !HT.isShopOrder(o); }); }
+        function paint() {
+          var list = mine();
+          tabs.textContent = "";
+          [["", "Alle"]].concat(STATUSES.map(function (s) { return [s, s]; })).forEach(function (d) {
+            var n = d[0] ? list.filter(function (o) { return o.status === d[0]; }).length : list.length;
+            tabs.appendChild(HT.el("button.tab" + (state.status === d[0] ? ".on" : ""), { type: "button", role: "tab", "aria-selected": state.status === d[0] ? "true" : "false", onclick: function () { state.status = d[0]; paint(); } }, [t(d[1]), HT.el("b", { text: String(n) })]));
+          });
+          var rows = list.filter(function (o) {
+            if (state.status && o.status !== state.status) return false;
+            if (!state.q) return true;
+            var hay = [o.id, o.name, o.email, o.phone, o.postcode, o.city, items(o).map(function (i) { return i.name || i.title || ""; }).join(" ")].join(" ").toLowerCase();
+            return hay.indexOf(state.q) > -1;
+          });
+          body.textContent = "";
+          if (!rows.length) { body.appendChild(HT.el("p.empty", { text: t("Geen bestellingen gevonden.") })); return; }
+          var tbl = HT.el("table.table.cards");
+          tbl.appendChild(HT.el("thead", null, [HT.el("tr", null, ["#", "Klant", "Product", "Totaal", "Status", "Datum"].map(function (h) { return HT.el("th", { text: t(h) }); }))]));
+          var tb = HT.el("tbody");
+          rows.forEach(function (o) {
+            var first = items(o)[0] || {}, p = HT.payInfo(o);
+            var meta = [opt(first, "storage"), opt(first, "color") || opt(first, "colour"), opt(first, "condition")].filter(Boolean).join(" · ");
+            var more = items(o).length > 1 ? " +" + (items(o).length - 1) : "";
+            var tr = HT.el("tr.row", { tabindex: "0", "data-id": o.id, onclick: function () { openOrder(o.id, reload); }, onkeydown: function (e) { if (e.key === "Enter") openOrder(o.id, reload); } });
+            var td = function (l, html) { var c = HT.el("td", { "data-l": t(l) }); c.innerHTML = html; return c; };
+            tr.append(
+              td("#", "<b>#" + esc(o.id) + "</b>"),
+              td("Klant", "<strong>" + esc(o.name || "—") + "</strong><br><small style='color:#64748b'>" + esc(o.phone || o.email || "") + "</small>"),
+              td("Product", "<strong>" + esc(first.name || first.title || first.product_name || "—") + esc(more) + "</strong><br><small style='color:#64748b'>" + esc(meta) + "</small>"),
+              td("Totaal", "<b>" + HT.money(o.total) + "</b>"),
+              td("Status", pillHtml(o.status || "Nieuw", HT.statusTone(o.status)) + " " + pillHtml(p[0], p[1])),
+              td("Datum", esc(HT.date(o.created_at)))
+            );
+            tb.appendChild(tr);
+          });
+          tbl.appendChild(tb);
+          body.appendChild(HT.el("div", { style: "overflow-x:auto" }, [tbl]));
+        }
+        function load() {
+          body.textContent = "";
+          body.appendChild(HT.el("p.empty", { text: t("Laden…") }));
+          return HT.api("/api/admin/webshop-orders").then(function (r) { state.all = r.orders || []; paint(); })
+            .catch(function (e) { body.textContent = ""; body.appendChild(HT.el("p.empty", { text: e.message })); });
+        }
+        function reload() { HT.stats.refresh(); return load(); }
+        load();
+      }
+    };
+  }
+
+  /* ---------------- Detail drawer ---------------- */
+  function openOrder(id, onChange) {
+    var dr = HT.drawer(t("Bestelling") + " #" + id, null);
+    dr.body.appendChild(HT.el("p.empty", { text: t("Laden…") }));
+    function load() {
+      return HT.api("/api/admin/webshop-orders/" + encodeURIComponent(id)).then(function (r) {
+        dr.body.textContent = "";
+        dr.body.appendChild(detail(r.order, { reload: function () { return load().then(function () { if (onChange) onChange(); }); }, close: dr.close }));
+      }).catch(function (e) { dr.body.textContent = ""; dr.body.appendChild(HT.el("p.empty", { text: e.message })); });
+    }
+    load();
+  }
+  HT.openWebshopOrder = openOrder;
+
+  function line(ic, label, value) { return '<div class="line"><span class="i">' + HT.icon(ic, 15) + "</span><div><small>" + esc(t(label)) + "</small><strong>" + value + "</strong></div></div>"; }
+  function kv(label, value) { return '<div class="kv"><span>' + esc(t(label)) + "</span><strong>" + value + "</strong></div>"; }
+  function card(title, inner) { var c = HT.el("section.card"); c.innerHTML = "<h3 style='margin-bottom:12px'>" + esc(t(title)) + "</h3>"; if (inner) [].concat(inner).forEach(function (n) { c.appendChild(n); }); return c; }
+
+  function save(btn, fn, okMsg, ctx) {
+    var label = btn.textContent;
+    btn.disabled = true;
+    return fn().then(function () { HT.toast(t(okMsg), "ok"); return ctx.reload(); })
+      .catch(function (e) { HT.toast(e.message, "bad"); btn.disabled = false; btn.textContent = label; });
+  }
+
+  function detail(o, ctx) {
+    var wrap = HT.el("div.detail"), main = HT.el("div.stack"), side = HT.el("div.stack");
+    var p = HT.payInfo(o), canEdit = HT.can("webshop_orders.update"), paid = p[0] === "Betaald";
+    var phoneDigits = String(o.phone || "").replace(/[^\d+]/g, "");
+    var a1 = [o.street, o.house_number].filter(Boolean).join(" "), a2 = [o.postcode, o.city].filter(Boolean).join(" ");
+    var notes = Array.isArray(o.notes) ? o.notes : [];
+    var tracking = o.tracking_number ? (o.tracking_url ? '<a href="' + esc(o.tracking_url) + '" target="_blank" rel="noopener noreferrer">' + esc(o.tracking_number) + "</a>" : esc(o.tracking_number)) : esc(t("Nog niet aangemaakt"));
+
+    /* header */
+    var head = HT.el("div.page-head", { style: "margin-bottom:0" }, [
+      HT.el("div", null, [
+        HT.el("h1", { html: esc(t("Bestelling")) + " #" + esc(o.id) + " " + pillHtml(o.status || "Nieuw", HT.statusTone(o.status)), style: "font-size:22px;display:flex;gap:10px;align-items:center;flex-wrap:wrap" }),
+        HT.el("p", { text: t("Geplaatst op:") + " " + HT.date(o.created_at) })
+      ]),
+      HT.el("div", { style: "display:flex;gap:8px" }, [
+        HT.el("button.btn", { type: "button", html: HT.icon("print", 16) + "<span>" + esc(t("Printen")) + "</span>", onclick: function () { window.print(); } }),
+        HT.el("button.btn", { type: "button", title: t("Kies in het printvenster: Opslaan als PDF"), html: HT.icon("download", 16) + "<span>PDF</span>", onclick: function () { window.print(); } })
+      ])
+    ]);
+    main.appendChild(head);
+
+    /* customer + order cards */
+    var c1 = HT.el("section.card"), c2 = HT.el("section.card");
+    c1.innerHTML = "<h3 style='margin-bottom:12px'>" + esc(t("Klantgegevens")) + "</h3>" +
+      line("user", "Naam", esc(o.name || "—")) +
+      line("mail", "E-mail", o.email ? '<a href="mailto:' + esc(o.email) + '">' + esc(o.email) + "</a>" : "—") +
+      line("phone", "Telefoon", o.phone ? '<a href="tel:' + esc(phoneDigits) + '">' + esc(o.phone) + "</a>" : "—") +
+      line("truck", "Verzendadres", a1 || a2 ? esc(a1) + "<br>" + esc(a2) + "<br>Nederland" : "—") +
+      (phoneDigits ? '<a class="btn btn-sm" target="_blank" rel="noopener noreferrer" href="https://wa.me/' + esc(phoneDigits.replace(/^\+/, "")) + '">WhatsApp</a>' : "");
+    c2.innerHTML = "<h3 style='margin-bottom:6px'>" + esc(t("Bestelgegevens")) + "</h3>" +
+      kv("Betaalmethode", esc(o.payment_method || t("Niet geregistreerd")) + " " + pillHtml(p[0], p[1])) +
+      kv("Verzendmethode", esc(o.shipping_method || t("Nog niet gekozen"))) +
+      kv("Track & Trace", tracking) +
+      kv("Opmerkingen", notes.length ? esc(notes[0].note) : esc(t("Geen"))) +
+      kv("Voorraad", o.inventory_deducted_at ? pillHtml("Bijgewerkt", "ok") : pillHtml("Nog niet verwerkt", "info")) +
+      (o.trade_in_order_id ? kv("Inruil", esc(t("Inkoop")) + " #" + esc(o.trade_in_order_id) + " " + pillHtml(o.trade_in_status || "—", "info")) : "");
+    main.appendChild(HT.el("div.grid2", null, [c1, c2]));
+
+    /* products */
+    var subtotal = 0;
+    var rows = items(o).map(function (i) {
+      var q = qty(i), u = unit(i); subtotal += u * q;
+      var opts = [["Kleur", opt(i, "color") || opt(i, "colour")], ["Opslag", opt(i, "storage")], ["Kwaliteit", opt(i, "condition")]].filter(function (x) { return x[1]; })
+        .map(function (x) { return "<div>" + esc(t(x[0])) + ": <b>" + esc(x[1]) + "</b></div>"; }).join("");
+      var im = img(i);
+      return "<tr><td data-l='" + esc(t("Product")) + "'><div class='prod'>" + (im ? "<img src='" + esc(im) + "' alt='' loading='lazy' onerror=\"this.style.display='none'\">" : "<span class='ph'>📱</span>") + "<strong>" + esc(i.name || i.title || i.product_name || "Product") + "</strong></div></td>" +
+        "<td data-l='" + esc(t("Opties")) + "'>" + (opts || "—") + "</td><td data-l='" + esc(t("Aantal")) + "'>" + q + "</td><td data-l='" + esc(t("Prijs")) + "'>" + HT.money(u) + "</td><td data-l='" + esc(t("Totaal")) + "'><b>" + HT.money(u * q) + "</b></td></tr>";
+    }).join("");
+    var total = Number(o.total) || 0, credit = Number(o.trade_in_applied_credit) || 0, other = total - (subtotal - credit);
+    var prod = HT.el("section.card");
+    prod.innerHTML = "<h3 style='margin-bottom:12px'>" + esc(t("Producten")) + "</h3><div style='overflow-x:auto'><table class='table cards'><thead><tr>" + ["Product", "Opties", "Aantal", "Prijs", "Totaal"].map(function (h) { return "<th>" + esc(t(h)) + "</th>"; }).join("") + "</tr></thead><tbody>" + (rows || "<tr><td colspan='5'>—</td></tr>") + "</tbody></table></div>" +
+      "<div class='totals'><div><span>" + esc(t("Subtotaal")) + "</span><b>" + HT.money(subtotal) + "</b></div>" +
+      (credit > 0 ? "<div><span>" + esc(t("Inruilwaarde")) + "</span><b>− " + HT.money(credit) + "</b></div>" : "") +
+      "<div><span>" + esc(t("Verzending & overige kosten")) + "</span><b>" + HT.money(Math.abs(other) > 0.009 ? other : 0) + "</b></div>" +
+      "<div class='t'><span>" + esc(t("Totaal")) + "</span><b>" + HT.money(total) + "</b></div></div>";
+    main.appendChild(prod);
+
+    /* actions */
+    if (canEdit) {
+      var actions = HT.el("section.card.actions");
+      if (!paid && o.status !== "Geannuleerd") actions.appendChild(HT.el("button.btn.btn-green", { type: "button", text: "✓ " + t("Betaling controleren"), onclick: function () { document.getElementById("v2-payment").scrollIntoView({ behavior: "smooth" }); } }));
+      var nx = NEXT[o.status];
+      if (nx) actions.appendChild(HT.el("button.btn." + nx[2], { type: "button", id: "nextStep", text: nx[1].indexOf("▶") === 0 || nx[1].indexOf("✓") === 0 ? nx[1] : "🚚 " + t(nx[1]), onclick: function (e) { setStatus(o, nx[0], e.currentTarget, ctx); } }));
+      var sel = HT.el("select.input", { id: "statusSel", "aria-label": t("Status wijzigen") }, STATUSES.map(function (s) { return HT.el("option", { value: s, text: t(s), selected: s === o.status }); }));
+      sel.addEventListener("change", function () { setStatus(o, sel.value, sel, ctx, function () { sel.value = o.status; }); });
+      actions.appendChild(HT.el("div.field.sel", { style: "margin:0" }, [HT.el("label", { text: t("Status wijzigen") }), sel]));
+      main.appendChild(actions);
+    }
+
+    /* phone inspection */
+    if (hasPhone(o)) {
+      var saved = o.inspection_checks && typeof o.inspection_checks === "object" ? o.inspection_checks : {};
+      var boxes = {}, grid = HT.el("div.checks");
+      CHECKS.forEach(function (c) {
+        var cb = HT.el("input", { type: "checkbox", checked: saved[c[0]] === true, disabled: !canEdit });
+        boxes[c[0]] = cb;
+        grid.appendChild(HT.el("label.check", null, [cb, t(c[1])]));
+      });
+      var done = CHECKS.filter(function (c) { return saved[c[0]] === true; }).length;
+      var inspBtn = HT.el("button.btn.btn-primary", { type: "button", text: t("Controle opslaan"), disabled: !canEdit, onclick: function (e) {
+        var checks = {}; CHECKS.forEach(function (c) { checks[c[0]] = boxes[c[0]].checked; });
+        save(e.currentTarget, function () { return HT.api("/api/admin/webshop-orders/" + o.id + "/inspection", { method: "PUT", body: { checks: checks } }); }, "Controle opgeslagen.", ctx);
+      } });
+      var ic = card("Telefooncontrole", [HT.el("p.hint", { text: done + " / " + CHECKS.length + " " + t("punten afgevinkt. Alle punten zijn nodig voordat de bestelling kan worden verzonden."), style: "margin:0 0 10px" }), grid, HT.el("div", { style: "margin-top:12px" }, [inspBtn])]);
+      main.appendChild(ic);
+    }
+
+    /* payment */
+    var paySel = HT.el("select.input", { id: "payStatus" }, [["Unpaid", "Niet betaald"], ["Processing", "In behandeling"], ["Paid", "Betaald"], ["Failed", "Mislukt"]].map(function (d) {
+      var cur = String(o.payment_status || "Unpaid");
+      return HT.el("option", { value: d[0], text: t(d[1]), selected: d[0].toLowerCase() === cur.toLowerCase() });
+    }));
+    var payCard = card("Betaling", [
+      HT.el("div", { html: kv("Betaalmethode", esc(o.payment_method || "—")) + kv("Transactie-ID", esc(o.mollie_payment_id || o.paypal_order_id || "—")) }),
+      HT.el("div.field", { style: "margin-top:12px" }, [HT.el("label", { text: t("Betaalstatus aanpassen") }), paySel]),
+      HT.el("p.hint", { text: t("Bij Betaald wordt de voorraad automatisch bijgewerkt."), style: "margin:0 0 10px" }),
+      HT.el("button.btn.btn-primary", { type: "button", disabled: !canEdit, text: t("Betaalstatus opslaan"), onclick: function (e) {
+        save(e.currentTarget, function () { return HT.api("/api/admin/webshop-orders/" + o.id + "/payment", { method: "PUT", body: { payment_status: paySel.value } }); }, "Betaalstatus opgeslagen.", ctx);
+      } })
+    ]);
+    payCard.id = "v2-payment";
+    main.appendChild(payCard);
+
+    /* shipping */
+    var car = HT.el("select.input", { id: "carrier" }, [["", "Nog niet gekozen"], ["PostNL", "PostNL"], ["DHL", "DHL"]].map(function (d) { return HT.el("option", { value: d[0], text: t(d[1]), selected: d[0] === (o.shipping_method || "") }); }));
+    var trk = HT.el("input.input", { id: "trk", type: "text", maxlength: "160", value: o.tracking_number || "", placeholder: "3SABCD1234567" });
+    var url = HT.el("input.input", { id: "trkUrl", type: "url", maxlength: "1000", value: o.tracking_url || "", placeholder: "https://…" });
+    main.appendChild(card("Verzending", [
+      HT.el("div.grid2", null, [HT.el("div.field", null, [HT.el("label", { text: t("Vervoerder") }), car]), HT.el("div.field", null, [HT.el("label", { text: t("Trackingnummer") }), trk])]),
+      HT.el("div.field", null, [HT.el("label", { text: t("Tracking-URL") }), url]),
+      HT.el("button.btn.btn-primary", { type: "button", disabled: !canEdit, text: t("Verzending opslaan"), onclick: function (e) {
+        save(e.currentTarget, function () {
+          return HT.api("/api/admin/webshop-orders/" + o.id + "/shipping", { method: "PUT", body: { shipping_method: car.value, tracking_number: trk.value.trim(), tracking_url: url.value.trim(), payment_status: o.payment_status || "Unpaid" } });
+        }, "Verzendgegevens opgeslagen.", ctx);
+      } })
+    ]));
+
+    /* refunds */
+    main.appendChild(refundCard(o, canEdit, ctx));
+
+    /* notes */
+    var ta = HT.el("textarea.input", { maxlength: "2000", rows: "3", placeholder: t("Schrijf een interne notitie over deze bestelling…"), id: "noteText" });
+    var nList = HT.el("div", null, notes.map(function (n) {
+      var d = HT.el("div.note"); d.innerHTML = esc(n.note) + "<small>" + esc(n.created_by || "") + " · " + esc(HT.date(n.created_at)) + "</small>"; return d;
+    }));
+    main.appendChild(card("Notities", [nList, canEdit ? HT.el("div", null, [ta, HT.el("div", { style: "margin-top:10px" }, [HT.el("button.btn", { type: "button", text: t("Notitie opslaan"), onclick: function (e) {
+      if (!ta.value.trim()) { HT.toast(t("Schrijf eerst een notitie."), "bad"); return; }
+      save(e.currentTarget, function () { return HT.api("/api/admin/webshop-orders/" + o.id + "/notes", { method: "POST", body: { note: ta.value.trim() } }); }, "Notitie opgeslagen.", ctx);
+    } })])]) : null]));
+
+    /* danger */
+    if (HT.can("webshop_orders.delete")) {
+      main.appendChild(HT.el("div", null, [HT.el("button.btn.btn-danger", { type: "button", text: t("Bestelling verwijderen"), onclick: function (e) {
+        if (!window.confirm(t("Deze bestelling definitief verwijderen?"))) return;
+        e.currentTarget.disabled = true;
+        HT.api("/api/admin/webshop-orders/" + o.id, { method: "DELETE" }).then(function () { HT.toast(t("Bestelling verwijderd."), "ok"); ctx.close(); if (HT.stats) HT.stats.refresh(); location.reload(); })
+          .catch(function (er) { HT.toast(er.message, "bad"); e.currentTarget.disabled = false; });
+      } })]));
+    }
+
+    side.appendChild(workflow(o, p));
+    wrap.append(main, side);
+    return wrap;
+  }
+
+  function setStatus(o, status, el, ctx, revert) {
+    if (status === o.status) return;
+    el.disabled = true;
+    HT.api("/api/admin/webshop-orders/" + o.id + "/status", { method: "PUT", body: { status: status } })
+      .then(function () { HT.toast(t("Status bijgewerkt:") + " " + t(status), "ok"); return ctx.reload(); })
+      .catch(function (e) { HT.toast(e.message, "bad"); el.disabled = false; if (revert) revert(); });
+  }
+
+  /* Orderstatus (Workflow): payment, processing, shipping, completion, cancel, refund. */
+  function workflow(o, p) {
+    var hist = Array.isArray(o.status_history) ? o.status_history : [];
+    function last(s) { var l = hist.filter(function (h) { return h.status === s; }); return l.length ? l[l.length - 1] : null; }
+    var rank = { "Nieuw": 0, "In behandeling": 1, "Verzonden": 2, "Voltooid": 3 }, cancelled = o.status === "Geannuleerd";
+    var reached = cancelled ? Math.max.apply(null, [0].concat(Object.keys(rank).filter(function (k) { return last(k); }).map(function (k) { return rank[k]; }))) : (rank[o.status] || 0);
+    var ol = HT.el("ol.timeline");
+    function step(cls, dot, title, text, when) {
+      var li = HT.el("li" + (cls ? "." + cls : ""), null, [HT.el("span.dot", { text: dot }), HT.el("div", null, [HT.el("strong", { text: title }), HT.el("small", { text: text }), when ? HT.el("small", { text: when }) : null])]);
+      ol.appendChild(li);
+    }
+    function stage(r, title, text) {
+      var ev = last(["Nieuw", "In behandeling", "Verzonden", "Voltooid"][r]);
+      var done = r < reached || (r === 3 && reached === 3 && !cancelled), cur = !cancelled && r === reached && !done;
+      step(done ? "done" : cur ? "cur" : "", done ? "✓" : cur ? "◷" : "", t(title), t(text), ev ? fmt(ev.created_at) : "");
+    }
+    step("done", "✓", t("Bestelling ontvangen"), t("De bestelling is succesvol geplaatst."), fmt(o.created_at));
+    var failed = p[1] === "bad";
+    step(p[0] === "Betaald" ? "done" : failed ? "bad" : "", p[0] === "Betaald" ? "✓" : failed ? "!" : "", p[0] === "Betaald" ? t("Betaling bevestigd") : failed ? t("Betaling mislukt") : t("Wacht op betaling"),
+      p[0] === "Betaald" ? t("Betaald") + (o.payment_method ? " via " + o.payment_method : "") + "." : t("De bestelling geldt pas als betaald na bevestiging door de betaalprovider."), "");
+    stage(1, "In behandeling", "De bestelling wordt klaargemaakt (picken & verpakken).");
+    stage(2, "Verzonden", "De bestelling is verzonden naar de klant.");
+    stage(3, "Afgeleverd & afgerond", "De bestelling is bij de klant en afgerond.");
+    if (cancelled) { var ce = last("Geannuleerd"); step("bad", "!", t("Geannuleerd"), t("Deze bestelling is geannuleerd."), ce ? fmt(ce.created_at) : ""); }
+    (o.refunds || []).filter(function (r) { return r.status === "Processed"; }).forEach(function (r) {
+      step("done", "↩", t("Terugbetaald"), HT.money(r.amount) + (r.method ? " (" + r.method + ")" : ""), fmt(r.processed_at || r.created_at));
+    });
+    var c = HT.el("section.card"); c.appendChild(HT.el("h3", { text: t("Orderstatus (Workflow)"), style: "margin-bottom:14px" })); c.appendChild(ol);
+    return c;
+  }
+
+  function refundCard(o, canEdit, ctx) {
+    var refunds = Array.isArray(o.refunds) ? o.refunds : [];
+    var reserved = refunds.filter(function (r) { return ["Processing", "Pending manual", "Processed"].indexOf(r.status) > -1; }).reduce(function (s, r) { return s + Number(r.amount || 0); }, 0);
+    var remaining = Math.max(0, Number(o.total || 0) - reserved);
+    var parts = [];
+    refunds.forEach(function (r) {
+      var row = HT.el("div.note");
+      var state = r.status === "Processed" ? "Terugbetaald" : r.status === "Pending manual" ? "Handmatig uit te voeren" : r.status === "Processing" ? "Wordt verwerkt" : "Mislukt";
+      row.innerHTML = "<b>" + HT.money(r.amount) + "</b> · " + esc(t(state)) + " · " + esc(r.method || "") + "<small>" + esc(HT.date(r.created_at)) + (r.reason ? " · " + esc(r.reason) : "") + "</small>";
+      if (r.status === "Pending manual" && canEdit) {
+        row.appendChild(HT.el("button.btn.btn-sm", { type: "button", style: "margin-top:8px", text: t("Handmatige terugbetaling bevestigen"), onclick: function (e) {
+          save(e.currentTarget, function () { return HT.api("/api/admin/webshop-orders/" + o.id + "/refund/" + r.id + "/complete", { method: "PUT", body: {} }); }, "Terugbetaling bevestigd.", ctx);
+        } }));
+      }
+      parts.push(row);
+    });
+    if (canEdit && HT.payInfo(o)[0] === "Betaald" && remaining > 0.009) {
+      var amt = HT.el("input.input", { type: "number", step: "0.01", min: "0.01", max: remaining.toFixed(2), value: remaining.toFixed(2) });
+      var canMollie = o.payment_method === "Mollie" && !!o.mollie_payment_id;
+      var meth = HT.el("select.input", null, (canMollie ? [HT.el("option", { value: "Mollie", text: t("Automatisch via Mollie") })] : []).concat([HT.el("option", { value: "Manual", text: t("Handmatig (bankoverschrijving)") })]));
+      var why = HT.el("input.input", { type: "text", maxlength: "500", placeholder: t("Reden") });
+      parts.push(HT.el("div.grid2", null, [HT.el("div.field", null, [HT.el("label", { text: t("Bedrag (€)") }), amt]), HT.el("div.field", null, [HT.el("label", { text: t("Methode") }), meth])]));
+      parts.push(HT.el("div.field", null, [HT.el("label", { text: t("Reden") }), why]));
+      parts.push(HT.el("button.btn.btn-danger", { type: "button", text: t("Terugbetaling starten"), onclick: function (e) {
+        if (!window.confirm(t("Terugbetaling van") + " " + HT.money(amt.value) + " " + t("starten?"))) return;
+        save(e.currentTarget, function () { return HT.api("/api/admin/webshop-orders/" + o.id + "/refund", { method: "POST", body: { amount: Number(amt.value), method: meth.value, reason: why.value.trim() } }); }, "Terugbetaling geregistreerd.", ctx);
+      } }));
+    }
+    if (!parts.length) return document.createComment("no refunds");
+    return card("Terugbetalingen", parts);
+  }
+
+  HT.pages.phoneOrders = listPage("phone");
+  HT.pages.shopOrders = listPage("shop");
+})();

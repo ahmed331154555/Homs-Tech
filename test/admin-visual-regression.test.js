@@ -31,7 +31,7 @@ test("admin layout has desktop and small-screen responsive safeguards", () => {
 });
 
 test("admin page references the current stylesheet version", () => {
-  const html = read("admin/index.html");
+  const html = read("admin/legacy.html");
   assert.match(html, /homs-admin\.css\?v=[^"]+/);
 });
 
@@ -51,13 +51,13 @@ test("orders and inkoop workspace keeps mobile actions accessible", () => {
 });
 
 test("admin HTML uses matching versioned CSS and JavaScript assets", () => {
-  const html = read("admin/index.html");
+  const html = read("admin/legacy.html");
   assert.match(html, /homs-admin\.css\?v=[^"]+/);
   assert.match(html, /homs-admin\.js\?v=[^"]+/);
 });
 
 test("admin login and dashboard expose keyboard and assistive-technology labels", () => {
-  const html = read("admin/index.html");
+  const html = read("admin/legacy.html");
   const css = read("assets/homs-admin.css");
   assert.match(html, /class="ht-admin-skip-link" href="#dashboard"/);
   assert.match(html, /id="dashboard"[^>]*role="main"[^>]*tabindex="-1"/);
@@ -133,7 +133,7 @@ test("order submenu only exposes categories allowed by the current administrator
 });
 
 test("every admin navigation destination is backed by a page or a generated workspace", () => {
-  const html = read("admin/index.html");
+  const html = read("admin/legacy.html");
   const js = read("assets/homs-admin.js");
   const destinations = [...html.matchAll(/data-page="([^"]+)"/g)].map(
     (match) => match[1],
@@ -161,7 +161,7 @@ test("CI workflow runs syntax, admin asset, local asset and test checks", () => 
 });
 
 test("invoice workspace keeps accessible fields, live totals and responsive structure", () => {
-  const html = read("admin/index.html");
+  const html = read("admin/legacy.html");
   const css = read("assets/homs-admin.css");
   const js = read("assets/homs-admin.js");
   assert.match(html, /id="page-invoices"[^>]*data-permission="site\.save"/);
@@ -197,7 +197,7 @@ test("invoice calculations round each line and total to two decimal places", () 
 });
 
 test("inventory workspace is permission-gated and wired to the admin navigation", () => {
-  const html = read("admin/index.html");
+  const html = read("admin/legacy.html");
   const js = read("assets/homs-admin.js");
   const css = read("assets/homs-admin.css");
   assert.match(html, /data-page="inventory"\s+data-permission="site\.save"/);
@@ -215,7 +215,7 @@ test("inventory workspace is permission-gated and wired to the admin navigation"
 });
 
 test("inventory UI supports search, low-stock filters and signed corrections", () => {
-  const html = read("admin/index.html");
+  const html = read("admin/legacy.html");
   const js = read("assets/homs-admin.js");
   assert.match(html, /id="inventorySearch"/);
   assert.match(html, /id="inventoryStockFilter"/);
