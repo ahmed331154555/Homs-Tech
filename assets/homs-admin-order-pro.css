@@ -1,0 +1,61 @@
+/* Phone-order detail: professional overview layout (see homs-admin-order-pro.js) */
+#orderDetailsModal .phone-order-detail-panel.has-pro .ht-phone-dashboard-top{display:none!important}
+#orderDetailsModal .pro-order{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:16px;padding:16px;align-items:start}
+#orderDetailsModal .pro-main,#orderDetailsModal .pro-side{display:flex;flex-direction:column;gap:14px;min-width:0}
+#orderDetailsModal .pro-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap}
+#orderDetailsModal .pro-head h3{margin:0;font-size:22px;color:#0f172a;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+#orderDetailsModal .pro-head p{margin:4px 0 0;color:#64748b;font-size:13.5px}
+#orderDetailsModal .pro-head-actions{display:flex;gap:8px}
+#orderDetailsModal .pro-cards{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+#orderDetailsModal .pro-card{background:#fff;border:1px solid #e3eaf2;border-radius:14px;padding:16px;box-shadow:0 1px 2px #0000000d,0 6px 20px #0000000a;min-width:0}
+#orderDetailsModal .pro-card h4{margin:0 0 12px;font-size:15.5px;color:#0f172a}
+#orderDetailsModal .pro-line{display:flex;gap:10px;margin-bottom:10px}
+#orderDetailsModal .pro-ico{flex:0 0 28px;height:28px;border-radius:8px;background:#eaf1ff;color:#2563eb;display:grid;place-items:center;font-size:14px}
+#orderDetailsModal .pro-line small{display:block;color:#64748b;font-size:12px}
+#orderDetailsModal .pro-line strong{font-size:14.5px;color:#0f172a;font-weight:600;word-break:break-word}
+#orderDetailsModal .pro-line a,#orderDetailsModal .pro-row a{color:#2563eb;text-decoration:none}
+#orderDetailsModal .pro-row{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid #eef2f7;font-size:14px;color:#475569}
+#orderDetailsModal .pro-row:last-child{border-bottom:0}
+#orderDetailsModal .pro-row strong{color:#0f172a;font-weight:600;text-align:right;display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+#orderDetailsModal .pro-pill{display:inline-block;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:700;white-space:nowrap}
+#orderDetailsModal .pro-pill.is-ok{background:#dcfce7;color:#166534}#orderDetailsModal .pro-pill.is-warn{background:#fef3c7;color:#92400e}
+#orderDetailsModal .pro-pill.is-info{background:#dbeafe;color:#1e40af}#orderDetailsModal .pro-pill.is-violet{background:#ede9fe;color:#5b21b6}#orderDetailsModal .pro-pill.is-bad{background:#fee2e2;color:#991b1b}
+#orderDetailsModal .pro-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:42px;padding:0 16px;border:1px solid #dbe3ee;border-radius:10px;background:#fff;color:#0f172a;font:700 13.5px/1 inherit;font-family:inherit;cursor:pointer;text-decoration:none;box-shadow:none}
+#orderDetailsModal .pro-btn:hover{background:#f1f5fb}
+#orderDetailsModal .pro-btn.pro-green{background:#16a34a;border-color:#16a34a;color:#fff}#orderDetailsModal .pro-btn.pro-violet{background:#6d4fd8;border-color:#6d4fd8;color:#fff}
+#orderDetailsModal .pro-btn.pro-green:hover{background:#15803d}#orderDetailsModal .pro-btn.pro-violet:hover{background:#5b3fc0}
+#orderDetailsModal .pro-wa{margin-top:4px;color:#166534;border-color:#bbf7d0;background:#f0fdf4}
+#orderDetailsModal .pro-table-wrap{overflow-x:auto}
+#orderDetailsModal .pro-table{width:100%;border-collapse:collapse;font-size:14px}
+#orderDetailsModal .pro-table th{text-align:left;font-size:12.5px;color:#64748b;padding:8px 10px;border-bottom:1px solid #e3eaf2;background:#f7f9fd}
+#orderDetailsModal .pro-table td{padding:12px 10px;border-bottom:1px solid #eef2f7;vertical-align:middle;color:#0f172a}
+#orderDetailsModal .pro-prod{display:flex;align-items:center;gap:12px}
+#orderDetailsModal .pro-prod img,#orderDetailsModal .pro-prod-ph{width:54px;height:54px;border-radius:10px;object-fit:contain;background:#f1f5fb;border:1px solid #e3eaf2;display:grid;place-items:center;font-size:24px;flex:0 0 auto}
+#orderDetailsModal .pro-totals{margin:12px 0 0 auto;max-width:340px}
+#orderDetailsModal .pro-totals div{display:flex;justify-content:space-between;padding:7px 10px;font-size:14px;color:#475569}
+#orderDetailsModal .pro-totals .is-total{background:#e8f0ff;border-radius:10px;color:#0f172a;font-size:16px;font-weight:700;margin-top:4px}
+#orderDetailsModal .pro-actions{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;background:#fff;border:1px solid #e3eaf2;border-radius:14px;padding:14px;box-shadow:0 1px 2px #0000000d,0 6px 20px #0000000a}
+#orderDetailsModal .pro-status-select{display:flex;flex-direction:column;gap:4px;font-size:12px;color:#64748b;font-weight:600;margin-left:auto;min-width:180px}
+#orderDetailsModal .pro-status-select select{min-height:42px;border:1px solid #dbe3ee;border-radius:10px;padding:0 10px;font:600 14px inherit;font-family:inherit;background:#fff;color:#0f172a}
+#orderDetailsModal .pro-workflow .ht-phone-timeline{margin:0;padding:0}
+#orderDetailsModal .pro-workflow .ht-phone-timeline-row{display:grid;grid-template-columns:28px minmax(0,1fr);gap:4px 10px}
+#orderDetailsModal .pro-workflow .ht-phone-timeline-date{grid-column:2;font-size:12px;color:#64748b}
+#orderDetailsModal .pro-quick p{margin:0 0 10px;color:#64748b;font-size:13.5px}
+#orderDetailsModal .pro-quick .pro-btn{width:100%;margin-bottom:8px;justify-content:flex-start}
+@media(max-width:1100px){#orderDetailsModal .pro-order{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:760px){
+  #orderDetailsModal .pro-order{padding:10px}
+  #orderDetailsModal .pro-cards{grid-template-columns:1fr}
+  #orderDetailsModal .pro-head h3{font-size:19px}
+  #orderDetailsModal .pro-table thead{display:none}
+  #orderDetailsModal .pro-table tr{display:block;border:1px solid #eef2f7;border-radius:12px;margin-bottom:10px;padding:6px 4px}
+  #orderDetailsModal .pro-table td{display:flex;justify-content:space-between;gap:10px;border:0;padding:6px 10px}
+  #orderDetailsModal .pro-table td::before{content:attr(data-l);color:#64748b;font-size:12.5px}
+  #orderDetailsModal .pro-table td[data-l="Product"]{display:block}#orderDetailsModal .pro-table td[data-l="Product"]::before{display:none}
+  #orderDetailsModal .pro-actions .pro-btn{flex:1 1 100%}
+  #orderDetailsModal .pro-status-select{margin-left:0;flex:1 1 100%}
+  #orderDetailsModal .pro-totals{max-width:none}
+}
+@media print{#orderDetailsModal .pro-actions,#orderDetailsModal .pro-head-actions,#orderDetailsModal .pro-quick{display:none!important}}
+#orderDetailsModal .pro-table th{font-family:inherit!important;text-transform:none!important;letter-spacing:0!important}
+@media(max-width:760px){#orderDetailsModal .pro-table td[data-l="Opties"]{display:block}#orderDetailsModal .pro-table td[data-l="Opties"]::before{display:block;margin-bottom:2px}}

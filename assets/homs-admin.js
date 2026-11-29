@@ -5504,6 +5504,7 @@ async function showWebshopOrderDetails(id){
     if(!r.ok) throw new Error(result.error||"Bestelling kon niet worden geladen.");
     const order=result.order;
     if(!order) throw new Error("Bestelling niet gevonden.");
+    window.__homsLastWebshopOrder=order;
     const existing=document.getElementById("orderDetailsModal");
     if(existing)existing.remove();
     const items=Array.isArray(order.items)?order.items:[];
