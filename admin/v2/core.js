@@ -76,6 +76,7 @@
     refresh: '<path d="M20 11a8 8 0 0 0-14.9-3M4 4v4h4M4 13a8 8 0 0 0 14.9 3M20 20v-4h-4"/>',
     check: '<path d="m5 12 5 5 9-10"/>', search: '<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',
     truck: '<path d="M2 6h11v10H2zM13 9h4l4 4v3h-8z"/><circle cx="6.5" cy="18" r="1.8"/><circle cx="17.5" cy="18" r="1.8"/>',
+    chev: '<path d="m6 9 6 6 6-6"/>',
     user: '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/>'
   };
   HT.icon = function (name, size) {
@@ -131,7 +132,9 @@
     return { body: body, setTitle: function (t) { h.textContent = t; }, close: close, top: top };
   };
 
-  HT.pill = function (text, tone) { return '<span class="pill ' + (tone || "mut") + '">' + HT.esc(HT.t(text)) + "</span>"; };
+  HT.orderNo = function (id) { return "HT-" + id; };
+  HT.statusLabel = function (s) { return s === "Voltooid" ? "Geleverd" : s; };
+  HT.pill = function (text, tone) { return '<span class="pill ' + (tone || "mut") + '">' + HT.esc(HT.t(HT.statusLabel(text))) + "</span>"; };
   HT.statusTone = function (s) {
     s = String(s || "").toLowerCase();
     if (s === "voltooid" || s === "afgerond" || s === "afgeleverd") return "ok";

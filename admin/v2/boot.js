@@ -16,8 +16,9 @@
 
   var NAV = [
     { route: "dashboard", label: "Dashboard", icon: "dash", perm: "orders.view", page: HT.pages.dashboard },
-    { route: "phone-orders", label: "Telefoonbestellingen", icon: "phone", perm: "webshop_orders.view", badge: "phone", page: HT.pages.phoneOrders },
-    { route: "shop-orders", label: "Shop bestellingen", icon: "cart", perm: "webshop_orders.view", badge: "shop", page: HT.pages.shopOrders },
+    { route: "orders", label: "Bestellingen", icon: "cart", perm: "webshop_orders.view", badge: "orders", page: HT.pages.orders },
+    { route: "phone-orders", label: "Telefoonbestellingen", icon: "phone", perm: "webshop_orders.view", hidden: true, page: HT.pages.phoneOrders },
+    { route: "shop-orders", label: "Shop bestellingen", icon: "cart", perm: "webshop_orders.view", hidden: true, page: HT.pages.shopOrders },
     { route: "repairs", label: "Reparaties", icon: "wrench", perm: "orders.view", badge: "repair", page: legacy("all-orders", "repair-requests") },
     { route: "buyback", label: "Inkoop", icon: "download", perm: "buyback_orders.view", badge: "buy", page: legacy("all-orders", "buyback-orders") },
     { route: "chat", label: "Live Chat", icon: "chat", perm: "orders.view", badge: "chat", page: legacy("live-chat") },

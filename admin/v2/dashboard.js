@@ -50,7 +50,7 @@
         data.agreed = (data.repair || []).filter(function (o) { return low(o.status) === "akkoord door klant"; }).length;
         data.buyOpen = (data.buy || []).filter(function (o) { return DONE.indexOf(low(o.status)) < 0 && low(o.status) !== "aanbod verzonden"; }).length;
         data.openChats = (data.chats || []).filter(function (c) { return low(c.status) !== "closed"; }).length;
-        HT.setBadges({ phone: data.toShipPhone, shop: data.toShipShop, repair: data.newRepair, buy: data.buyOpen, chat: data.openChats });
+        HT.setBadges({ orders: (data.toShipPhone || 0) + (data.toShipShop || 0), phone: data.toShipPhone, shop: data.toShipShop, repair: data.newRepair, buy: data.buyOpen, chat: data.openChats });
         if (HT.stats.onChange) HT.stats.onChange(data);
         return data;
       });
