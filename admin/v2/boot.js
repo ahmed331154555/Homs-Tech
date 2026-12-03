@@ -20,7 +20,7 @@
     { route: "phone-orders", label: "Telefoonbestellingen", icon: "phone", perm: "webshop_orders.view", hidden: true, page: HT.pages.phoneOrders },
     { route: "shop-orders", label: "Shop bestellingen", icon: "cart", perm: "webshop_orders.view", hidden: true, page: HT.pages.shopOrders },
     { route: "repairs", label: "Reparaties", icon: "wrench", perm: "orders.view", badge: "repair", page: HT.pages.repairs },
-    { route: "buyback", label: "Inkoop", icon: "download", perm: "buyback_orders.view", badge: "buy", page: legacy("all-orders", "buyback-orders") },
+    { route: "buyback", label: "Inkoop", icon: "download", perm: "buyback_orders.view", badge: "buy", page: HT.pages.buyback },
     { route: "chat", label: "Live Chat", icon: "chat", perm: "orders.view", badge: "chat", page: legacy("live-chat") },
     { route: "emails", label: "E-mail", icon: "mail", perm: "site.save", page: legacy("emails") },
     { route: "customers", label: "Klanten", icon: "users", perm: "customers.view", page: legacy("customers") },
