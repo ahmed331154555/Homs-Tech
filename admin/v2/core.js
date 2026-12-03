@@ -150,4 +150,18 @@
     if (/^(processing|pending|in behandeling|in afwachting)$/.test(k)) return ["In behandeling", "warn"];
     return ["Niet betaald", "warn"];
   };
+  /* Payment methods: one fixed colour per method, so a method looks the same in every list and detail view. */
+  HT.payMethod = function (m) {
+    var k = String(m || "").trim().toLowerCase();
+    if (/^(mollie|ideal)$/.test(k)) return [k === "ideal" ? "iDEAL" : "Mollie", "pm-mollie"];
+    if (k === "paypal") return ["PayPal", "pm-paypal"];
+    if (/^(bank|overboeking|bankoverschrijving|transfer)$/.test(k)) return ["Bank", "pm-bank"];
+    if (k === "pin") return ["Pin", "pm-pin"];
+    if (/^(contant|cash)$/.test(k)) return ["Contant", "pm-cash"];
+    return [k ? String(m).trim() : "Niet geregistreerd", "pm-none"];
+  };
+  HT.payChip = function (m) {
+    var p = HT.payMethod(m);
+    return '<span class="pm ' + p[1] + '">' + HT.esc(HT.t(p[0])) + "</span>";
+  };
 })();

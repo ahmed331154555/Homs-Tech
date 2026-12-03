@@ -168,7 +168,7 @@
       line("truck", "Verzendadres", a1 || a2 ? esc(a1) + "<br>" + esc(a2) + "<br>Nederland" : "—") +
       (phoneDigits ? '<a class="btn btn-sm" target="_blank" rel="noopener noreferrer" href="https://wa.me/' + esc(phoneDigits.replace(/^\+/, "")) + '">WhatsApp</a>' : "");
     c2.innerHTML = "<h3 style='margin-bottom:6px'>" + esc(t("Bestelgegevens")) + "</h3>" +
-      kv("Betaalmethode", esc(o.payment_method || t("Niet geregistreerd")) + " " + pillHtml(p[0], p[1])) +
+      kv("Betaalmethode", HT.payChip(o.payment_method) + " " + pillHtml(p[0], p[1])) +
       kv("Verzendmethode", esc(o.shipping_method || t("Nog niet gekozen"))) +
       kv("Track & Trace", tracking) +
       kv("Opmerkingen", notes.length ? esc(notes[0].note) : esc(t("Geen"))) +
