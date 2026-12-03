@@ -32,7 +32,7 @@
         var wide = function () { return window.matchMedia("(min-width:1100px)").matches; };
         var tabs = HT.el("div.tabs.compact", { role: "tablist" });
         var types = HT.el("div.seg");
-        var search = HT.el("input.input", { type: "search", placeholder: t("Zoeken op ordernummer, klant of e-mail…"), "aria-label": t("Zoeken") });
+        var search = HT.el("input.input", { type: "search", placeholder: t("Zoeken…"), "aria-label": t("Zoeken") });
         var rowsBox = HT.el("div.ow-rows");
         var pane = HT.el("div.ow-pane");
         var count = HT.el("span.ow-count");
@@ -77,7 +77,7 @@
             var name = (first.name || first.title || first.product_name || "") + (items(o).length > 1 ? " +" + (items(o).length - 1) : "");
             var r = HT.el("button.ow-row" + (String(state.sel) === String(o.id) ? ".on" : ""), { type: "button", "data-id": o.id, onclick: function () { select(o.id); } });
             r.innerHTML = '<span class="no">' + esc(HT.orderNo(o.id)) + "</span>" +
-              '<span class="who"><strong>' + esc(o.name || "—") + "</strong><small>" + esc(name) + " · " + esc(HT.date(o.created_at)) + "</small></span>" +
+              '<span class="who"><strong>' + esc(o.name || "—") + "</strong><small>" + esc([name, HT.date(o.created_at)].filter(Boolean).join(" · ")) + "</small></span>" +
               '<span class="amt">' + HT.money(o.total) + "</span>" +
               '<span class="st">' + pillHtml(o.status || "Nieuw", HT.statusTone(o.status)) + (p[0] === "Betaald" ? "" : pillHtml(p[0], p[1])) + "</span>";
             rowsBox.appendChild(r);

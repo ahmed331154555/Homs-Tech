@@ -19,7 +19,7 @@
   function inRange(o, from, to) { var x = new Date(o.created_at).getTime(); return !isNaN(x) && x >= from && x < to; }
   function trend(cur, prev) {
     if (!prev && !cur) return { text: "—", cls: "flat" };
-    if (!prev) return { text: t("Nieuw"), cls: "up" };
+    if (!prev) return { text: "—", cls: "flat" };
     var p = Math.round(((cur - prev) / prev) * 100);
     return { text: (p >= 0 ? "↑ +" : "↓ ") + p + "%", cls: p >= 0 ? "up" : "down" };
   }

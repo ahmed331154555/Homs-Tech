@@ -158,7 +158,7 @@
       var state = { all: [], status: "", q: "", sel: null, first: true };
       var wide = function () { return window.matchMedia("(min-width:1100px)").matches; };
       var tabs = HT.el("div.tabs.compact", { role: "tablist" });
-      var search = HT.el("input.input", { type: "search", placeholder: t("Zoeken op nummer, klant of toestel…"), "aria-label": t("Zoeken") });
+      var search = HT.el("input.input", { type: "search", placeholder: t("Zoeken…"), "aria-label": t("Zoeken") });
       var rowsBox = HT.el("div.ow-rows"), pane = HT.el("div.ow-pane"), count = HT.el("span.ow-count");
       var left = HT.el("aside.card.ow-list", null, [
         HT.el("div.ow-head", null, [HT.el("h2", { html: HT.icon("download", 20) + "<span>" + esc(t("Inkoop")) + "</span>" }), count,

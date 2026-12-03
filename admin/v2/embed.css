@@ -3,5 +3,6 @@ html.v2-embed body .topbar,html.v2-embed body #adminNav,html.v2-embed body .ht-a
 html.v2-embed body .admin-nav,html.v2-embed body .admin-menu-toggle{display:none!important}
 html.v2-embed body #dashboard,html.v2-embed body #dashboard .container,html.v2-embed body #dashboard>*{margin-left:0!important;padding-left:0}
 html.v2-embed body{background:#f4f7fb!important;padding-top:0!important}
-html.v2-embed body #dashboard .container{max-width:none!important;padding:16px!important}
+html.v2-embed body #dashboard .container{max-width:none!important;padding:24px!important}
+@media(max-width:900px){html.v2-embed body #dashboard .container{padding:14px!important}}
 html.v2-embed body{padding-bottom:0!important}

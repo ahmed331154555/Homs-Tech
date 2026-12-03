@@ -108,5 +108,6 @@ window.HT.dict = {
   "Label opgeslagen.": "حُفظت البوليصة.",
   "Aanbod klaar": "العرض جاهز",
   "Aanbod verzonden": "العرض مُرسل",
-  "Inruil": "استبدال"
+  "Inruil": "استبدال",
+  "Zoeken…": "بحث…"
 };
