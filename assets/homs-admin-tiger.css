@@ -30,12 +30,12 @@ html body #dashboard .section,html body #dashboard .order-card,html body #dashbo
 
 /* buttons: bold, at least 44px; small ones 36px */
 html body .btn{min-height:44px;border-radius:var(--tg-r-ctl);font-weight:700;letter-spacing:0}
-html body .btn.btn-sm,html body .btn-small,html body .order-actions .btn{min-height:36px}
+html body .btn.btn-sm {min-height:36px}
 html body .btn-blue,html body .btn-primary{background:var(--tg-ac);border-color:var(--tg-ac);color:#fff}
 html body .btn-blue:hover,html body .btn-primary:hover{background:var(--tg-ac2);border-color:var(--tg-ac2)}
 html body .btn-light{background:transparent;border:1px solid var(--tg-line);color:var(--tg-ink)}
 html body .btn-light:hover{background:var(--tg-soft)}
-html body .btn-dark{background:var(--tg-dk);border-color:var(--tg-dk);color:#fff}
+
 html body .btn-green{background:var(--tg-ok);border-color:var(--tg-ok);color:#fff}
 html body .btn-red{background:var(--tg-bad);border-color:var(--tg-bad);color:#fff}
 html body .btn:focus-visible,html body .nav-btn:focus-visible{outline:none;box-shadow:var(--tg-focus)}
@@ -48,7 +48,7 @@ html body #dashboard label{font-weight:600;color:var(--tg-ink)}
 html body #dashboard .small,html body #dashboard small{color:var(--tg-mut)}
 
 /* status pills in order cards */
-html body #dashboard .repair-request-summary-status,html body #dashboard .order-status-pill{border-radius:999px;font-weight:700}
+html body #dashboard .repair-request-summary-status {border-radius:999px;font-weight:700}
 
 /* modal dialogs */
 html body #orderDetailsModal>div{border-radius:18px;box-shadow:0 24px 64px rgba(15,23,42,.35)}

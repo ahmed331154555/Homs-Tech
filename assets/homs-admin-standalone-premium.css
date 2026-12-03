@@ -318,47 +318,15 @@ button:disabled {
   --ht-button-y: 8px;
   --ht-button-radius: 9px;
 }
-.btn-small {
-  --ht-button-size: 12px;
-  --ht-button-height: 36px;
-  --ht-button-x: 11px;
-  --ht-button-y: 8px;
-  --ht-button-radius: 9px;
-}
-.button-small {
-  --ht-button-size: 12px;
-  --ht-button-height: 36px;
-  --ht-button-x: 11px;
-  --ht-button-y: 8px;
-  --ht-button-radius: 9px;
-}
-.btn-lg {
-  --ht-button-size: 14px;
-  --ht-button-height: 46px;
-  --ht-button-x: 19px;
-  --ht-button-y: 12px;
-  --ht-button-radius: 12px;
-}
-.btn-large {
-  --ht-button-size: 14px;
-  --ht-button-height: 46px;
-  --ht-button-x: 19px;
-  --ht-button-y: 12px;
-  --ht-button-radius: 12px;
-}
-.button-large {
-  --ht-button-size: 14px;
-  --ht-button-height: 46px;
-  --ht-button-x: 19px;
-  --ht-button-y: 12px;
-  --ht-button-radius: 12px;
-}
+
+
+
+
+
 .btn-danger {
   border-color: #be123c;
 }
-.btn-delete {
-  border-color: #be123c;
-}
+
 .btn-red {
   border-color: #be123c;
 }
@@ -375,18 +343,12 @@ button:disabled {
   scrollbar-width: thin;
   scrollbar-color: #b8c5d8 transparent;
 }
-.admin-tabs {
-  scrollbar-width: thin;
-  scrollbar-color: #b8c5d8 transparent;
-}
+
 .tabs {
   scrollbar-width: thin;
   scrollbar-color: #b8c5d8 transparent;
 }
-.nav-tabs {
-  scrollbar-width: thin;
-  scrollbar-color: #b8c5d8 transparent;
-}
+
 img {
   max-width: 100%;
 }
@@ -405,33 +367,21 @@ video {
     overflow-x: auto;
     -webkit-overflow-scrolling: touch;
   }
-  .admin-tabs {
-    max-width: 100%;
-    overflow-x: auto;
-    -webkit-overflow-scrolling: touch;
-  }
+
   .tabs {
     max-width: 100%;
     overflow-x: auto;
     -webkit-overflow-scrolling: touch;
   }
-  .nav-tabs {
-    max-width: 100%;
-    overflow-x: auto;
-    -webkit-overflow-scrolling: touch;
-  }
+
   .actions {
     gap: 8px;
   }
-  .button-row {
-    gap: 8px;
-  }
+
   .toolbar {
     gap: 8px;
   }
-  .form-actions {
-    gap: 8px;
-  }
+
 }
 @media (max-width: 380px) {
   :root {

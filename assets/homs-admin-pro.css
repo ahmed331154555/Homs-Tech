@@ -133,11 +133,11 @@ body,#dashboard{font-family:Inter,"Segoe UI",Arial,sans-serif;font-size:14px;lin
 #dashboard .btn-green:active,#dashboard .btn-primary:active,#saveBtn:active{background:var(--pro-blue-press)!important;border-color:var(--pro-blue-press)!important}
 #dashboard .btn-light{background:#fff!important;border-color:var(--pro-line-strong)!important;color:var(--pro-ink)!important}
 #dashboard .btn-light:hover{background:#f1f6fd!important;border-color:#b9cdea!important;color:var(--pro-blue)!important}
-#dashboard .btn-dark{background:var(--pro-navy)!important;border-color:var(--pro-navy)!important;color:#fff!important}
-#dashboard .btn-dark:hover{background:#173b63!important;border-color:#173b63!important}
+
+
 #dashboard .btn-red{background:var(--pro-red)!important;border-color:var(--pro-red)!important;color:#fff!important}
 #dashboard .btn-red:hover{background:var(--pro-red-hover)!important;border-color:var(--pro-red-hover)!important}
-#dashboard .btn-sm,#dashboard .btn-small{min-height:30px;padding:4px 10px;font-size:12px;border-radius:7px}
+#dashboard .btn-sm {min-height:30px;padding:4px 10px;font-size:12px;border-radius:7px}
 #saveBtn{min-height:40px!important;padding:8px 18px!important;font-size:14px!important}
 /* disabled = solid grey, never see-through */
 #dashboard .btn:disabled,#dashboard .btn[aria-disabled="true"],#saveBtn:disabled{background:#e2e8f0!important;border-color:#e2e8f0!important;color:#64748b!important;cursor:not-allowed;opacity:1!important;transform:none!important;box-shadow:none!important}
@@ -184,7 +184,7 @@ body,#dashboard{font-family:Inter,"Segoe UI",Arial,sans-serif;font-size:14px;lin
   #dashboard .customer-card .grid>div[style]{grid-column:auto!important}
   #dashboard input:not([type=checkbox]):not([type=radio]):not([type=file]),#dashboard select,#dashboard textarea{min-height:42px;font-size:16px} /* 16px stops iOS zoom */
   #dashboard .btn{min-height:40px}
-  #dashboard .btn-sm,#dashboard .btn-small{min-height:34px}
+  #dashboard .btn-sm {min-height:34px}
   /* inline multi-column grids rendered by JS: stack instead of overflowing */
   #dashboard [style*="grid-template-columns"]:not(table):not(.ht-inventory-stats){grid-template-columns:minmax(0,1fr)!important}
   #dashboard [style*="display:flex"][style*="justify-content:space-between"]{flex-wrap:wrap}
@@ -506,7 +506,8 @@ body.ht-modal-open{overflow:hidden}
 #dashboard .phone-orders-search,#dashboard .ht-phone-orders-searchbar label{display:flex;align-items:center;gap:8px;min-height:38px;padding:0 10px;border:1px solid #d8e1eb!important;border-radius:9px!important;background:#fff!important;box-shadow:none!important}
 #dashboard .phone-orders-search input,#dashboard .ht-phone-orders-searchbar input{flex:1;min-width:0;min-height:34px!important;border:0!important;outline:0!important;box-shadow:none!important;background:transparent!important;font-size:13px!important;padding:0!important}
 #dashboard .phone-orders-search:focus-within{border-color:#2563eb!important;box-shadow:0 0 0 3px rgba(37,99,235,.12)!important}
-#dashboard .ht-phone-orders-filters select,#dashboard #phoneOrderStatusFilter,#dashboard #phoneOrderPeriodFilter{min-height:38px!important;padding:0 10px!important;border:1px solid #d8e1eb!important;border-radius:9px!important;background:#fff!important;font-size:12.5px!important;font-weight:600!important;box-shadow:none!important}
+#dashboard #phoneOrderStatusFilter,
+#dashboard #phoneOrderPeriodFilter {min-height:38px!important;padding:0 10px!important;border:1px solid #d8e1eb!important;border-radius:9px!important;background:#fff!important;font-size:12.5px!important;font-weight:600!important;box-shadow:none!important}
 #dashboard .ht-phone-sale-delete{min-height:30px!important;width:auto!important;padding:4px 12px!important;border:1px solid #f1c0c0!important;border-radius:8px!important;background:#fff!important;color:#b42318!important;font-size:12px!important;font-weight:700!important;box-shadow:none!important;transition:background .15s,color .15s,border-color .15s}
 #dashboard .ht-phone-sale-delete:hover{background:#b42318!important;border-color:#b42318!important;color:#fff!important}
 #dashboard .ht-phone-sale-delete:active{transform:scale(.97)}

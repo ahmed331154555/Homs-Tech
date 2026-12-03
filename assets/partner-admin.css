@@ -214,19 +214,8 @@
   color: var(--partner-muted);
   font-size: 11px;
 }
-.ht-partner-price-input {
-  display: flex;
-  align-items: center;
-  gap: 5px;
-  min-width: 100px;
-}
-.ht-partner-price-input input {
-  width: 110px;
-  min-width: 0;
-  padding: 8px;
-  border: 1px solid #cbd5e1;
-  border-radius: 8px;
-}
+
+
 .ht-partner-save-row {
   display: flex;
   justify-content: space-between;
@@ -344,9 +333,7 @@
   .ht-partner-table td {
     padding: 8px 6px;
   }
-  .ht-partner-price-input input {
-    width: 88px;
-  }
+
 }
 
 .ht-partner-assignment em {

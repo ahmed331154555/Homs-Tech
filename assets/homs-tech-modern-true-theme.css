@@ -176,9 +176,7 @@ a {
   text-decoration: none;
   transform: translateX(3px);
 }
-.ht-site-footer .ht-footer-grid--unified .ht-footer-contact-link {
-  overflow-wrap: anywhere;
-}
+
 .ht-site-footer .ht-footer-bottom {
   width: 100%;
   max-width: 1180px;

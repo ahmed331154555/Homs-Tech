@@ -278,7 +278,6 @@ html body main .section .section-title {
   margin-bottom: 20px !important;
 }
 html body #homeWhySection .why-card,
-html body #homeWhySection .why-item,
 html body #homeWhySection [class*="why"] > div {
   border-color: #e1e8f0 !important;
   box-shadow: none !important;
