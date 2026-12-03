@@ -23,7 +23,7 @@
     { route: "buyback", label: "Inkoop", icon: "download", perm: "buyback_orders.view", badge: "buy", page: HT.pages.buyback },
     { route: "chat", label: "Live Chat", icon: "chat", perm: "orders.view", badge: "chat", page: legacy("live-chat") },
     { route: "emails", label: "E-mail", icon: "mail", perm: "site.save", page: legacy("emails") },
-    { route: "customers", label: "Klanten", icon: "users", perm: "customers.view", page: legacy("customers") },
+    { route: "customers", label: "Klanten", icon: "users", perm: "customers.view", page: HT.pages.customers },
     { sep: true },
     { route: "products", label: "Producten", icon: "box", perm: "site.save", page: legacy("shop") },
     { route: "prices", label: "Prijzen", icon: "tag", perm: "phones.view", page: legacy("phones") },
