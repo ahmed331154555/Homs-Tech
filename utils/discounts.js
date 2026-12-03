@@ -1,7 +1,5 @@
 "use strict";
 
-const MAX_DISCOUNTS = 500;
-
 function normalizeDiscount(raw, now = new Date()) {
   if (!raw || typeof raw !== "object" || Array.isArray(raw)) {
     throw new Error("Ongeldige korting.");

@@ -281,7 +281,7 @@ test("live chat polling stops when the administrator leaves the live chat page",
 test("custom phone option image reader releases handlers after upload", () => {
   const js = read("assets/homs-admin.js");
   const start = js.indexOf("function handleCustomOptionImage(");
-  const end = js.indexOf("\nfunction handlePhoneImage", start);
+  const end = js.indexOf("\nfunction setPhonePricingMode", start);
   assert.ok(start >= 0 && end > start);
   const handler = js.slice(start, end);
   assert.match(handler, /reader\.onload=null/);
@@ -314,18 +314,6 @@ test("bulk color image upload releases FileReader handlers and file input", () =
   assert.match(handler, /input\.value=''/);
 });
 
-test("phone folder image upload releases FileReader handlers and file input", () => {
-  const js = read("assets/homs-admin.js");
-  const start = js.indexOf("function handlePhoneFolderImage(");
-  const end = js.indexOf("\nfunction addPhoneInFolder", start);
-  assert.ok(start >= 0 && end > start);
-  const handler = js.slice(start, end);
-  assert.match(handler, /reader\.onload=null/);
-  assert.match(handler, /reader\.onerror=null/);
-  assert.match(handler, /reader\.onabort=null/);
-  assert.match(handler, /input\.value=''/);
-});
-
 test("remaining admin image uploads release FileReader handlers and file inputs", () => {
   const js = read("assets/homs-admin.js");
   const handlers = [
@@ -333,8 +321,7 @@ test("remaining admin image uploads release FileReader handlers and file inputs"
     ["handleCategoryImage", "addDeviceCategory"],
     ["handleRepairImage", "addRepairCoverageArea"],
     ["handleBuybackBrandImage", "handleBuybackImageForModel"],
-    ["handleBuybackImageForModel", "addBuybackPhone"],
-    ["handleBuybackImage", "orderSearchText"],
+    ["handleBuybackImageForModel", "orderSearchText"],
   ];
   for (const [name, nextName] of handlers) {
     const start = js.indexOf("function " + name + "(");
@@ -350,25 +337,6 @@ test("remaining admin image uploads release FileReader handlers and file inputs"
     assert.match(handler, /input\.value=/);
     assert.match(handler, /readAsDataURL/);
   }
-});
-
-test("phone image readers release handlers and file references after completion", () => {
-  const js = read("assets/homs-admin.js");
-  const start = js.indexOf("function handlePhoneImage(event,i,j){");
-  const end = js.indexOf("\nfunction removePhoneImage", start);
-  assert.ok(
-    start >= 0 && end > start,
-    "phone image upload handler should exist",
-  );
-  const handler = js.slice(start, end);
-  assert.match(handler, /reader\.onload=null/);
-  assert.match(handler, /reader\.onerror=null/);
-  assert.match(handler, /reader\.onabort=null/);
-  assert.match(handler, /input\.value=''/);
-  assert.match(
-    handler,
-    /try\{reader\.readAsDataURL\(file\);\}catch\(error\)\{finish\(error\);\}/,
-  );
 });
 
 test("battery option image readers release handlers even when the option is no longer available", () => {

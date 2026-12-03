@@ -48,7 +48,7 @@ window.HT.dict = {
   "Homepage": "الصفحة الرئيسية", "Diensten": "الخدمات", "Admins": "المشرفون", "Partners": "الشركاء",
   "Reviews & beoordelingen": "التقييمات", "Announcement bars": "أشرطة الإعلان", "Orderinstellingen": "إعدادات الطلبات",
   "Toestelregister": "سجل الأجهزة", "Nog niet gekozen": "لم يُحدَّد", "Nog niet aangemaakt": "لم يُنشأ بعد", "Geen": "لا يوجد",
-  "#": "#", "Klant": "الزبون", "Status": "الحالة", "Datum": "التاريخ", "Bestellingen": "الطلبات", "Geleverd": "تم التسليم", "Acties": "إجراءات", "Alle types": "كل الأنواع", "Telefoons": "هواتف", "Shop": "المتجر", "Zoeken op ordernummer, klant of e-mail…": "ابحث برقم الطلب أو الزبون أو الإيميل…", "Selecteer een bestelling om de details te zien.": "اختر طلباً لعرض تفاصيله.", "Status": "الحالة", "Nog geen aanvragen in de laatste 30 dagen.": "ما في طلبات خلال آخر 30 يوم.", "(laatste 30 dagen)": "(آخر 30 يوم)",
+  "#": "#", "Klant": "الزبون", "Datum": "التاريخ", "Bestellingen": "الطلبات", "Geleverd": "تم التسليم", "Acties": "إجراءات", "Alle types": "كل الأنواع", "Telefoons": "هواتف", "Shop": "المتجر", "Zoeken op ordernummer, klant of e-mail…": "ابحث برقم الطلب أو الزبون أو الإيميل…", "Selecteer een bestelling om de details te zien.": "اختر طلباً لعرض تفاصيله.", "Status": "الحالة", "Nog geen aanvragen in de laatste 30 dagen.": "ما في طلبات خلال آخر 30 يوم.", "(laatste 30 dagen)": "(آخر 30 يوم)",
   "Inruil bij bestelling": "استبدال ضمن طلب",
   "Inspectie en definitieve waarde": "الفحص والقيمة النهائية",
   "Nog te doen.": "لم يتم بعد.",

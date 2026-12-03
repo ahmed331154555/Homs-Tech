@@ -1612,47 +1612,6 @@ function addPhoneTreeGroup(){
   renderPhones();
 }
 
-function handlePhoneFolderImage(event,group,model){
-  const input=event.target,file=input.files && input.files[0];
-  if(!file)return;
-  if(!file.type.startsWith('image/')){alert('Kies een afbeelding.');input.value='';return;}
-  if(file.size>2*1024*1024){alert('De afbeelding mag maximaal 2 MB zijn.');input.value='';return;}
-  const reader=new FileReader();
-  let settled=false;
-  const finish=(error,value)=>{
-    if(settled)return;
-    settled=true;reader.onload=null;reader.onerror=null;reader.onabort=null;input.value='';
-    if(error){alert('De afbeelding kon niet worden gelezen. Probeer het opnieuw.');return;}
-    if(!Array.isArray(data.phoneFolders))data.phoneFolders=[];
-    let folder=data.phoneFolders.find(x=>String(x.group||'').toLowerCase()===String(group||'').toLowerCase()&&String(x.model||'').toLowerCase()===String(model||'').toLowerCase());
-    if(!folder){
-      folder={group:String(group||'Overige').trim()||'Overige',model:String(model||'').trim(),image:''};
-      data.phoneFolders.push(folder);
-    }
-    folder.image=value;
-    markChanged("phoneFolders");renderPhones();
-  };
-  reader.onload=()=>finish(null,reader.result);
-  reader.onerror=()=>finish(new Error('read-failed'));
-  reader.onabort=()=>finish(new Error('read-aborted'));
-  try{reader.readAsDataURL(file);}catch(error){finish(error);}
-}
-function addPhoneInFolder(group,model){
-  const cleanGroup=String(group||'Overige').trim()||'Overige';
-  const cleanModel=String(model||'Nieuwe telefoon').trim()||'Nieuwe telefoon';
-  data.phones.push({
-    name:cleanModel,brand:cleanGroup,price:"",storage:"",color:"",
-    condition:"Zichtbaar gebruikt",warranty:"12 maanden",description:"",subtitle:"",
-    sku:"",stock:0,category:"Smartphones",connectivity:"",processor:"",memory:"",
-    gpu:"",screenSize:"",releaseYear:"",images:["","","",""],conditionDetails:[],specifications:[]
-  });
-  normalizePhoneOptions(data.phones[data.phones.length-1]);
-  selectedPhoneIndex=data.phones.length-1;
-  phoneEditOnly=true;
-  markChanged();
-  renderPhones();
-  window.scrollTo({top:0,behavior:'smooth'});
-}
 
 // Re-render the phone editor without losing the active input or cursor position.
 function renderPhonesPreserveFocus(input){
@@ -1683,10 +1642,6 @@ function renderPhoneBulkModelResultsHtml(){
   const matches=products.filter(x=>phoneBulkMatchesSearch(x.p.name,query));
   if(!matches.length)return '<div class="small" style="padding:10px">Geen modellen gevonden. Probeer bijvoorbeeld iPhone 11 of iPhone 12.</div>';
   return matches.map(x=>`<button type="button" style="display:block;width:100%;text-align:left;border:0;border-bottom:1px solid #edf0f5;background:${x.i===phoneBulkPricingModelIndex?'#e8f5ee':'white'};padding:10px 12px" onclick="phoneBulkPricingModelIndex=${x.i};phoneBulkSelectedRows.clear();renderPhoneBulkPricing()">${esc(x.p.name||"Onbenoemd product")} <span class="small">· ${x.p.variantPrices.filter(r=>r&&r.active!==false).length} uitvoeringen</span></button>`).join("");
-}
-function renderPhoneBulkModelResults(){
-  const el=document.getElementById("phone-bulk-model-results");
-  if(el)el.innerHTML=renderPhoneBulkModelResultsHtml();
 }
 function phoneBulkRowKey(modelIndex,rowIndex){return String(modelIndex)+":"+String(rowIndex);}
 let phoneBulkCurrentProductIndexes=[];
@@ -1989,20 +1944,6 @@ function renderPhones(){
 
 }
 
-function removePhoneOption(phoneIndex,key,optionIndex){
-  const phone=data.phones?.[phoneIndex];
-  if(!phone||!Array.isArray(phone[key])||!phone[key][optionIndex])return;
-  const option=phone[key][optionIndex];
-  const label=String(option.label||"").trim();
-  const matchingRows=(phone.variantPrices||[]).filter(row=>String(row?.storage||"").trim()===label);
-  const message='Geheugenoptie "'+label+'" verwijderen?'+(matchingRows.length?'\n\nOok '+matchingRows.length+' prijscombinaties met exact deze schrijfwijze worden verwijderd. Andere schrijfwijzen blijven behouden.':'')+'\n\nDeze actie wordt pas definitief nadat je op Wijzigingen opslaan drukt.';
-  if(!confirm(message))return;
-  phone[key].splice(optionIndex,1);
-  if(key==="storageOptions"&&Array.isArray(phone.variantPrices)&&matchingRows.length){
-    phone.variantPrices=phone.variantPrices.filter(row=>String(row?.storage||"").trim()!==label);
-  }
-  renderPhones();markChanged();
-}
 
 function renderCustomProductOptionsEditor(phone,index){
   if(!Array.isArray(phone.optionGroups)) phone.optionGroups=[];
@@ -2076,41 +2017,8 @@ function handleCustomOptionImage(event,index,type,groupIndex,optionIndex){
   try{reader.readAsDataURL(file);}catch(error){finish(error);}
 }
 
-function handlePhoneImage(event,i,j){
-  const input=event.target;
-  const phone=data.phones[i];
-  const file=input.files && input.files[0];
-  if(!phone || !file) return;
-  if(!file.type.startsWith('image/')){alert('Kies een afbeelding.');input.value='';return;}
-  if(file.size>2*1024*1024){alert('De afbeelding mag maximaal 2 MB zijn.');input.value='';return;}
-  const reader=new FileReader();
-  let settled=false;
-  const finish=(error,value)=>{
-    if(settled)return;
-    settled=true;
-    reader.onload=null;
-    reader.onerror=null;
-    reader.onabort=null;
-    input.value='';
-    if(error){alert('De afbeelding kon niet worden gelezen. Probeer het opnieuw.');return;}
-    phone.images[j]=value;
-    renderPhones();
-    markChanged();
-  };
-  reader.onload=()=>finish(null,reader.result);
-  reader.onerror=()=>finish(new Error('read-failed'));
-  reader.onabort=()=>finish(new Error('read-aborted'));
-  try{reader.readAsDataURL(file);}catch(error){finish(error);}
-}
 
-function removePhoneImage(i,j){
-  if(!data.phones[i]) return;
-  data.phones[i].images[j]="";
-  renderPhones();
-  markChanged();
-}
 
-function renderPhoneTitle(i){ renderPhones(); }
 
 function setPhonePricingMode(mode){
   const phone=data.phones[selectedPhoneIndex]; if(!phone) return;
@@ -2138,11 +2046,6 @@ function generatePhoneVariantPrices(preserve=true){
   }
   phone.variantPrices=rows;
   if(preserve) { renderPhones(); markChanged(); }
-}
-function renderPhoneVariantPriceTable(phone){
-  const rows=Array.isArray(phone.variantPrices)?phone.variantPrices:[];
-  if(!rows.length) return '<div class="small" style="margin-top:12px">Geen combinaties gevonden. Klik op “Combinaties bijwerken”.</div>';
-  return '<div style="margin-top:14px;overflow:auto"><div class="small" style="margin-bottom:8px">Elke rij heeft een eigen vaste basisprijs. Batterij, BTW en inruil blijven eventuele toeslagen volgens de bestaande instellingen.</div><table style="width:100%;border-collapse:collapse;min-width:620px"><thead><tr><th style="text-align:left;padding:9px;border-bottom:1px solid #e2e8f0">Conditie</th><th style="text-align:left;padding:9px;border-bottom:1px solid #e2e8f0">Kleur</th><th style="text-align:left;padding:9px;border-bottom:1px solid #e2e8f0">Opslag</th><th style="text-align:left;padding:9px;border-bottom:1px solid #e2e8f0">Vaste prijs (€)</th><th style="padding:9px;border-bottom:1px solid #e2e8f0">Beschikbaar</th></tr></thead><tbody>'+rows.map((r,i)=>'<tr><td style="padding:7px;border-bottom:1px solid #edf0f5">'+esc(r.condition)+'</td><td style="padding:7px;border-bottom:1px solid #edf0f5">'+esc(r.color)+'</td><td style="padding:7px;border-bottom:1px solid #edf0f5">'+esc(r.storage)+'</td><td style="padding:7px;border-bottom:1px solid #edf0f5"><input aria-label="Prijs '+esc(r.condition)+' '+esc(r.color)+' '+esc(r.storage)+'" type="number" min="0" step="0.01" value="'+esc(r.price??0)+'" style="width:120px;padding:8px;border:1px solid #cbd5e1;border-radius:8px" oninput="data.phones['+selectedPhoneIndex+'].variantPrices['+i+'].price=Number(this.value||0);markChanged()"></td><td style="text-align:center;padding:7px;border-bottom:1px solid #edf0f5"><input type="checkbox" '+(r.available!==false?'checked':'')+' onchange="data.phones['+selectedPhoneIndex+'].variantPrices['+i+'].available=this.checked;markChanged()"></td></tr>').join('')+'</tbody></table></div>';
 }
 
 function addPhone(){
@@ -2264,26 +2167,6 @@ function phoneWizardStageHtml(phone,index){
   return `<div class="card" style="max-width:1150px;margin:0 auto;border:1px solid #dbe5f1;border-radius:16px;padding:clamp(14px,3vw,28px)"><div style="display:flex;justify-content:space-between;gap:12px;align-items:start;flex-wrap:wrap"><div><div class="small">HOMS TECH · PRODUCT CONFIGURATOR</div><h2 style="margin:6px 0">${esc(phone.name||"Nieuwe telefoon toevoegen")}</h2><p class="small">Stap ${step} van 5 — vul de gegevens in en ga verder.</p></div><button type="button" class="btn btn-light" onclick="showPhoneCatalog()">← Terug naar telefoons</button></div><div style="display:flex;gap:8px;flex-wrap:wrap;margin:16px 0 22px">${stepButton(1,"Basis & foto's")}${stepButton(2,"Kleuren")}${stepButton(3,"Geheugen")}${stepButton(4,"Staat")}${stepButton(5,"Prijs & batterij")}</div><div>${body}</div><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:24px;padding-top:16px;border-top:1px solid #e2e8f0"><button type="button" class="btn btn-light" ${step===1?'disabled':''} onclick="data.phones[${index}].setupStep=${step-1};renderPhones()">← Vorige</button><div style="display:flex;gap:8px;flex-wrap:wrap">${step<4?`<button type="button" class="btn btn-green" onclick="data.phones[${index}].setupStep=${step+1};renderPhones()">Volgende →</button>`:step===4?`<button type="button" class="btn btn-green" onclick="phoneWizardGenerate(${index})">✓ Klaar — maak uitvoeringen</button>`:`<button type="button" class="btn btn-green" onclick="save(false)">💾 Opslaan en publiceren</button>`}</div></div></div>`;
 }
 
-function duplicatePhone(i){
-  const source=data.phones[i];
-  if(!source) return;
-  // Clone the complete product, including option settings and photos, without sharing nested objects.
-  const copy=JSON.parse(JSON.stringify(source));
-  const baseName=String(source.name||"Telefoon").trim()||"Telefoon";
-  copy.name=baseName+" (kopie)";
-  copy.sku="";
-  copy.stock=0;
-  copy.createdAt=undefined;
-  if(Array.isArray(copy.variantPrices)){
-    copy.variantPrices=copy.variantPrices.map(row=>({...row,available:true,stock:0}));
-  }
-  data.phones.push(copy);
-  selectedPhoneIndex=data.phones.length-1;
-  phoneEditOnly=true;
-  markChanged();
-  renderPhones();
-  window.scrollTo({top:0,behavior:"smooth"});
-}
 
 function deletePhone(i){
   if(confirm("Dit verkoopproduct verwijderen?")){
@@ -2917,17 +2800,6 @@ function updateSelectedBuybackPhoneOption(key,index,field,value){
       : value;
   markChanged();
 }
-function ensureBuybackSelection(){
-  const brands=data.buybackCatalog||[];
-  if(!brands.length){selectedBuybackBrandId="";selectedBuybackTypeId="";selectedBuybackModelId="";return;}
-  if(!brands.some(x=>x.id===selectedBuybackBrandId)) selectedBuybackBrandId=brands[0].id;
-  const b=getBuybackBrand();
-  const types=b&&b.types||[];
-  if(!types.some(x=>x.id===selectedBuybackTypeId)) selectedBuybackTypeId=types[0]?types[0].id:"";
-  const t=getBuybackType();
-  const models=t&&t.models||[];
-  if(!models.some(x=>x.id===selectedBuybackModelId)) selectedBuybackModelId=models[0]?models[0].id:"";
-}
 
 function buybackSteps(step){
   const labels=['Merk','Toestel','Details'];
@@ -3469,9 +3341,6 @@ function toggleBuybackPhoneOptions(){
 function selectBuybackBrand(id){
   buybackSearch="";selectedBuybackBrandId=id;selectedBuybackTypeId="";selectedBuybackModelId="";buybackOptionsOpen=false;buybackAdminLevel='models';renderBuybackPhones();
 }
-function selectBuybackType(id){
-  selectedBuybackTypeId=id;selectedBuybackModelId="";buybackOptionsOpen=false;buybackAdminLevel='models';renderBuybackPhones();
-}
 function selectBuybackModel(id,typeId){
   selectedBuybackModelId=id;
   selectedBuybackTypeId=typeId||selectedBuybackTypeId||((getBuybackBrand()?.types||[])[0]?.id||'');
@@ -3659,10 +3528,6 @@ function renameBuybackBrand(value){
   markChanged();
   renderBuybackPhones();
 }
-function renameBuybackType(value){
-  const t=getBuybackType();if(!t)return;
-  t.name=value||"";markChanged();renderBuybackPhones();
-}
 function renameBuybackModel(value){
   const m=getBuybackModel(),p=m&&getBuybackPhoneById(m.buybackId);if(!m||!p)return;
   m.name=value||"";p.name=value||"";markChanged();
@@ -3729,41 +3594,6 @@ function handleBuybackImageForModel(event){
   r.onload=()=>finish(null,r.result);r.onerror=()=>finish(new Error('read-failed'));r.onabort=()=>finish(new Error('read-aborted'));
   try{r.readAsDataURL(file);}catch(error){finish(error);}
 }
-function addBuybackPhone(){
-  if(!data.buybackCatalog.length){
-    addBuybackBrand();
-    return;
-  }
-  if(!getBuybackBrand()||!getBuybackType()){
-    selectedBuybackBrandId=data.buybackCatalog[0].id;
-    selectedBuybackTypeId=data.buybackCatalog[0].types[0]?.id||"";
-    buybackAdminLevel='models';
-  }
-  if(getBuybackBrand()&&getBuybackType()) addBuybackModel();
-}
-function deleteBuybackPhone(i){
-  const phone=data.buybackPhones[i];if(!phone)return;
-  if(!confirm('Deze inkooptelefoon verwijderen?'))return;
-  data.buybackPhones.splice(i,1);
-  data.buybackCatalog.forEach(b=>b.types.forEach(t=>t.models=t.models.filter(m=>m.buybackId!==phone.id)));
-  markChanged();renderBuybackPhones();
-}
-function handleBuybackImage(event,i){
-  const input=event.target,phone=data.buybackPhones[i],file=input.files&&input.files[0];
-  if(!phone||!file)return;
-  if(!file.type.startsWith('image/')){alert('Kies een afbeelding.');input.value='';return;}
-  if(file.size>2*1024*1024){alert('De afbeelding mag maximaal 2 MB zijn.');input.value='';return;}
-  const r=new FileReader();
-  let settled=false;
-  const finish=(error,value)=>{
-    if(settled)return;
-    settled=true;r.onload=null;r.onerror=null;r.onabort=null;input.value='';
-    if(error){alert('De afbeelding kon niet worden gelezen. Probeer het opnieuw.');return;}
-    phone.image=value;markChanged();renderBuybackPhones();
-  };
-  r.onload=()=>finish(null,r.result);r.onerror=()=>finish(new Error('read-failed'));r.onabort=()=>finish(new Error('read-aborted'));
-  try{r.readAsDataURL(file);}catch(error){finish(error);}
-}
 /* ---------------- REPAIR REQUESTS ---------------- */
 function orderSearchText(o){
   return [o.id,o.name,o.email,o.phone,o.imei,o.username,o.service_name,o.service_group,o.service_category,o.postcode,o.city,o.street,o.house_number].filter(Boolean).join(' ').toLowerCase();
@@ -3771,10 +3601,6 @@ function orderSearchText(o){
 function clearWebshopOrderFilters(){
   const q=document.getElementById('webshopOrderSearch'), f=document.getElementById('webshopOrderStatusFilter'), p=document.getElementById('webshopOrderPaymentFilter');
   if(q)q.value=''; if(f)f.value=''; if(p)p.value=''; renderWebshopOrders();
-}
-function clearPhoneOrderFilters(){
-  const q=document.getElementById('phoneOrderSearch'), f=document.getElementById('phoneOrderStatusFilter'), p=document.getElementById('phoneOrderPaymentFilter');
-  if(q)q.value=''; if(f)f.value=''; if(p)p.value=''; renderPhoneOrders();
 }
 function renderOrderSummary(id,orders,kind){
   const box=document.getElementById(id); if(!box)return;
@@ -4470,8 +4296,6 @@ function showCustomerCreateForm(){
   openCustomerModal("customerCreatePanel");
   document.getElementById("newCustomerName").focus();
 }
-function hideCustomerCreateForm(){closeCustomerModal();}
-function hideCustomerEditForm(){closeCustomerModal();}
 function hideCustomerPasswordForm(){closeCustomerModal();}
 async function customerApi(url,method,body){
   const r=await fetch(url,{method,credentials:"same-origin",headers:{"Content-Type":"application/json","Accept":"application/json"},body:body===undefined?undefined:JSON.stringify(body)});
@@ -6771,10 +6595,6 @@ function showUnifiedOrderSection(key,shouldLoad=true){
   });
   if(shouldLoad&&parent.classList.contains("active"))category.loader();
 }
-function refreshUnifiedOrders(){
-  const category=unifiedOrderCategories.find(item=>item.key===unifiedOrdersActiveKey);
-  if(category&&hasPermission(category.permission))category.loader();
-}
 function setupUnifiedOrdersAdmin(){
   if(document.getElementById("page-all-orders"))return;
   if(!document.getElementById("page-phone-orders")){
@@ -6980,12 +6800,6 @@ function renderAdminPageData(page){
   if(page==="why"){renderWhy();return;}
 }
 
-function renderAll(){
-  setupUnifiedOrdersAdmin();
-  adminRenderedDataPage="";
-  showPage(currentPage);
-  if(ADMIN_SITE_DATA_PAGES.has(currentPage))loadAdminSiteSection(currentPage).catch(()=>{});
-}
 
 function markChanged(sharedField){
   if(["phoneFolders","globalConditionDetails","globalConditionOverviewImage"].includes(sharedField)&&((sharedField==="phoneFolders"&&currentPage==="phones")||(["globalConditionDetails","globalConditionOverviewImage"].includes(sharedField)&&["phones","categories"].includes(currentPage))))adminSharedDirtyFields.add(sharedField);
@@ -7660,7 +7474,6 @@ async function deviceApi(url,options={}){
 function deviceCell(value,field,id,type="text"){
   return '<td><input class="dr-cell" data-field="'+field+'" data-id="'+id+'" type="'+type+'" value="'+esc(value??"")+'" '+(!hasPermission("device_register.update")?'disabled':'')+' '+(type==="number"?'min="0" step="0.01"':'')+'></td>';
 }
-function deviceTypeLabel(type){return type==="commercial"?"Eigen toestel":"Klantreparatie"}
 function deviceSetTypeFilter(type){
   const filter=document.getElementById("deviceTypeFilter");if(filter)filter.value=type;
   document.querySelectorAll("[data-device-filter]").forEach(button=>{const active=button.dataset.deviceFilter===type;button.classList.toggle("btn-primary",active);button.classList.toggle("btn-light",!active);button.setAttribute("aria-pressed",active?"true":"false");});
@@ -7842,12 +7655,6 @@ async function deviceShowHistory(id){
   try{const d=await deviceApi("/api/admin/device-register/"+id+"/operations"),device=deviceRegisterCache.find(x=>Number(x.id)===id);
     panel.innerHTML='<div style="background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:16px"><div class="section-head"><div><h3 style="margin:0">Historie — '+esc(device?.model||"Toestel")+'</h3><p>'+esc(device?.identifier_value||"")+'</p></div><button type="button" class="btn btn-light" onclick="document.getElementById(\'deviceHistoryPanel\').innerHTML=\'\'">Sluiten</button></div>'+((d.operations||[]).length?'<div style="overflow:auto"><table style="width:100%;border-collapse:collapse;min-width:620px"><thead><tr><th style="text-align:left;padding:8px">Datum</th><th style="text-align:left;padding:8px">Handeling</th><th style="text-align:left;padding:8px">Omschrijving</th><th style="text-align:left;padding:8px">Onderdelen</th><th style="text-align:left;padding:8px">Extra kosten</th><th style="text-align:left;padding:8px">Status</th></tr></thead><tbody>'+d.operations.map(o=>'<tr style="border-top:1px solid #e2e8f0"><td style="padding:8px">'+esc(new Date(o.created_at).toLocaleString("nl-NL"))+'</td><td style="padding:8px">'+esc(o.operation_type)+'</td><td style="padding:8px">'+esc(o.description)+'</td><td style="padding:8px">'+(Array.isArray(o.parts)?o.parts.map(p=>esc(p.name)+" × "+Number(p.quantity)+" ("+deviceEuro(p.cost)+")").join("<br>"):"")+'</td><td style="padding:8px">'+deviceEuro(o.additional_cost)+'</td><td style="padding:8px">'+esc(o.status||"—")+'</td></tr>').join("")+'</tbody></table></div>':'<p>Nog geen handelingen geregistreerd.</p>')+'</div>';
   }catch(e){panel.innerHTML='<p class="status error">'+esc(e.message)+'</p>'}
-}
-function deviceExportCsv(){
-  const rows=deviceRegisterCache;if(!rows.length){alert("Er zijn geen toestellen om te exporteren. Laad eerst het gewenste overzicht.");return}
-  const columns=[["Type","device_type"],["Identificatietype","identifier_type"],["IMEI / code","identifier_value"],["Merk","brand"],["Model","model"],["Status","status"],["Klant","customer_name"],["Telefoon","customer_phone"],["E-mail","customer_email"],["Reparatieorder","repair_order_number"],["Inkoopprijs","purchase_cost"],["Verkoopprijs","sale_price"],["Totale geregistreerde kosten","recorded_cost"],["Verwachte marge","profit"],["Aangemaakt","created_at"],["Bijgewerkt","updated_at"]];
-  const csv=[columns.map(x=>x[0]),...rows.map(r=>columns.map(c=>c[1]==="profit"?Number(r.sale_price||0)-Number(r.purchase_cost||0)-Number(r.recorded_cost||0):(r[c[1]]??"")))].map(row=>row.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(";")).join("\r\n");
-  const blob=new Blob(["\uFEFF"+csv],{type:"text/csv;charset=utf-8;"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="homs-tech-toestelregister.csv";a.click();URL.revokeObjectURL(url);
 }
 
 let deviceScannerStream=null,deviceScannerActive=false,deviceScannerDetector=null,deviceScannerFrame=0;

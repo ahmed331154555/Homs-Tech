@@ -8,7 +8,6 @@ const cookieParser = require("cookie-parser");
 const crypto = require("crypto");
 const { hashPassword, verifyPassword } = require("./utils/password");
 const { escapeHtml } = require("./utils/html");
-const { moneyNumber } = require("./utils/money");
 const { deviceText, deviceMoney } = require("./utils/device-register");
 const { buildInvoicePdf } = require("./utils/invoice-pdf");
 const path = require("path");
