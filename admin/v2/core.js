@@ -139,7 +139,8 @@
     s = String(s || "").toLowerCase();
     if (s === "voltooid" || s === "afgerond" || s === "afgeleverd") return "ok";
     if (s === "geannuleerd" || s === "mislukt" || s === "klant niet akkoord") return "bad";
-    if (s === "verzonden") return "violet";
+    if (s === "verzonden" || s === "resultaat ontvangen") return "violet";
+    if (/^wacht op /.test(s)) return "warn";
     if (s === "in behandeling" || s === "nieuw") return s === "nieuw" ? "warn" : "info";
     return "info";
   };

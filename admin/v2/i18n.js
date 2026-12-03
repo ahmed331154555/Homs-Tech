@@ -1,6 +1,14 @@
 /* HOMS TECH admin v2: Arabic dictionary (Dutch strings are the keys). */
 window.HT = window.HT || {};
 window.HT.dict = {
+  "Reparatie": "تصليح", "Aangevraagd op:": "تاريخ الطلب:", "Reparatiegegevens": "بيانات التصليح", "Toestel": "الجهاز", "Groep": "المجموعة", 
+  "Omschrijving van de klant": "وصف الزبون", "Foto's van de klant": "صور الزبون", "Offerte": "عرض السعر", "Duur": "المدة", "Geldig tot": "صالح حتى", "Verstuurd op": "تاريخ الإرسال",
+  "Status opslaan": "حفظ الحالة", "Klant informeren": "إبلاغ الزبون", "Stuur de klant een e-mail met de huidige status en de volglink.": "ابعت للزبون إيميل بالحالة الحالية ورابط المتابعة.",
+  "E-mail met status sturen": "إرسال إيميل بالحالة", "Notitie toevoegen": "إضافة ملاحظة", "Schrijf een notitie…": "اكتب ملاحظة…", "Zichtbaar voor de klant (bericht)": "ظاهرة للزبون (رسالة)", 
+  "Tijdlijn": "المسار", "Aanvraag ontvangen": "تم استلام الطلب", "Tijdlijn laden mislukt.": "تعذّر تحميل المسار.", "zichtbaar voor klant": "ظاهرة للزبون",
+  "Interne notitie": "ملاحظة داخلية", "Bericht aan klant": "رسالة للزبون", "Statuswijziging": "تغيير الحالة", "Verwijderen": "حذف", "Deze reparatie definitief verwijderen?": "حذف هالتصليح نهائياً؟", "Reparatie verwijderd.": "انحذف التصليح.",
+  "Status bijgewerkt.": "انحدّثت الحالة.", "E-mail verstuurd.": "انبعت الإيميل.", "Notitie opgeslagen.": "انحفظت الملاحظة.", "Selecteer een reparatie om de details te zien.": "اختار تصليح لتشوف التفاصيل.",
+  "Zoeken op nummer, klant, toestel of IMEI…": "ابحث برقم أو زبون أو جهاز أو IMEI…", "Geen reparaties gevonden.": "ما في تصليحات.", "Wacht op klant": "بانتظار الزبون", "Wacht op leverancier": "بانتظار المورّد", "Resultaat ontvangen": "وصلت النتيجة", "Mislukt": "فشل",
   "Dashboard": "لوحة التحكم", "Telefoonbestellingen": "طلبات الهواتف", "Shop bestellingen": "طلبات المتجر",
   "Reparaties": "التصليحات", "Inkoop": "شراء الأجهزة", "Live Chat": "المحادثة المباشرة", "E-mail": "البريد",
   "Klanten": "الزبائن", "Producten": "المنتجات", "Prijzen": "الأسعار", "Voorraad": "المخزون", "Facturen": "الفواتير",
