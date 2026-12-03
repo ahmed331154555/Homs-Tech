@@ -510,5 +510,4 @@ function registerAdminInventoryRoutes(app, { pool, requirePermission }) {
 module.exports = {
   registerAdminInventoryRoutes,
   inventoryCatalog,
-  phoneVariantKey,
 };

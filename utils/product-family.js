@@ -87,7 +87,6 @@ function getProductFamilyRecords(phones, productIndex) {
 }
 
 module.exports = {
-  productRecordColor,
   productBaseModel,
   getProductFamilyRecords,
 };

@@ -178,7 +178,6 @@ function buildPublicBuybackCatalogPayload(source) {
 module.exports = {
   normalizeBuybackModelName,
   matchesBuybackModel,
-  projectBuybackPhone,
   replaceEmbeddedBuybackImages,
   sumDataImageBytes,
   buildPublicBuybackCatalogPayload,

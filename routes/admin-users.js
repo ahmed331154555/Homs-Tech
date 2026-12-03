@@ -253,4 +253,4 @@ function registerAdminUserRoutes(
   );
 }
 
-module.exports = { registerAdminUserRoutes, ADMIN_PERMISSION_NAMES };
+module.exports = { registerAdminUserRoutes };

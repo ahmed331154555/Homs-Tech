@@ -71,4 +71,4 @@ function buildSitemapXml(options) {
   );
 }
 
-module.exports = { buildSitemapUrls, buildSitemapXml, STATIC_PAGES, BASE_URL };
+module.exports = { buildSitemapUrls, buildSitemapXml, BASE_URL };

@@ -116,9 +116,7 @@ function clearSupplierCache() {
 }
 
 module.exports = {
-  SUPPLIERS,
   getSupplierConfig,
-  fetchSupplier,
   getSupplierProducts,
   clearSupplierCache,
 };

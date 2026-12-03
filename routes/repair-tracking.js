@@ -284,5 +284,4 @@ module.exports = {
   registerRepairTrackingRoutes,
   ensureRepairTrackingSchema,
   publicLabel,
-  PUBLIC_LABELS,
 };

@@ -960,5 +960,4 @@ module.exports = {
   partnerVariantRows,
   calculateWholesalePrice,
   partnerVariantKey,
-  partnerCatalogQuery,
 };

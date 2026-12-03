@@ -17,7 +17,6 @@ function offerResponsePage(res, title, message, options = {}) {
     );
   const redirectUrl =
     options.redirectUrl === "https://homs-tech.nl" ? options.redirectUrl : "";
-  const redirectDelay = redirectUrl ? 5 : 0;
   const redirectNotice = redirectUrl
     ? '<p style="margin-top:20px;font-size:14px;color:#718096">U wordt over 5 seconden automatisch teruggestuurd naar HOMS TECH…</p><p><a href="https://homs-tech.nl" style="color:#1559a6;font-weight:700">Nu terug naar de website</a></p>'
     : "";
