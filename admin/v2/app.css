@@ -364,3 +364,13 @@ html[dir=rtl] .ox-track li.cur::before{background:linear-gradient(270deg,var(--b
 /* Arabic: customer and delivery on the right, phone and money on the left (as in the mockup). */
 html[dir=rtl] .ox-grid{grid-template-columns:minmax(0,1fr) minmax(0,1.6fr)}html[dir=rtl] .ox-side{order:-1}
 @container (max-width:760px){html[dir=rtl] .ox-grid{grid-template-columns:minmax(0,1fr)}html[dir=rtl] .ox-side{order:0}}
+
+/* ---- Order tools as tabs ---- */
+.ox-toolcard>h3{font-size:16px;margin-bottom:12px}
+.ox-tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);overflow-x:auto;scrollbar-width:thin;margin-bottom:16px}
+.ox-tab{display:inline-flex;align-items:center;gap:8px;padding:10px 14px;border:0;border-bottom:3px solid transparent;background:none;color:#475569;font:inherit;font-size:14px;font-weight:650;cursor:pointer;white-space:nowrap;margin-bottom:-1px}
+.ox-tab:hover{color:var(--ink)}.ox-tab.on{color:var(--brand);border-bottom-color:var(--brand)}
+.ox-tab .pill{font-size:11px;padding:2px 8px}
+.ox-pane>.checks{margin-top:4px}
+@media print{.ox-toolcard{display:none!important}}
+@media(max-width:700px){.ox-tabs{flex-wrap:wrap;border-bottom:0;gap:6px;overflow:visible}.ox-tab{border:1px solid var(--line);border-radius:999px;padding:7px 12px;margin:0;font-size:13px}.ox-tab.on{background:var(--brand);border-color:var(--brand);color:#fff}.ox-tab.on .pill{background:#ffffff33;color:#fff}}
