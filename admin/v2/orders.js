@@ -28,7 +28,8 @@
   function listPage(kind) {
     return {
       render: function (view) {
-        var state = { all: [], status: "", q: "", type: kind || "", sel: null, first: true };
+        var state = { all: [], status: "", q: "", type: kind || "", sel: null, first: true, mode: "list" };
+        try { if (localStorage.getItem("homsOrdersView") === "board" && !HT.hashParam("id")) state.mode = "board"; } catch (e) {}
         var wide = function () { return window.matchMedia("(min-width:1100px)").matches; };
         var tabs = HT.el("div.tabs.compact", { role: "tablist" });
         var types = HT.el("div.seg");
@@ -41,7 +42,26 @@
             HT.el("button.btn.btn-sm", { type: "button", title: t("Vernieuwen"), "aria-label": t("Vernieuwen"), html: HT.icon("refresh", 15), onclick: function () { reload(); } })]),
           kind ? null : types, tabs, HT.el("div.ow-search", null, [search]), rowsBox
         ]);
-        view.appendChild(HT.el("div.ow", null, [left, pane]));
+        /* Lijst / Bord switch: the board shows every order as a card in its status column. */
+        var modeSeg = HT.el("div.seg.mode-seg");
+        var boardBox = HT.el("div.board-wrap");
+        var listBox = HT.el("div.ow", null, [left, pane]);
+        view.appendChild(HT.el("div.orders-head", null, [modeSeg]));
+        view.appendChild(listBox);
+        view.appendChild(boardBox);
+        function paintMode() {
+          modeSeg.textContent = "";
+          [["list", "Lijst", "list"], ["board", "Bord", "dash"]].forEach(function (m) {
+            modeSeg.appendChild(HT.el("button" + (state.mode === m[0] ? ".on" : ""), { type: "button", html: HT.icon(m[2], 15) + "<span>" + esc(t(m[1])) + "</span>", onclick: function () {
+              state.mode = m[0];
+              try { localStorage.setItem("homsOrdersView", m[0]); } catch (e) {}
+              paintMode(); paint();
+            } }));
+          });
+          listBox.hidden = state.mode !== "list";
+          boardBox.hidden = state.mode !== "board";
+        }
+        paintMode();
         placeholder();
         search.addEventListener("input", function () { state.q = search.value.trim().toLowerCase(); paint(); });
 
@@ -68,6 +88,7 @@
             var n = d[0] ? list.filter(function (o) { return o.status === d[0]; }).length : list.length;
             tabs.appendChild(HT.el("button.tab" + (state.status === d[0] ? ".on" : ""), { type: "button", role: "tab", "aria-selected": state.status === d[0] ? "true" : "false", onclick: function () { state.status = d[0]; paint(); }, html: esc(t(HT.statusLabel(d[1]))) + " <b>" + n + "</b>" }));
           });
+          if (state.mode === "board") paintBoard();
           var rows = visible();
           count.textContent = String(list.length);
           rowsBox.textContent = "";
@@ -82,6 +103,64 @@
               '<span class="st">' + pillHtml(o.status || "Nieuw", HT.statusTone(o.status)) + (p[0] === "Betaald" ? "" : pillHtml(p[0], p[1])) + "</span>";
             rowsBox.appendChild(r);
           });
+        }
+        function paintBoard() {
+          boardBox.textContent = "";
+          var bar = HT.el("div.board-bar");
+          if (!kind) {
+            var seg = HT.el("div.seg");
+            [["", "Alle types"], ["phone", "Telefoons"], ["shop", "Shop"]].forEach(function (d) {
+              seg.appendChild(HT.el("button" + (state.type === d[0] ? ".on" : ""), { type: "button", text: t(d[1]), onclick: function () { state.type = d[0]; paint(); } }));
+            });
+            bar.appendChild(seg);
+          }
+          var bs = HT.el("input.input", { type: "search", placeholder: t("Zoeken…"), "aria-label": t("Zoeken"), value: state.q });
+          bs.addEventListener("input", function () { state.q = bs.value.trim().toLowerCase(); search.value = bs.value; paintColumns(); });
+          bar.appendChild(bs);
+          bar.appendChild(HT.el("button.btn.btn-sm", { type: "button", title: t("Vernieuwen"), "aria-label": t("Vernieuwen"), html: HT.icon("refresh", 15), onclick: function () { reload(); } }));
+          var cols = HT.el("div.board");
+          boardBox.append(bar, cols, HT.el("p.hint", { text: t("Sleep een kaart naar een andere kolom om de status te wijzigen. Klik op een kaart om de bestelling te openen."), style: "margin:10px 0 0" }));
+          function paintColumns() {
+            cols.textContent = "";
+            var rows = mine().filter(function (o) {
+              if (!state.q) return true;
+              return [o.id, HT.orderNo(o.id), o.name, o.email, o.phone, items(o).map(function (i) { return i.name || ""; }).join(" ")].join(" ").toLowerCase().indexOf(state.q) > -1;
+            });
+            STATUSES.forEach(function (st) {
+              var list = rows.filter(function (o) { return (o.status || "Nieuw") === st; });
+              var body = HT.el("div.board-cards", { "data-status": st });
+              var col = HT.el("section.board-col.tone-" + HT.statusTone(st), null, [
+                HT.el("header", null, [HT.el("span.dot"), HT.el("strong", { text: t(HT.statusLabel(st)) }), HT.el("b", { text: String(list.length) })]),
+                body
+              ]);
+              body.addEventListener("dragover", function (e) { e.preventDefault(); col.classList.add("drop"); });
+              body.addEventListener("dragleave", function () { col.classList.remove("drop"); });
+              body.addEventListener("drop", function (e) {
+                e.preventDefault(); col.classList.remove("drop");
+                var id = e.dataTransfer.getData("text/plain"), o = state.all.filter(function (x) { return String(x.id) === id; })[0];
+                if (!o || o.status === st) return;
+                if (!HT.can("webshop_orders.update")) { HT.toast(t("Je mag de status niet wijzigen."), "bad"); return; }
+                var before = o.status; o.status = st; paintColumns();
+                HT.api("/api/admin/webshop-orders/" + o.id + "/status", { method: "PUT", body: { status: st } })
+                  .then(function () { HT.toast(t("Status bijgewerkt:") + " " + t(HT.statusLabel(st)), "ok"); HT.stats.refresh(); })
+                  .catch(function (er) { o.status = before; paintColumns(); HT.toast(er.message, "bad"); });
+              });
+              if (!list.length) body.appendChild(HT.el("p.board-empty", { text: t("Geen bestellingen") }));
+              list.forEach(function (o) {
+                var first = items(o)[0] || {}, p = HT.payInfo(o), im = img(first);
+                var c = HT.el("button.board-card", { type: "button", draggable: "true", "data-id": o.id, onclick: function () { state.mode = "list"; try { localStorage.setItem("homsOrdersView", "list"); } catch (e) {} paintMode(); paint(); select(o.id); } });
+                c.innerHTML = '<div class="bc-top"><span class="bc-no">' + esc(HT.orderNo(o.id)) + '</span><span class="bc-amt">' + HT.money(o.total) + "</span></div>" +
+                  '<div class="bc-who">' + (im ? '<img src="' + esc(im) + '" alt="" loading="lazy">' : '<span class="bc-ph">' + (HT.isShopOrder(o) ? "📦" : "📱") + "</span>") +
+                  "<div><strong>" + esc(o.name || "—") + "</strong><small>" + esc((first.name || first.title || "") + (items(o).length > 1 ? " +" + (items(o).length - 1) : "")) + "</small></div></div>" +
+                  '<div class="bc-foot"><small>' + esc(HT.date(o.created_at, false)) + "</small>" + pillHtml(p[0], p[1]) + "</div>";
+                c.addEventListener("dragstart", function (e) { e.dataTransfer.setData("text/plain", String(o.id)); c.classList.add("dragging"); });
+                c.addEventListener("dragend", function () { c.classList.remove("dragging"); });
+                body.appendChild(c);
+              });
+              cols.appendChild(col);
+            });
+          }
+          paintColumns();
         }
         function select(id) {
           state.sel = id; paint();
