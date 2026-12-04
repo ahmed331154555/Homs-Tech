@@ -143,7 +143,8 @@
     var c1 = HT.el("div.card"), c2 = HT.el("div.card");
     var o1 = HT.el("div.card"), o2 = HT.el("div.card");
     /* Daily work first (attention, recent orders and repairs), figures and charts after. */
-    view.append(head, att, kpis, HT.el("div.dash-grid.even", null, [o1, o2]), HT.el("div.dash-grid", null, [c1, c2]));
+    var perf = HT.el("div.card");
+    view.append(head, att, kpis, HT.el("div.dash-grid", null, [c1, c2]), HT.el("div.dash-grid.even", null, [o1, o2]), perf);
 
     function paint(d) {
       if (!d) return;
@@ -186,6 +187,21 @@
         { label: "Reparaties", n: repCur },
         { label: "Inkoop", n: buy.filter(function (o) { return inRange(o, d30, now + DAY); }).length }
       ]) + "</div>";
+
+      /* Product performance: revenue per product over the last 30 days (paid orders). */
+      var perProduct = {};
+      cur.filter(function (o) { return low(o.payment_status) === "paid"; }).forEach(function (o) {
+        (Array.isArray(o.items) ? o.items : []).forEach(function (i) {
+          var name = String(i.name || i.title || "Product"), q = Math.max(1, Number(i.qty || i.quantity || 1)), u = Number(i.unitPrice != null ? i.unitPrice : i.price) || 0;
+          perProduct[name] = (perProduct[name] || 0) + q * u;
+        });
+      });
+      var top = Object.keys(perProduct).map(function (k) { return [k, perProduct[k]]; }).sort(function (a, b) { return b[1] - a[1]; }).slice(0, 6);
+      var topMax = top.length ? top[0][1] : 1;
+      perf.innerHTML = '<div class="card-head"><h3>' + HT.esc(t("Productprestaties")) + ' <span style="font-weight:500;color:#64748b;font-size:14px">' + HT.esc(t("(laatste 30 dagen)")) + "</span></h3></div>" +
+        (top.length ? '<div class="perf">' + top.map(function (x) {
+          return '<div class="perf-row"><span>' + HT.esc(x[0]) + '</span><div class="perf-bar"><i style="width:' + Math.max(4, Math.round((x[1] / topMax) * 100)) + '%"></i></div><b>' + HT.money(x[1], 0) + "</b></div>";
+        }).join("") + "</div>" : '<p class="hint">' + HT.esc(t("Nog geen betaalde verkopen in de laatste 30 dagen.")) + "</p>");
 
       var byDate = function (a, b) { return new Date(b.created_at) - new Date(a.created_at); };
       o1.textContent = ""; o2.textContent = "";
