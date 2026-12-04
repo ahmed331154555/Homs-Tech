@@ -314,3 +314,6 @@ body.dark-dash .perf-bar{background:#1f2e52}
 body.dark-dash .btn{background:#13203f;border-color:#24365f;color:#e6edff}
 body.dark-dash a{color:#7fb0ff}
 .ring{width:140px;height:140px;border-radius:50%;display:grid;place-items:center;flex:0 0 auto}.ring span{width:96px;height:96px;border-radius:50%;background:var(--card);display:grid;place-items:center;text-align:center;line-height:1.1}.ring b{font-size:26px;display:block}.ring small{color:var(--mut);font-size:12px}
+.detail.no-promote>.stack:last-child>:first-child{order:3}
+.top-extra{display:flex;align-items:center;margin-inline-start:12px}.top-extra .seg button{padding:6px 12px;font-size:13px}
+@media(max-width:700px){.top-extra .seg button span{display:none}.top-extra{margin-inline-start:6px}}

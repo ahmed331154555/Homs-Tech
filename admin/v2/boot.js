@@ -25,7 +25,7 @@
     { route: "buyback", label: "Inkoop", icon: "download", perm: "buyback_orders.view", badge: "buy", page: HT.pages.buyback },
     { head: "Klanten & contact" },
     { route: "customers", label: "Klanten", icon: "users", perm: "customers.view", page: HT.pages.customers },
-    { route: "analytics", label: "Klantanalyse", icon: "dash", perm: "webshop_orders.view", page: HT.pages.analytics },
+    { route: "analytics", label: "Klantanalyse", icon: "chart", perm: "webshop_orders.view", page: HT.pages.analytics },
     { route: "chat", label: "Live Chat", icon: "chat", perm: "orders.view", badge: "chat", page: legacy("live-chat") },
     { route: "emails", label: "E-mail", icon: "mail", perm: "site.save", page: legacy("emails") },
     { head: "Catalogus" },
@@ -97,6 +97,7 @@
     /* The dashboard has its own dark look; every other page stays light. */
     document.body.classList.toggle("dark-dash", item.route === "dashboard");
     $("pageTitle").textContent = t(item.label);
+    $("topExtra").textContent = "";
     document.title = t(item.label) + " · HOMS TECH";
     renderNav();
     if (item.page && item.page.render) item.page.render(view, item);

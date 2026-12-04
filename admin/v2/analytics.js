@@ -42,13 +42,13 @@
       cities: top(cities, 8), products: top(products, 8), days: days
     };
   }
-  HT.analytics = { summarize: summarize };
+  HT.analytics = { summarize: summarize, bars: function (rows, fmt) { return bars(rows, fmt); } };
 
   function bars(rows, fmt) {
     if (!rows.length) return '<p class="hint">' + esc(t("Nog geen gegevens.")) + "</p>";
     var max = Math.max.apply(null, rows.map(function (r) { return r[1]; }).concat([1]));
     return '<div class="perf">' + rows.map(function (r) {
-      return '<div class="perf-row"><span>' + esc(r[0]) + '</span><div class="perf-bar"><i style="width:' + r[1] > 0 ? Math.max(4, Math.round((r[1] / max) * 100)) : 0 + '%"></i></div><b>' + esc(fmt(r[1])) + "</b></div>";
+      return '<div class="perf-row"><span>' + esc(r[0]) + '</span><div class="perf-bar"><i style="width:' + (r[1] > 0 ? Math.max(4, Math.round((r[1] / max) * 100)) : 0) + '%"></i></div><b>' + esc(fmt(r[1])) + "</b></div>";
     }).join("") + "</div>";
   }
 

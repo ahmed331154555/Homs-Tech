@@ -81,3 +81,20 @@ test("customer analytics: counts buyers, returning customers, cities and product
   assert.deepEqual(JSON.parse(JSON.stringify(s.products[0])), ["Lader", 3]);
   assert.equal(s.topCustomers[0].total, 150);
 });
+
+// Regression: a missing pair of brackets printed '0%">' as text instead of bars.
+test("customer analytics: bars render widths, zero values get an empty bar", () => {
+  const { bars } = loadHT().analytics;
+  const html = bars(
+    [
+      ["Rotterdam", 10],
+      ["Delft", 5],
+      ["Leeg", 0],
+    ],
+    (n) => String(n),
+  );
+  assert.match(html, /<i style="width:100%"><\/i>/);
+  assert.match(html, /<i style="width:50%"><\/i>/);
+  assert.match(html, /<i style="width:0%"><\/i>/);
+  assert.doesNotMatch(html, /%">\s*<b>|>0%"/);
+});

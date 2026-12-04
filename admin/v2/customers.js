@@ -211,7 +211,8 @@
   }
 
   function detail(c, ctx) {
-    var wrap = HT.el("div.detail"),
+    /* Contact details first; password and edit forms come after (no-promote). */
+    var wrap = HT.el("div.detail.no-promote"),
       main = HT.el("div.stack"),
       side = HT.el("div.stack");
     var canEdit = HT.can("customers.update"),
