@@ -53,6 +53,7 @@
   }
   HT.buyback = {
     matches: matches,
+    answerRows: answerRows,
     counts: counts,
     nextStep: nextStep,
     value: value,
@@ -95,6 +96,25 @@
       v +
       "</strong></div>"
     );
+  }
+  /* Answers arrive either as plain values or as JSON text such as
+     {"type":"options","value":"Nee","question":"..."}. Show the question as the
+     label and the answer below it; info rows without an answer show a dash. */
+  function answerRows(ans) {
+    return Object.keys(ans)
+      .map(function (key) {
+        var item = ans[key];
+        if (typeof item === "string") {
+          try { item = JSON.parse(item); } catch (e) { item = { value: item }; }
+        }
+        if (!item || typeof item !== "object") item = { value: item };
+        var question = item.question || key;
+        var value = item.value == null || item.value === "" ? "—" : String(item.value);
+        return (
+          '<div class="answer"><p>' + esc(question) + "</p><strong>" + esc(value) + "</strong></div>"
+        );
+      })
+      .join("");
   }
   function card(title, inner) {
     var c = HT.el("section.card");
@@ -358,17 +378,7 @@
     if (ans && Object.keys(ans).length)
       main.appendChild(
         card("Antwoorden van de klant", [
-          HT.el("div", {
-            html: Object.keys(ans)
-              .map(function (k) {
-                var v = ans[k];
-                return kv(
-                  k,
-                  esc(typeof v === "object" ? JSON.stringify(v) : v),
-                );
-              })
-              .join(""),
-          }),
+          HT.el("div", { html: answerRows(ans) }),
         ]),
       );
     main.appendChild(

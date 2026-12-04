@@ -155,3 +155,18 @@ test("buyback page: every Dutch UI string has an Arabic translation", () => {
   );
   assert.deepEqual(missing, []);
 });
+
+test("buyback page: customer answers show the question and a readable value", () => {
+  const HT = loadHT();
+  const html = HT.buyback.answerRows({
+    protocol4_battery: '{"type":"options","value":"Nee","question":"Is de batterijcapaciteit minimaal 85%?"}',
+    protocol4_check_0: '{"type":"info","value":"","question":"Het toestel ziet er als nieuw uit"}',
+    plain: "ja",
+    tricky: '{"question":"<b>x</b>","value":"<img src=x>"}',
+  });
+  assert.match(html, /Is de batterijcapaciteit minimaal 85%\?<\/p><strong>Nee<\/strong>/);
+  assert.match(html, /Het toestel ziet er als nieuw uit<\/p><strong>—<\/strong>/);
+  assert.match(html, /<p>plain<\/p><strong>ja<\/strong>/);
+  assert.doesNotMatch(html, /\{"type"/, "raw JSON must not be shown");
+  assert.doesNotMatch(html, /<b>x<\/b>|<img/, "user text must be escaped");
+});
