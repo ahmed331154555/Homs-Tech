@@ -46,7 +46,9 @@
         var modeSeg = HT.el("div.seg.mode-seg");
         var boardBox = HT.el("div.board-wrap");
         var listBox = HT.el("div.ow", null, [left, pane]);
-        view.appendChild(HT.el("div.orders-head", null, [modeSeg]));
+        /* The Lijst / Bord switch sits in the top bar next to the page title, not on its own row. */
+        var slot = document.getElementById("topExtra");
+        if (slot) slot.appendChild(modeSeg); else view.appendChild(HT.el("div.orders-head", null, [modeSeg]));
         view.appendChild(listBox);
         view.appendChild(boardBox);
         function paintMode() {
