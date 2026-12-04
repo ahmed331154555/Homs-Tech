@@ -164,3 +164,54 @@ test("products page: user data is escaped before it reaches innerHTML", () => {
   );
   assert.doesNotMatch(source, /\$\{p\./, "raw product field interpolated");
 });
+
+test("products page: brand and model names are normalized", () => {
+  const { normalizeBrand, normalizeModel, modelFromName } = loadHT().products;
+  assert.equal(normalizeBrand("Appel"), "Apple");
+  assert.equal(normalizeBrand(" samsung "), "Samsung");
+  assert.equal(normalizeBrand("Fairphone"), "Fairphone");
+  assert.equal(normalizeModel("IPhone 15 Plus"), "iPhone 15 Plus");
+  assert.equal(normalizeModel("iphone 11 pro max"), "iPhone 11 Pro Max");
+  assert.equal(modelFromName("LCD OLED IPhone 11 Pro"), "iPhone 11 Pro");
+  assert.equal(
+    modelFromName("iPhone 15 batterij vervangen — accu met batterijsticker"),
+    "iPhone 15",
+  );
+  assert.equal(modelFromName("USB-C snellader 20W"), "");
+});
+
+test("products page: copied descriptions lose symbol lines and borrowed review scores", () => {
+  const { cleanDescription } = loadHT().products;
+  const copied =
+    "★\n4,4 van 5 gemiddeld uit 82 klantbeoordelingen\n◆\nKwaliteit Met diagnosechip\n✓\nGarantie 6 maanden";
+  assert.equal(
+    cleanDescription(copied),
+    "• Kwaliteit Met diagnosechip\n• Garantie 6 maanden",
+  );
+  const clean = "Origineel scherm.\n\nWat je krijgt\nFramesticker";
+  assert.equal(cleanDescription(clean), clean);
+});
+
+test("products page: quality check lists fixes; a name/model mismatch is never auto-fixed", () => {
+  const { issues } = loadHT().products;
+  const p = product({
+    name: "iPhone 15 batterij",
+    brand: "Appel",
+    deviceModel: "IPhone 15 Plus",
+    description:
+      "★\n4,4 van 5 uit 82 klantbeoordelingen\n✓\nGarantie 6 maanden",
+    images: ["data:image/webp;base64,AAA"],
+  });
+  const list = issues(p);
+  const ids = Array.from(list, (i) => i.id);
+  assert.deepEqual(ids, ["brand", "model-case", "model-name", "desc"]);
+  list.filter((i) => i.fix && !i.confirm).forEach((i) => i.fix(p));
+  assert.equal(p.brand, "Apple");
+  assert.equal(p.deviceModel, "iPhone 15 Plus");
+  assert.equal(p.description, "• Garantie 6 maanden");
+  assert.equal(list.find((i) => i.id === "model-name").confirm, true);
+  assert.equal(
+    issues(product({ images: ["x"], description: "Origineel scherm." })).length,
+    0,
+  );
+});

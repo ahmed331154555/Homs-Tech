@@ -113,7 +113,89 @@
       img.src = dataUrl;
     });
   }
-  HT.products = { stats: stats, matches: matches, validate: validate, nextSku: nextSku, categoryLabel: categoryLabel, CATEGORIES: CATEGORIES };
+
+  /* ---- data quality: fixed brands, standard model names, clean descriptions ---- */
+  var BRANDS = ["Apple", "Samsung", "Google", "Xiaomi", "OnePlus", "Huawei", "Oppo", "Motorola", "Nokia", "Sony", "Universeel"];
+  var BRAND_ALIASES = { appel: "Apple", apple: "Apple", "apple inc": "Apple", "apple inc.": "Apple", iphone: "Apple", ipad: "Apple",
+    samsung: "Samsung", samsumg: "Samsung", sansung: "Samsung", "samsung galaxy": "Samsung", galaxy: "Samsung",
+    google: "Google", pixel: "Google", xiaomi: "Xiaomi", redmi: "Xiaomi", oneplus: "OnePlus", "one plus": "OnePlus",
+    huawei: "Huawei", oppo: "Oppo", motorola: "Motorola", moto: "Motorola", nokia: "Nokia", sony: "Sony",
+    universeel: "Universeel", universal: "Universeel" };
+  var IPHONES = ["iPhone 8", "iPhone 8 Plus", "iPhone X", "iPhone XR", "iPhone XS", "iPhone XS Max", "iPhone SE (2020)", "iPhone SE (2022)",
+    "iPhone 11", "iPhone 11 Pro", "iPhone 11 Pro Max", "iPhone 12 mini", "iPhone 12", "iPhone 12 Pro", "iPhone 12 Pro Max",
+    "iPhone 13 mini", "iPhone 13", "iPhone 13 Pro", "iPhone 13 Pro Max", "iPhone 14", "iPhone 14 Plus", "iPhone 14 Pro", "iPhone 14 Pro Max",
+    "iPhone 15", "iPhone 15 Plus", "iPhone 15 Pro", "iPhone 15 Pro Max", "iPhone 16e", "iPhone 16", "iPhone 16 Plus", "iPhone 16 Pro", "iPhone 16 Pro Max",
+    "iPhone 17", "iPhone Air", "iPhone 17 Pro", "iPhone 17 Pro Max"];
+  var GALAXIES = ["Galaxy S20", "Galaxy S20+", "Galaxy S20 Ultra", "Galaxy S21", "Galaxy S21+", "Galaxy S21 Ultra", "Galaxy S22", "Galaxy S22+", "Galaxy S22 Ultra",
+    "Galaxy S23", "Galaxy S23+", "Galaxy S23 Ultra", "Galaxy S24", "Galaxy S24+", "Galaxy S24 Ultra", "Galaxy S25", "Galaxy S25+", "Galaxy S25 Ultra",
+    "Galaxy A14", "Galaxy A15", "Galaxy A25", "Galaxy A34", "Galaxy A35", "Galaxy A54", "Galaxy A55"];
+  var MODELS = IPHONES.concat(GALAXIES);
+
+  function normalizeBrand(v) {
+    var raw = String(v || "").trim();
+    if (!raw) return "";
+    return BRAND_ALIASES[raw.toLowerCase()] || raw;
+  }
+  /* "IPhone 11 pro" -> "iPhone 11 Pro"; matches the standard list when possible. */
+  function normalizeModel(v) {
+    var raw = String(v || "").replace(/\s+/g, " ").trim();
+    if (!raw) return "";
+    var hit = MODELS.filter(function (m) { return m.toLowerCase() === raw.toLowerCase(); })[0];
+    if (hit) return hit;
+    return raw.replace(/\bi\s*phone\b/i, "iPhone").replace(/\bgalaxy\b/i, "Galaxy");
+  }
+  /* The model a product name talks about, e.g. "LCD OLED IPhone 11 Pro" -> "iPhone 11 Pro". */
+  function modelFromName(name) {
+    var n = String(name || "");
+    var found = "";
+    MODELS.forEach(function (m) {
+      var re = new RegExp("(^|[^\\w])" + m.replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/ /g, "\\s+") + "(?![\\w+])", "i");
+      if (re.test(n) && m.length > found.length) found = m;
+    });
+    return found;
+  }
+  /* Copied shop texts often contain a symbol on its own line before each point and a
+     review score from another website. Keep the points as bullets; drop the borrowed score. */
+  var REVIEW_CLAIM = /(\d+[,.]\d+\s*(van|\/|uit)\s*5|klantbeoordelingen|beoordelingen|reviews?\b|sterren)/i;
+  function cleanDescription(text) {
+    var lines = String(text || "").replace(/\r/g, "").split("\n"), out = [], bullet = false;
+    lines.forEach(function (line) {
+      var l = line.trim();
+      if (l && !/[\p{L}\p{N}]/u.test(l)) { bullet = true; return; }
+      if (l && REVIEW_CLAIM.test(l)) { bullet = false; return; }
+      out.push(bullet && l ? "• " + l : line.replace(/\s+$/, ""));
+      bullet = false;
+    });
+    return out.join("\n").replace(/\n{3,}/g, "\n\n").trim();
+  }
+  /* Problems worth fixing before a product goes on the website. Each has an optional fix(draft). */
+  function issues(p) {
+    var list = [];
+    var brand = String(p.brand || "").trim(), nb = normalizeBrand(brand);
+    if (!brand) list.push({ id: "brand-empty", text: "Merk is leeg." });
+    else if (nb !== brand) list.push({ id: "brand", text: "Merk \u201c" + brand + "\u201d wordt \u201c" + nb + "\u201d.", fix: function (d) { d.brand = nb; } });
+    else if (BRANDS.indexOf(brand) < 0) list.push({ id: "brand-unknown", text: "Merk \u201c" + brand + "\u201d staat niet in de lijst met merken." });
+    var name = String(p.name || ""), fixedName = name.replace(/\bi\s*phone\b/gi, "iPhone");
+    if (fixedName !== name) list.push({ id: "name", text: "Schrijfwijze in de naam: \u201ciPhone\u201d.", fix: function (d) { d.name = String(d.name || "").replace(/\bi\s*phone\b/gi, "iPhone"); } });
+    var model = String(p.deviceModel || "").trim(), nm = normalizeModel(model), fromName = modelFromName(name);
+    if (model && nm !== model) list.push({ id: "model-case", text: "Toestelmodel \u201c" + model + "\u201d wordt \u201c" + nm + "\u201d.", fix: function (d) { d.deviceModel = normalizeModel(d.deviceModel); } });
+    if (fromName && nm.toLowerCase() !== fromName.toLowerCase()) {
+      list.push({ id: "model-name", text: model ? "De naam noemt " + fromName + ", maar het toestelmodel is " + (nm || model) + ". Klopt de naam of het model?" : "Toestelmodel is leeg; de naam noemt " + fromName + ".",
+        fixLabel: "Model wordt " + fromName, confirm: true, fix: function (d) { d.deviceModel = fromName; } });
+    } else if (!model && p.category !== "Reparatiemachines & Gereedschap" && p.category !== "Accessoires") {
+      list.push({ id: "model-empty", text: "Toestelmodel is leeg." });
+    }
+    var desc = String(p.description || "");
+    if (desc && cleanDescription(desc) !== desc.trim()) {
+      var claim = desc.split("\n").some(function (l) { return REVIEW_CLAIM.test(l); });
+      list.push({ id: "desc", text: claim ? "De omschrijving bevat een beoordelingsscore van een andere website en losse symbolen." : "De omschrijving bevat losse symbolen op eigen regels.",
+        fixLabel: "Omschrijving opschonen", fix: function (d) { d.description = cleanDescription(d.description); } });
+    }
+    if (!desc.trim()) list.push({ id: "desc-empty", text: "Omschrijving is leeg." });
+    if (!(p.images || []).filter(Boolean).length) list.push({ id: "photo", text: "Geen foto." });
+    return list;
+  }
+  HT.products = { issues: issues, cleanDescription: cleanDescription, normalizeBrand: normalizeBrand, normalizeModel: normalizeModel, modelFromName: modelFromName, BRANDS: BRANDS, stats: stats, matches: matches, validate: validate, nextSku: nextSku, categoryLabel: categoryLabel, CATEGORIES: CATEGORIES };
 
   /* ---- DOM helpers ---- */
   function field(label, el) { return HT.el("div.field", null, [HT.el("label", { text: t(label) }), el]); }
@@ -135,7 +217,7 @@
         .concat(CATEGORIES.map(function (c) { return HT.el("option", { value: c[0], text: t(c[1]) }); })));
       var statusSel = HT.el("select.input", { "aria-label": t("Status") }, [["", "Alle"], ["active", "Actief"], ["inactive", "Niet actief"]]
         .map(function (o) { return HT.el("option", { value: o[0], text: t(o[1]) }); }));
-      var statsBox = HT.el("div.card", { style: "display:flex;gap:28px;flex-wrap:wrap;padding:14px 18px" });
+      var statsBox = HT.el("div");
       var visibility = HT.el("input", { type: "checkbox", "aria-describedby": "shopVisibilityHint" });
       var addBtn = HT.can("site.save") ? HT.el("button.btn.btn-primary.btn-sm", { type: "button", text: t("+ Product"), onclick: function () { openEditor(null); } }) : null;
 
@@ -152,8 +234,10 @@
         HT.el("label", { style: "display:flex;align-items:center;gap:10px;font-weight:700;cursor:pointer" }, [visibility, HT.el("span", { text: t("Shop tonen op de website") })]),
         HT.el("span.hint", { id: "shopVisibilityHint", text: t("Uitzetten verbergt de Shop zonder producten te verwijderen."), style: "margin:0" })
       ]);
+      visibilityCard.style.cssText = "display:flex;align-items:center;gap:12px 28px;flex-wrap:wrap;margin-bottom:16px";
+      statsBox.className = "shop-stats";
+      visibilityCard.appendChild(statsBox);
       view.appendChild(visibilityCard);
-      view.appendChild(statsBox);
       view.appendChild(HT.el("div.ow", null, [left, pane]));
       placeholder();
       HT.api(VISIBILITY).then(function (r) { visibility.checked = r.enabled !== false; }).catch(function (e) { HT.toast(e.message, "bad"); });
@@ -175,10 +259,12 @@
       }
       function paintStats() {
         var all = state.products, active = all.filter(function (p) { return p.active !== false; });
-        var low = active.filter(function (p) { var s = stats(p).stock; return s > 0 && s <= 5; }).length;
+        /* Same threshold as the Voorraad page ("op of onder 2 stuks"). */
+        var low = active.filter(function (p) { var s = stats(p).stock; return s > 0 && s <= 2; }).length;
+        var check = all.filter(function (p) { return issues(p).length > 0; }).length;
         var out = active.filter(function (p) { return stats(p).stock <= 0; }).length;
         statsBox.textContent = "";
-        [["Producten", all.length], ["Actief op website", active.length], ["Lage voorraad", low], ["Uitverkocht", out]].forEach(function (x) {
+        [["Producten", all.length], ["Actief op website", active.length], ["Lage voorraad", low], ["Uitverkocht", out], ["Te controleren", check]].forEach(function (x) {
           statsBox.appendChild(HT.el("div", null, [HT.el("span.hint", { text: t(x[0]), style: "margin:0;display:block" }), HT.el("strong", { text: String(x[1]), style: "font-size:20px" })]));
         });
       }
@@ -196,7 +282,8 @@
           r.innerHTML = '<span class="no">' + (img ? '<img src="' + esc(img) + '" alt="" style="width:36px;height:36px;object-fit:cover;border-radius:8px">' : "—") + "</span>" +
             '<span class="who"><strong>' + esc(p.name || "—") + "</strong><small>" + esc(categoryLabel(p.category)) + " · " + esc(t("Voorraad")) + " " + s.stock + "</small></span>" +
             '<span class="amt">' + esc(price) + "</span>" +
-            '<span class="st">' + HT.pill(p.active === false ? "Niet actief" : "Actief", p.active === false ? "mut" : "ok") + "</span>";
+            '<span class="st">' + HT.pill(p.active === false ? "Niet actief" : "Actief", p.active === false ? "mut" : "ok") +
+            (issues(p).length ? HT.pill("⚠ " + issues(p).length + " " + t(issues(p).length === 1 ? "punt" : "punten"), "warn") : "") + "</span>";
           rowsBox.appendChild(r);
         });
       }
@@ -251,29 +338,64 @@
 
         var f = {
           name: HT.el("input.input", { type: "text", maxlength: "160" }),
-          brand: HT.el("input.input", { type: "text", maxlength: "80" }),
-          deviceModel: HT.el("input.input", { type: "text", maxlength: "120" }),
+          brand: HT.el("select.input", null, [HT.el("option", { value: "", text: t("Kies een merk") })].concat(BRANDS.map(function (b) { return HT.el("option", { value: b, text: b === "Universeel" ? t("Universeel (past op meerdere merken)") : b }); }))),
+          deviceModel: HT.el("input.input", { type: "text", maxlength: "120", list: "htModelList", placeholder: t("Bijv. iPhone 13 Pro") }),
           videoUrl: HT.el("input.input", { type: "url", maxlength: "300", placeholder: "https://" }),
           description: HT.el("textarea.input", { rows: "4", maxlength: "2000" }),
           category: HT.el("select.input", null, CATEGORIES.map(function (c) { return HT.el("option", { value: c[0], text: t(c[1]), selected: c[0] === draft.category }); })),
           active: HT.el("input", { type: "checkbox", checked: draft.active !== false }),
           videoEnabled: HT.el("input", { type: "checkbox", checked: draft.videoEnabled === true })
         };
+        /* An old free-text brand that is not in the list stays selectable so nothing is lost. */
+        if (draft.brand && BRANDS.indexOf(draft.brand) < 0) f.brand.appendChild(HT.el("option", { value: draft.brand, text: draft.brand }));
+        var modelList = HT.el("datalist", { id: "htModelList" }, MODELS.map(function (m) { return HT.el("option", { value: m }); }));
         f.name.value = draft.name || ""; f.brand.value = draft.brand || ""; f.deviceModel.value = draft.deviceModel || "";
         f.videoUrl.value = draft.videoUrl || ""; f.description.value = draft.description || "";
         f.name.addEventListener("input", function () { draft.name = f.name.value; });
-        f.brand.addEventListener("input", function () { draft.brand = f.brand.value; });
+        f.brand.addEventListener("change", function () { draft.brand = f.brand.value; paintCheck(); });
         f.deviceModel.addEventListener("input", function () { draft.deviceModel = f.deviceModel.value; });
+        f.deviceModel.addEventListener("change", function () { draft.deviceModel = f.deviceModel.value = normalizeModel(f.deviceModel.value); paintCheck(); });
+        f.name.addEventListener("change", paintCheck);
+        f.description.addEventListener("change", paintCheck);
         f.videoUrl.addEventListener("input", function () { draft.videoUrl = f.videoUrl.value; });
         f.description.addEventListener("input", function () { draft.description = f.description.value; });
         f.category.addEventListener("change", function () { draft.category = f.category.value; });
         f.active.addEventListener("change", function () { draft.active = f.active.checked; });
         f.videoEnabled.addEventListener("change", function () { draft.videoEnabled = f.videoEnabled.checked; });
 
+        /* Check card: lists what is messy about this product, with one-click fixes. */
+        var checkBox = HT.el("section.card.prod-check");
+        function syncFields() {
+          f.name.value = draft.name || "";
+          if (draft.brand && !Array.prototype.some.call(f.brand.options, function (o) { return o.value === draft.brand; })) f.brand.appendChild(HT.el("option", { value: draft.brand, text: draft.brand }));
+          f.brand.value = draft.brand || ""; f.deviceModel.value = draft.deviceModel || ""; f.description.value = draft.description || "";
+        }
+        function paintCheck() {
+          /* "Alles oplossen" only applies safe fixes; a name/model mismatch needs a human choice. */
+          var list = issues(draft), fixable = list.filter(function (i) { return i.fix && !i.confirm; });
+          checkBox.textContent = "";
+          checkBox.hidden = !list.length;
+          if (!list.length) return;
+          checkBox.appendChild(HT.el("div.card-head", { style: "margin-bottom:8px" }, [
+            HT.el("h3", { text: "⚠ " + t("Controleer dit product") + " (" + list.length + ")" }),
+            fixable.length > 0 ? HT.el("button.btn.btn-sm.btn-primary", { type: "button", text: t("Alles oplossen"), onclick: function () {
+              fixable.forEach(function (i) { i.fix(draft); }); syncFields(); paintCheck(); HT.toast(t("Aangepast. Klik op Opslaan om het te bewaren."), "ok");
+            } }) : null
+          ]));
+          list.forEach(function (i) {
+            checkBox.appendChild(HT.el("div.check-row", null, [
+              HT.el("span", { text: t(i.text) }),
+              i.fix ? HT.el("button.btn.btn-sm", { type: "button", text: t(i.fixLabel || "Oplossen"), onclick: function () {
+                i.fix(draft); syncFields(); paintCheck(); HT.toast(t("Aangepast. Klik op Opslaan om het te bewaren."), "ok");
+              } }) : null
+            ]));
+          });
+        }
+
         var variantsBox = HT.el("div");
         function paintVariants() {
           variantsBox.textContent = "";
-          var table = HT.el("table.table");
+          var table = HT.el("table.table.variants");
           table.appendChild(HT.el("thead", null, [HT.el("tr", null, ["Kwaliteit", "SKU", "Prijs (€)", "Voorraad", "Actief", ""].map(function (h) { return HT.el("th", { text: t(h) }); }))]));
           var body = HT.el("tbody");
           draft.variants.forEach(function (v, j) {
@@ -293,7 +415,7 @@
             on.addEventListener("change", function () { v.active = on.checked; });
             body.appendChild(HT.el("tr", null, [
               HT.el("td", null, [q]), HT.el("td", null, [sku]), HT.el("td", null, [price]), HT.el("td", null, [stock]), HT.el("td", null, [on]),
-              HT.el("td", null, [HT.el("button.btn.btn-sm", { type: "button", text: t("Verwijderen"), disabled: draft.variants.length < 2, onclick: function () {
+              HT.el("td", null, [HT.el("button.btn.btn-sm.icon-btn", { type: "button", html: HT.icon("close", 14), title: t("Optie verwijderen"), "aria-label": t("Optie verwijderen"), disabled: draft.variants.length < 2, onclick: function () {
                 draft.variants.splice(j, 1); paintVariants();
               } })])
             ]));
@@ -306,7 +428,7 @@
           } })]));
         }
 
-        var photosBox = HT.el("div.grid2", { style: "gap:10px" });
+        var photosBox = HT.el("div.photo-grid");
         function paintPhotos() {
           photosBox.textContent = "";
           draft.images.slice(0, 4).forEach(function (src, j) {
@@ -352,7 +474,7 @@
           var err = validate(prepared, state.products);
           if (err) { HT.toast(t(err), "bad"); return; }
           prepared.price = prepared.variants[0].price;
-          prepared.stock = String(prepared.variants[0].stock == null ? "" : prepared.variants[0].stock) + " stuks";
+          prepared.stock = stats(prepared).stock + " stuks";
           var next = isNew ? state.products.concat([prepared]) : state.products.map(function (p) { return p.id === prepared.id ? prepared : p; });
           act(e.currentTarget, function () { return persist(next); }, "Product opgeslagen.", function () {
             state.sel = prepared.id; state.creating = false;
@@ -377,11 +499,13 @@
         }
         paintVariants();
         paintPhotos();
-        return HT.el("div.stack", null, [
+        paintCheck();
+        return HT.el("div.stack", null, [modelList,
           HT.el("div.page-head", { style: "margin-bottom:0" }, [HT.el("div", null, [
             HT.el("h1", { text: isNew ? t("Nieuw product") : (draft.name || t("Product")), style: "font-size:22px" }),
             HT.el("p", { text: categoryLabel(draft.category) })
           ])]),
+          checkBox,
           section("Basisgegevens", [HT.el("div.grid2", null, [
             field("Naam", f.name), field("Merk", f.brand), field("Toestelmodel", f.deviceModel), field("Categorie", f.category)
           ]), field("Omschrijving", f.description),
@@ -391,7 +515,7 @@
           ]),
           draft.videoEnabled ? field("Video-URL (https)", f.videoUrl) : null]),
           section("Kwaliteit, prijs en voorraad", [
-            HT.el("p.hint", { text: t("De eerste optie bepaalt de prijs en voorraad die in de lijst staan."), style: "margin:0 0 10px" }),
+            HT.el("p.hint", { text: t("De eerste optie bepaalt de prijs in de lijst. De voorraad is het totaal van alle opties."), style: "margin:0 0 10px" }),
             variantsBox
           ]),
           section("Foto's", [
