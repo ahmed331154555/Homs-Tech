@@ -480,6 +480,58 @@ function registerAdminInvoiceRoutes(
       }
     },
   );
+  // A concept (status "Concept / test") is the only state that can still be
+  // finalized or deleted. Once final, an invoice keeps its number for the books.
+  app.post(
+    "/api/admin/invoices/:id/finalize",
+    requirePermission("site.save"),
+    async (req, res) => {
+      try {
+        const id = Number(req.params.id);
+        if (!Number.isSafeInteger(id) || id < 1) {
+          return res.status(400).json({ error: "Ongeldige factuur." });
+        }
+        const result = await pool.query(
+          "UPDATE manual_invoices SET status='definitief' WHERE id=$1 AND status='Concept / test' RETURNING id,invoice_number,status",
+          [id],
+        );
+        if (!result.rows.length) {
+          return res.status(409).json({
+            error: "Alleen een concept kan definitief worden gemaakt.",
+          });
+        }
+        res.json({ success: true, invoice: result.rows[0] });
+      } catch (error) {
+        console.error("Invoice finalize:", error);
+        res.status(500).json({ error: "Factuur definitief maken is mislukt." });
+      }
+    },
+  );
+  app.delete(
+    "/api/admin/invoices/:id",
+    requirePermission("site.save"),
+    async (req, res) => {
+      try {
+        const id = Number(req.params.id);
+        if (!Number.isSafeInteger(id) || id < 1) {
+          return res.status(400).json({ error: "Ongeldige factuur." });
+        }
+        const result = await pool.query(
+          "DELETE FROM manual_invoices WHERE id=$1 AND status='Concept / test' RETURNING id",
+          [id],
+        );
+        if (!result.rows.length) {
+          return res.status(409).json({
+            error: "Alleen een concept kan verwijderd worden.",
+          });
+        }
+        res.json({ success: true });
+      } catch (error) {
+        console.error("Invoice delete:", error);
+        res.status(500).json({ error: "Concept verwijderen is mislukt." });
+      }
+    },
+  );
 }
 
 module.exports = { registerAdminInvoiceRoutes };

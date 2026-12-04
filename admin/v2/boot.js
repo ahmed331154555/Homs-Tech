@@ -28,7 +28,7 @@
     { route: "products", label: "Producten", icon: "box", perm: "site.save", page: legacy("shop") },
     { route: "prices", label: "Prijzen", icon: "tag", perm: "phones.view", page: legacy("phones") },
     { route: "stock", label: "Voorraad", icon: "stock", perm: "site.save", page: legacy("inventory") },
-    { route: "invoices", label: "Facturen", icon: "invoice", perm: "site.save", page: legacy("invoices") },
+    { route: "invoices", label: "Facturen", icon: "invoice", perm: "site.save", page: HT.pages.invoices },
     { route: "marketing", label: "Marketing", icon: "megaphone", perm: "site.save", page: legacy("discounts") },
     { route: "settings", label: "Instellingen", icon: "gear", perm: null, page: HT.pages.settings }
   ];

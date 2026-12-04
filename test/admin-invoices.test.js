@@ -28,6 +28,9 @@ function harness({
     put(path, ...handlers) {
       routes.set("PUT " + path, handlers.at(-1));
     },
+    delete(path, ...handlers) {
+      routes.set("DELETE " + path, handlers.at(-1));
+    },
   };
   const requirePermission = (permission) => {
     permissions.push(permission);
@@ -87,9 +90,13 @@ test("admin invoice routes register with site.save permission", () => {
       "POST /api/admin/invoices",
       "GET /api/admin/invoices/:id/pdf",
       "POST /api/admin/invoices/:id/test-send",
+      "POST /api/admin/invoices/:id/finalize",
+      "DELETE /api/admin/invoices/:id",
     ],
   );
   assert.deepEqual(permissions, [
+    "site.save",
+    "site.save",
     "site.save",
     "site.save",
     "site.save",
@@ -576,4 +583,73 @@ test("business invoice requires a company name but does not require customer ema
   );
   assert.equal(valid.statusCode, 201);
   assert.equal(inserts, 1);
+});
+
+test("only a concept can be finalized; the number stays the same", async () => {
+  const queries = [];
+  const { routes } = harness({
+    pool: {
+      async query(sql, params) {
+        queries.push([sql, params]);
+        if (
+          sql.startsWith("UPDATE manual_invoices SET status='definitief'") &&
+          params[0] === 20
+        )
+          return {
+            rows: [
+              {
+                id: 20,
+                invoice_number: "HT-2026-000020",
+                status: "definitief",
+              },
+            ],
+          };
+        return { rows: [] };
+      },
+    },
+  });
+  const ok = response();
+  await routes.get("POST /api/admin/invoices/:id/finalize")(
+    { params: { id: "20" } },
+    ok,
+  );
+  assert.equal(ok.statusCode, 200);
+  assert.equal(ok.body.invoice.status, "definitief");
+  assert.match(queries[0][0], /AND status='Concept \/ test'/);
+  const blocked = response();
+  await routes.get("POST /api/admin/invoices/:id/finalize")(
+    { params: { id: "21" } },
+    blocked,
+  );
+  assert.equal(blocked.statusCode, 409);
+  const bad = response();
+  await routes.get("POST /api/admin/invoices/:id/finalize")(
+    { params: { id: "abc" } },
+    bad,
+  );
+  assert.equal(bad.statusCode, 400);
+});
+
+test("only a concept can be deleted", async () => {
+  const { routes } = harness({
+    pool: {
+      async query(sql, params) {
+        if (sql.startsWith("DELETE FROM manual_invoices") && params[0] === 30)
+          return { rows: [{ id: 30 }] };
+        return { rows: [] };
+      },
+    },
+  });
+  const ok = response();
+  await routes.get("DELETE /api/admin/invoices/:id")(
+    { params: { id: "30" } },
+    ok,
+  );
+  assert.equal(ok.statusCode, 200);
+  const blocked = response();
+  await routes.get("DELETE /api/admin/invoices/:id")(
+    { params: { id: "31" } },
+    blocked,
+  );
+  assert.equal(blocked.statusCode, 409);
 });
