@@ -130,9 +130,7 @@
     load();
   }
 
-  function line(ic, label, value) { return '<div class="line"><span class="i">' + HT.icon(ic, 15) + "</span><div><small>" + esc(t(label)) + "</small><strong>" + value + "</strong></div></div>"; }
   function kv(label, value) { return '<div class="kv"><span>' + esc(t(label)) + "</span><strong>" + value + "</strong></div>"; }
-  function card(title, inner) { var c = HT.el("section.card"); c.innerHTML = "<h3 style='margin-bottom:12px'>" + esc(t(title)) + "</h3>"; if (inner) [].concat(inner).forEach(function (n) { c.appendChild(n); }); return c; }
 
   /* A card that folds open and closed; the summary shows a short status pill. */
   function fold(title, badge, tone, open, inner) {
@@ -151,78 +149,81 @@
       .catch(function (e) { HT.toast(e.message, "bad"); btn.disabled = false; btn.textContent = label; });
   }
 
+  /* label: value pair in the order card (reads like "Betaalstatus: Betaald"). */
+  function fieldHtml(label, value) { return '<div class="od-f"><span>' + esc(t(label)) + ':</span><b>' + value + "</b></div>"; }
+
+  /* Order detail, one calm column:
+     1. summary bar, 2. title with the next action, 3. one card with everything about the order,
+     4. tools that are needed now and then, folded away below. */
   function detail(o, ctx) {
-    var wrap = HT.el("div.detail"), main = HT.el("div.stack"), side = HT.el("div.stack.side-col");
+    var wrap = HT.el("div.od");
     var p = HT.payInfo(o), canEdit = HT.can("webshop_orders.update"), paid = p[0] === "Betaald";
     var phoneDigits = String(o.phone || "").replace(/[^\d+]/g, "");
     var a1 = [o.street, o.house_number].filter(Boolean).join(" "), a2 = [o.postcode, o.city].filter(Boolean).join(" ");
     var notes = Array.isArray(o.notes) ? o.notes : [];
     var tracking = o.tracking_number ? (o.tracking_url ? '<a href="' + esc(o.tracking_url) + '" target="_blank" rel="noopener noreferrer">' + esc(o.tracking_number) + "</a>" : esc(o.tracking_number)) : esc(t("Nog niet aangemaakt"));
 
-    /* header */
-    var head = HT.el("div.page-head", { style: "margin-bottom:0" }, [
-      HT.el("div", null, [
-        HT.el("h1", { html: esc(t("Bestelling")) + " " + esc(HT.orderNo(o.id)) + " " + pillHtml(o.status || "Nieuw", HT.statusTone(o.status)), style: "font-size:22px;display:flex;gap:10px;align-items:center;flex-wrap:wrap" }),
-        HT.el("p", { text: t("Geplaatst op:") + " " + HT.date(o.created_at) })
-      ]),
-      HT.el("div", { style: "display:flex;gap:8px" }, [
-        HT.el("button.btn", { type: "button", title: t("Kies in het printvenster: Opslaan als PDF"), html: HT.icon("print", 16) + "<span>" + esc(t("Printen / PDF")) + "</span>", onclick: function () { window.print(); } }),
-        actionsMenu(o, ctx, canEdit)
-      ])
-    ]);
-    head.classList.add("o-head");
-    main.appendChild(head);
+    /* 1. summary bar */
+    var sum = HT.el("section.card.od-summary");
+    sum.innerHTML = fieldHtml("Bestelnummer", esc(HT.orderNo(o.id))) + fieldHtml("Klant", esc(o.name || "—")) +
+      fieldHtml("Datum", esc(HT.date(o.created_at))) + fieldHtml("Totaal", HT.money(o.total));
+    wrap.appendChild(sum);
 
-    /* customer + order cards */
-    var c1 = HT.el("section.card"), c2 = HT.el("section.card");
-    c1.innerHTML = "<h3 style='margin-bottom:12px'>" + esc(t("Klantgegevens")) + "</h3>" +
-      line("user", "Naam", esc(o.name || "—")) +
-      line("mail", "E-mail", o.email ? '<a href="mailto:' + esc(o.email) + '">' + esc(o.email) + "</a>" : "—") +
-      line("phone", "Telefoon", o.phone ? '<a href="tel:' + esc(phoneDigits) + '">' + esc(o.phone) + "</a>" : "—") +
-      line("truck", "Verzendadres", a1 || a2 ? esc(a1) + "<br>" + esc(a2) + "<br>Nederland" : "—") +
-      (phoneDigits ? '<a class="btn btn-sm" target="_blank" rel="noopener noreferrer" href="https://wa.me/' + esc(phoneDigits.replace(/^\+/, "")) + '">WhatsApp</a>' : "");
-    c2.innerHTML = "<h3 style='margin-bottom:6px'>" + esc(t("Bestelgegevens")) + "</h3>" +
-      kv("Betaalmethode", HT.payChip(o.payment_method) + " " + pillHtml(p[0], p[1])) +
-      kv("Verzendmethode", esc(o.shipping_method || t("Nog niet gekozen"))) +
-      kv("Track & Trace", tracking) +
-      kv("Opmerkingen", notes.length ? esc(notes[0].note) : esc(t("Geen"))) +
-      kv("Voorraad", o.inventory_deducted_at ? pillHtml("Bijgewerkt", "ok") : pillHtml("Nog niet verwerkt", "info")) +
-      (o.trade_in_order_id ? kv("Inruil", esc(t("Inkoop")) + " #" + esc(o.trade_in_order_id) + " " + pillHtml(o.trade_in_status || "—", "info")) : "");
-    main.appendChild(HT.el("div.grid2.o-info", null, [c1, c2]));
+    /* 2. title + actions */
+    var actions = HT.el("div.od-actions");
+    if (canEdit && !paid && o.status !== "Geannuleerd") actions.appendChild(HT.el("button.btn.btn-green", { type: "button", text: "✓ " + t("Betaling controleren"), onclick: function () { payFold.open = true; payFold.scrollIntoView({ behavior: "smooth", block: "start" }); } }));
+    var nx = canEdit ? NEXT[o.status] : null;
+    if (nx) actions.appendChild(HT.el("button.btn." + nx[2], { type: "button", id: "nextStep", text: nx[1].indexOf("▶") === 0 || nx[1].indexOf("✓") === 0 ? t(nx[1]) : "🚚 " + t(nx[1]), onclick: function (e) { setStatus(o, nx[0], e.currentTarget, ctx); } }));
+    actions.appendChild(HT.el("button.btn", { type: "button", title: t("Kies in het printvenster: Opslaan als PDF"), html: HT.icon("print", 16) + "<span>" + esc(t("Printen / PDF")) + "</span>", onclick: function () { window.print(); } }));
+    actions.appendChild(actionsMenu(o, ctx, canEdit));
+    wrap.appendChild(HT.el("div.od-title", null, [
+      HT.el("h1", { html: esc(t("Bestelling")) + " " + esc(HT.orderNo(o.id)) + " " + pillHtml(o.status || "Nieuw", HT.statusTone(o.status)) }),
+      actions
+    ]));
 
-    /* products */
+    /* 3. the order card */
+    var info = HT.el("section.card.od-card");
     var subtotal = 0;
-    var rows = items(o).map(function (i) {
+    var prods = items(o).map(function (i) {
       var q = qty(i), u = unit(i); subtotal += u * q;
-      var opts = [["Kleur", opt(i, "color") || opt(i, "colour")], ["Opslag", opt(i, "storage")], ["Kwaliteit", opt(i, "condition")]].filter(function (x) { return x[1]; })
-        .map(function (x) { return "<div>" + esc(t(x[0])) + ": <b>" + esc(x[1]) + "</b></div>"; }).join("");
       var im = img(i);
-      return "<tr><td data-l='" + esc(t("Product")) + "'><div class='prod'>" + (im ? "<img src='" + esc(im) + "' alt='' loading='lazy' onerror=\"this.style.display='none'\">" : "<span class='ph'>📱</span>") + "<strong>" + esc(i.name || i.title || i.product_name || "Product") + "</strong></div></td>" +
-        "<td data-l='" + esc(t("Opties")) + "'>" + (opts || "—") + "</td><td data-l='" + esc(t("Aantal")) + "'>" + q + "</td><td data-l='" + esc(t("Prijs")) + "'>" + HT.money(u) + "</td><td data-l='" + esc(t("Totaal")) + "'><b>" + HT.money(u * q) + "</b></td></tr>";
+      var opts = [["Kleur", opt(i, "color") || opt(i, "colour")], ["Opslag", opt(i, "storage")], ["Kwaliteit", opt(i, "condition")], ["Aantal", q > 1 ? String(q) : ""]]
+        .filter(function (x) { return x[1]; }).map(function (x) { return fieldHtml(x[0], esc(x[1])); }).join("");
+      return '<div class="od-item">' + (im ? "<img src='" + esc(im) + "' alt='' loading='lazy' onerror=\"this.style.display='none'\">" : "<span class='ph'>" + (String(i.type || "").toLowerCase() === "shop" ? "📦" : "📱") + "</span>") +
+        '<div class="od-item-main"><strong>' + esc(i.name || i.title || i.product_name || "Product") + "</strong>" + (opts ? '<div class="od-grid">' + opts + "</div>" : "") + "</div>" +
+        '<b class="od-price">' + HT.money(u * q) + "</b></div>";
     }).join("");
+    var statusField = canEdit
+      ? '<div class="od-f"><span>' + esc(t("Bestelstatus")) + ':</span><b id="odStatusSlot"></b></div>'
+      : fieldHtml("Bestelstatus", pillHtml(o.status || "Nieuw", HT.statusTone(o.status)));
     var total = Number(o.total) || 0, credit = Number(o.trade_in_applied_credit) || 0, other = total - (subtotal - credit);
-    var prod = HT.el("section.card");
-    prod.innerHTML = "<h3 style='margin-bottom:12px'>" + esc(t("Producten")) + "</h3><div style='overflow-x:auto'><table class='table cards'><thead><tr>" + ["Product", "Opties", "Aantal", "Prijs", "Totaal"].map(function (h) { return "<th>" + esc(t(h)) + "</th>"; }).join("") + "</tr></thead><tbody>" + (rows || "<tr><td colspan='5'>—</td></tr>") + "</tbody></table></div>" +
-      "<div class='totals'><div><span>" + esc(t("Subtotaal")) + "</span><b>" + HT.money(subtotal) + "</b></div>" +
-      (credit > 0 ? "<div><span>" + esc(t("Inruilwaarde")) + "</span><b>− " + HT.money(credit) + "</b></div>" : "") +
-      "<div><span>" + esc(t("Verzending & overige kosten")) + "</span><b>" + HT.money(Math.abs(other) > 0.009 ? other : 0) + "</b></div>" +
-      "<div class='t'><span>" + esc(t("Totaal")) + "</span><b>" + HT.money(total) + "</b></div></div>";
-    main.appendChild(prod);
-
-    /* actions */
+    info.innerHTML = "<h3>" + esc(t("Bestelinformatie")) + "</h3>" + (prods || '<p class="hint">—</p>') +
+      '<div class="od-grid od-sep">' +
+        fieldHtml("Betaalstatus", pillHtml(p[0], p[1])) + statusField +
+        fieldHtml("Betaalmethode", HT.payChip(o.payment_method)) + fieldHtml("Voorraad", o.inventory_deducted_at ? pillHtml("Bijgewerkt", "ok") : pillHtml("Nog niet verwerkt", "info")) +
+        (o.trade_in_order_id ? fieldHtml("Inruil", esc(t("Inkoop")) + " #" + esc(o.trade_in_order_id) + " " + pillHtml(o.trade_in_status || "—", "info")) : "") +
+      "</div>" +
+      '<div class="od-cols od-sep"><div><h4>' + esc(t("Klantgegevens")) + "</h4>" +
+        "<p>" + esc(o.name || "—") + "</p>" +
+        (o.email ? '<p><a href="mailto:' + esc(o.email) + '">' + esc(o.email) + "</a></p>" : "") +
+        (o.phone ? '<p><a href="tel:' + esc(phoneDigits) + '">' + esc(o.phone) + "</a>" + (phoneDigits ? ' · <a target="_blank" rel="noopener noreferrer" href="https://wa.me/' + esc(phoneDigits.replace(/^\+/, "")) + '">WhatsApp</a>' : "") + "</p>" : "") +
+      "</div><div><h4>" + esc(t("Verzending")) + "</h4>" +
+        (a1 || a2 ? "<p>" + esc(a1) + "<br>" + esc(a2) + "<br>Nederland</p>" : "<p>—</p>") +
+        '<div class="od-grid one">' + fieldHtml("Vervoerder", esc(o.shipping_method || t("Nog niet gekozen"))) + fieldHtml("Track & Trace", tracking) + "</div>" +
+      "</div></div>" +
+      '<div class="totals od-sep"><div><span>' + esc(t("Subtotaal")) + "</span><b>" + HT.money(subtotal) + "</b></div>" +
+        (credit > 0 ? "<div><span>" + esc(t("Inruilwaarde")) + "</span><b>− " + HT.money(credit) + "</b></div>" : "") +
+        "<div><span>" + esc(t("Verzending & overige kosten")) + "</span><b>" + HT.money(Math.abs(other) > 0.009 ? other : 0) + "</b></div>" +
+        "<div class='t'><span>" + esc(t("Totaal")) + "</span><b>" + HT.money(total) + "</b></div></div>" +
+      (notes.length ? '<p class="hint od-sep">' + esc(t("Laatste notitie")) + ": " + esc(notes[0].note) + "</p>" : "");
     if (canEdit) {
-      var actions = HT.el("section.card.actions.next-step", null, [HT.el("h3", { text: t("Volgende stap") })]);
-      if (!paid && o.status !== "Geannuleerd") actions.appendChild(HT.el("button.btn.btn-green", { type: "button", text: "✓ " + t("Betaling controleren"), onclick: function () { document.getElementById("v2-payment").scrollIntoView({ behavior: "smooth" }); } }));
-      var nx = NEXT[o.status];
-      if (nx) actions.appendChild(HT.el("button.btn." + nx[2], { type: "button", id: "nextStep", text: nx[1].indexOf("▶") === 0 || nx[1].indexOf("✓") === 0 ? t(nx[1]) : "🚚 " + t(nx[1]), onclick: function (e) { setStatus(o, nx[0], e.currentTarget, ctx); } }));
-      var sel = HT.el("select.input", { id: "statusSel", "aria-label": t("Status wijzigen") }, STATUSES.map(function (s) { return HT.el("option", { value: s, text: t(HT.statusLabel(s)), selected: s === o.status }); }));
+      var sel = HT.el("select.input", { id: "statusSel", "aria-label": t("Bestelstatus") }, STATUSES.map(function (s) { return HT.el("option", { value: s, text: t(HT.statusLabel(s)), selected: s === o.status }); }));
       sel.addEventListener("change", function () { setStatus(o, sel.value, sel, ctx, function () { sel.value = o.status; }); });
-      actions.appendChild(HT.el("div.field.sel", { style: "margin:0" }, [HT.el("label", { text: t("Status wijzigen") }), sel]));
-      side.appendChild(actions);
+      info.querySelector("#odStatusSlot").appendChild(sel);
     }
-    side.appendChild(workflow(o, p)).classList.add("o-flow");
+    wrap.appendChild(info);
 
-    /* phone inspection */
+    /* 4. tools, folded until needed */
     if (hasPhone(o)) {
       var saved = o.inspection_checks && typeof o.inspection_checks === "object" ? o.inspection_checks : {};
       var boxes = {}, grid = HT.el("div.checks");
@@ -236,18 +237,16 @@
         var checks = {}; CHECKS.forEach(function (c) { checks[c[0]] = boxes[c[0]].checked; });
         save(e.currentTarget, function () { return HT.api("/api/admin/webshop-orders/" + o.id + "/inspection", { method: "PUT", body: { checks: checks } }); }, "Controle opgeslagen.", ctx);
       } });
-      /* Folded away until it is needed: open while the phone is being prepared or when work is half done. */
-      main.appendChild(fold("Telefooncontrole", done + " / " + CHECKS.length, done === CHECKS.length ? "ok" : done ? "warn" : "mut",
+      wrap.appendChild(fold("Telefooncontrole", done + " / " + CHECKS.length, done === CHECKS.length ? "ok" : done ? "warn" : "mut",
         o.status === "In behandeling" || (done > 0 && done < CHECKS.length),
         [HT.el("p.hint", { text: t("Alle punten zijn nodig voordat de bestelling kan worden verzonden."), style: "margin:0 0 10px" }), grid, HT.el("div", { style: "margin-top:12px" }, [inspBtn])]));
     }
 
-    /* payment */
     var paySel = HT.el("select.input", { id: "payStatus" }, [["Unpaid", "Niet betaald"], ["Processing", "In behandeling"], ["Paid", "Betaald"], ["Failed", "Mislukt"]].map(function (d) {
       var cur = String(o.payment_status || "Unpaid");
       return HT.el("option", { value: d[0], text: t(d[1]), selected: d[0].toLowerCase() === cur.toLowerCase() });
     }));
-    var payCard = card("Betaling", [
+    var payFold = fold("Betaling", p[0], p[1], false, [
       HT.el("div", { html: kv("Betaalmethode", esc(o.payment_method || "—")) + kv("Transactie-ID", esc(o.mollie_payment_id || o.paypal_order_id || "—")) }),
       HT.el("div.field", { style: "margin-top:12px" }, [HT.el("label", { text: t("Betaalstatus aanpassen") }), paySel]),
       HT.el("p.hint", { text: t("Bij Betaald wordt de voorraad automatisch bijgewerkt."), style: "margin:0 0 10px" }),
@@ -255,15 +254,13 @@
         save(e.currentTarget, function () { return HT.api("/api/admin/webshop-orders/" + o.id + "/payment", { method: "PUT", body: { payment_status: paySel.value } }); }, "Betaalstatus opgeslagen.", ctx);
       } })
     ]);
-    payCard.id = "v2-payment";
-    payCard.classList.add("o-pay");
-    side.appendChild(payCard);
+    payFold.id = "v2-payment";
+    wrap.appendChild(payFold);
 
-    /* shipping */
     var car = HT.el("select.input", { id: "carrier" }, [["", "Nog niet gekozen"], ["PostNL", "PostNL"], ["DHL", "DHL"]].map(function (d) { return HT.el("option", { value: d[0], text: t(d[1]), selected: d[0] === (o.shipping_method || "") }); }));
     var trk = HT.el("input.input", { id: "trk", type: "text", maxlength: "160", value: o.tracking_number || "", placeholder: "3SABCD1234567" });
     var url = HT.el("input.input", { id: "trkUrl", type: "url", maxlength: "1000", value: o.tracking_url || "", placeholder: "https://…" });
-    side.appendChild(card("Verzending", [
+    wrap.appendChild(fold("Verzending & Track & Trace", o.tracking_number ? "✓" : "", "ok", o.status === "In behandeling" && paid && !o.tracking_number, [
       HT.el("div.grid2", null, [HT.el("div.field", null, [HT.el("label", { text: t("Vervoerder") }), car]), HT.el("div.field", null, [HT.el("label", { text: t("Trackingnummer") }), trk])]),
       HT.el("div.field", null, [HT.el("label", { text: t("Tracking-URL") }), url]),
       HT.el("button.btn.btn-primary", { type: "button", disabled: !canEdit, text: t("Verzending opslaan"), onclick: function (e) {
@@ -273,20 +270,18 @@
       } })
     ]));
 
-    /* refunds */
-    main.appendChild(refundCard(o, canEdit, ctx));
-
-    /* notes */
     var ta = HT.el("textarea.input", { maxlength: "2000", rows: "3", placeholder: t("Schrijf een interne notitie over deze bestelling…"), id: "noteText" });
     var nList = HT.el("div", null, notes.map(function (n) {
       var d = HT.el("div.note"); d.innerHTML = esc(n.note) + "<small>" + esc(n.created_by || "") + " · " + esc(HT.date(n.created_at)) + "</small>"; return d;
     }));
-    side.appendChild(card("Notities", [nList, canEdit ? HT.el("div", null, [ta, HT.el("div", { style: "margin-top:10px" }, [HT.el("button.btn", { type: "button", text: t("Notitie opslaan"), onclick: function (e) {
+    wrap.appendChild(fold("Notities", notes.length ? String(notes.length) : "", "mut", false, [nList, canEdit ? HT.el("div", null, [ta, HT.el("div", { style: "margin-top:10px" }, [HT.el("button.btn", { type: "button", text: t("Notitie opslaan"), onclick: function (e) {
       if (!ta.value.trim()) { HT.toast(t("Schrijf eerst een notitie."), "bad"); return; }
       save(e.currentTarget, function () { return HT.api("/api/admin/webshop-orders/" + o.id + "/notes", { method: "POST", body: { note: ta.value.trim() } }); }, "Notitie opgeslagen.", ctx);
     } })])]) : null]));
 
-    wrap.append(main, side);
+    wrap.appendChild(refundCard(o, canEdit, ctx));
+    var flow = workflow(o, p), flowList = flow.querySelector("ol");
+    wrap.appendChild(fold("Geschiedenis", "", "mut", false, [flowList]));
     return wrap;
   }
 

@@ -189,26 +189,12 @@ html[dir=rtl] .side{inset:0 0 0 auto}
 @container (max-width:760px){.ow-pane .detail{grid-template-columns:minmax(0,1fr)}}
 .ow-pane .line small{font-size:11px}.ow-pane .line strong{font-size:13.5px;overflow-wrap:anywhere}.ow-pane .kv{gap:8px;font-size:13px}
 
-/* ---- Order detail: actions column ---- */
-.side-col .grid2{grid-template-columns:minmax(0,1fr)}
-.next-step{flex-direction:column;align-items:stretch}.next-step h3{font-size:16px}
-.next-step .btn{width:100%}.next-step .sel{margin:0;min-width:0}
 .menu-pop button.danger{color:var(--bad)}.menu-pop button.danger:hover{background:var(--bad-soft)}
 .icon-sm{gap:6px}
 .fold>summary{display:flex;align-items:center;gap:10px;cursor:pointer;list-style:none}.fold>summary::-webkit-details-marker{display:none}
 .fold>summary h3{font-size:16px;flex:0 1 auto}.fold>summary svg{margin-inline-start:auto;color:var(--mut);transition:transform .15s}
 .fold[open]>summary svg{transform:rotate(180deg)}.fold-body{margin-top:14px}
 @media print{.fold>.fold-body{display:block}}
-/* One column (phone, narrow pane): the next step comes right after the header,
-   the timeline goes last, so the order and what to do with it are on screen first. */
-.drawer-body{container-type:inline-size}
-@container (max-width:760px){
-  .detail{display:flex;flex-direction:column;align-items:stretch;gap:14px}
-  .detail>.stack{display:contents}
-  .detail>.stack>*{order:3}
-  .detail>.stack>.o-head{order:0}.detail>.stack>.next-step{order:1}.detail>.stack>.o-info{order:2}
-  .detail>.stack>.o-pay{order:4}.detail>.stack>.o-flow{order:9}
-}
 .table td:first-child{white-space:nowrap}
 
 /* ---- Shop products ---- */
@@ -226,3 +212,23 @@ html[dir=rtl] .side{inset:0 0 0 auto}
 .answers{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));column-gap:28px}
 .photo-grid{grid-template-columns:repeat(auto-fill,minmax(140px,190px))}
 .ow-pane .kv{max-width:none}
+
+/* ---- Order detail: one calm column ---- */
+.od{display:flex;flex-direction:column;gap:14px;max-width:980px}
+.od-summary{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px 20px;padding:14px 18px}
+.od-f{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:14px;min-width:0}.od-f>span{color:var(--mut);white-space:nowrap}.od-f>b{font-weight:650;display:flex;gap:6px;align-items:center;flex-wrap:wrap;min-width:0;overflow-wrap:anywhere}
+.od-f select.input{min-height:38px;width:auto;min-width:190px;font-size:14px}
+.od-title{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.od-title h1{font-size:22px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.od-actions{display:flex;gap:8px;flex-wrap:wrap}
+.od-card>h3{font-size:16px;margin-bottom:12px}.od-card h4{font-size:14px;margin:0 0 8px}.od-card p{margin:0 0 4px;font-size:14px}
+.od-sep{margin-top:16px;padding-top:16px;border-top:1px solid var(--line)}
+.od-item{display:flex;gap:14px;align-items:flex-start;padding:10px 0}.od-item+.od-item{border-top:1px solid #f0f3f8}
+.od-item img,.od-item .ph{width:64px;height:64px;border-radius:12px;object-fit:contain;background:var(--soft);border:1px solid var(--line);display:grid;place-items:center;font-size:26px;flex:0 0 auto}
+.od-item-main{flex:1;min-width:0}.od-item-main>strong{display:block;margin-bottom:6px}.od-price{white-space:nowrap}
+.od-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 24px}.od-grid.one{grid-template-columns:minmax(0,1fr);margin-top:8px;gap:6px}
+.od-cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+.od .totals{margin-top:16px}
+.od>.fold{padding:14px 18px}
+@media(max-width:700px){.od-grid,.od-cols{grid-template-columns:minmax(0,1fr)}.od-title h1{font-size:19px}.od-actions{width:100%}.od-actions>.btn{flex:1 1 auto}.od-f select.input{min-width:0;width:100%}}
+@media print{.od-actions,.od>.fold{display:none!important}}
