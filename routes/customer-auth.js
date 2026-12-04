@@ -1,5 +1,7 @@
 "use strict";
 
+const { checkAuthLoginRateLimit } = require("../utils/auth-login-rate-limit");
+
 function registerCustomerAuthRoutes(
   app,
   {

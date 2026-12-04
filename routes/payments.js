@@ -1,5 +1,6 @@
 "use strict";
 
+const { moneyNumber } = require("../utils/money");
 const {
   sendPaidWebshopOrderNotifications,
 } = require("../utils/webshop-paid-notifications");
