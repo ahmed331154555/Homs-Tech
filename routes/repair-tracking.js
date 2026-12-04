@@ -97,17 +97,23 @@ function registerRepairTrackingRoutes(
     maxRequests: 12,
     maxEntries: 5000,
   });
-  const clientIp = (req) => String(req.ip || "unknown").split(",")[0].trim();
+  const clientIp = (req) =>
+    String(req.ip || "unknown")
+      .split(",")[0]
+      .trim();
 
   app.post("/api/repair/track", async (req, res) => {
     try {
       if (!allow(clientIp(req))) {
-        return res
-          .status(429)
-          .json({ error: "Te veel pogingen. Probeer het over enkele minuten opnieuw." });
+        return res.status(429).json({
+          error: "Te veel pogingen. Probeer het over enkele minuten opnieuw.",
+        });
       }
       const body = req.body && typeof req.body === "object" ? req.body : {};
-      const id = Number.parseInt(String(body.requestNo || "").replace(/^#/, ""), 10);
+      const id = Number.parseInt(
+        String(body.requestNo || "").replace(/^#/, ""),
+        10,
+      );
       const email = cleanText(body.email, 254).toLowerCase();
       if (!Number.isSafeInteger(id) || id < 1 || !EMAIL_PATTERN.test(email)) {
         return res
@@ -151,7 +157,9 @@ function registerRepairTrackingRoutes(
           at: order.created_at,
         });
       }
-      const price = /\d/.test(String(order.price || "")) ? String(order.price) : null;
+      const price = /\d/.test(String(order.price || ""))
+        ? String(order.price)
+        : null;
       res.set("Cache-Control", "no-store");
       return res.json({
         requestNo: order.id,
@@ -164,7 +172,9 @@ function registerRepairTrackingRoutes(
       });
     } catch (error) {
       console.error("[REPAIR TRACKING] lookup failed:", error);
-      return res.status(500).json({ error: "Opzoeken is niet gelukt. Probeer het opnieuw." });
+      return res
+        .status(500)
+        .json({ error: "Opzoeken is niet gelukt. Probeer het opnieuw." });
     }
   });
 
@@ -178,7 +188,8 @@ function registerRepairTrackingRoutes(
   app.get("/api/admin/orders/:id/events", viewPermission, async (req, res) => {
     try {
       const id = orderId(req);
-      if (!id) return res.status(400).json({ error: "Ongeldig aanvraagnummer." });
+      if (!id)
+        return res.status(400).json({ error: "Ongeldig aanvraagnummer." });
       const result = await pool.query(
         `SELECT id, kind, status, note, visible, actor, created_at
            FROM repair_order_events WHERE order_id = $1
@@ -202,59 +213,74 @@ function registerRepairTrackingRoutes(
     }
   });
 
-  app.post("/api/admin/orders/:id/notes", updatePermission, async (req, res) => {
-    try {
-      const id = orderId(req);
-      if (!id) return res.status(400).json({ error: "Ongeldig aanvraagnummer." });
-      const note = cleanText(req.body && req.body.note, 1000);
-      if (!note) return res.status(400).json({ error: "Schrijf eerst een notitie." });
-      const visible = Boolean(req.body && req.body.visible === true);
-      const exists = await pool.query(
-        "SELECT 1 FROM service_orders WHERE id = $1 AND LOWER(service_category) IN ('reparatie', 'repair')",
-        [id],
-      );
-      if (!exists.rows.length) return res.status(404).json({ error: "Aanvraag niet gevonden." });
-      await pool.query(
-        `INSERT INTO repair_order_events (order_id, kind, note, visible, actor)
+  app.post(
+    "/api/admin/orders/:id/notes",
+    updatePermission,
+    async (req, res) => {
+      try {
+        const id = orderId(req);
+        if (!id)
+          return res.status(400).json({ error: "Ongeldig aanvraagnummer." });
+        const note = cleanText(req.body && req.body.note, 1000);
+        if (!note)
+          return res.status(400).json({ error: "Schrijf eerst een notitie." });
+        const visible = Boolean(req.body && req.body.visible === true);
+        const exists = await pool.query(
+          "SELECT 1 FROM service_orders WHERE id = $1 AND LOWER(service_category) IN ('reparatie', 'repair')",
+          [id],
+        );
+        if (!exists.rows.length)
+          return res.status(404).json({ error: "Aanvraag niet gevonden." });
+        await pool.query(
+          `INSERT INTO repair_order_events (order_id, kind, note, visible, actor)
          VALUES ($1, $2, $3, $4, 'admin')`,
-        [id, visible ? "message" : "note", note, visible],
-      );
-      return res.status(201).json({ ok: true });
-    } catch (error) {
-      console.error("[REPAIR TRACKING] note failed:", error);
-      return res.status(500).json({ error: "Opslaan mislukt." });
-    }
-  });
-
-  app.post("/api/admin/orders/:id/notify", updatePermission, async (req, res) => {
-    try {
-      const id = orderId(req);
-      if (!id) return res.status(400).json({ error: "Ongeldig aanvraagnummer." });
-      const env = getEnv();
-      if (!env.RESEND_API_KEY || !env.RESEND_FROM_EMAIL) {
-        return res.status(503).json({ error: "E-mail is niet geconfigureerd (RESEND_API_KEY / RESEND_FROM_EMAIL)." });
+          [id, visible ? "message" : "note", note, visible],
+        );
+        return res.status(201).json({ ok: true });
+      } catch (error) {
+        console.error("[REPAIR TRACKING] note failed:", error);
+        return res.status(500).json({ error: "Opslaan mislukt." });
       }
-      const found = await pool.query(
-        `SELECT id, name, email, service_name, status
+    },
+  );
+
+  app.post(
+    "/api/admin/orders/:id/notify",
+    updatePermission,
+    async (req, res) => {
+      try {
+        const id = orderId(req);
+        if (!id)
+          return res.status(400).json({ error: "Ongeldig aanvraagnummer." });
+        const env = getEnv();
+        if (!env.RESEND_API_KEY || !env.RESEND_FROM_EMAIL) {
+          return res.status(503).json({
+            error:
+              "E-mail is niet geconfigureerd (RESEND_API_KEY / RESEND_FROM_EMAIL).",
+          });
+        }
+        const found = await pool.query(
+          `SELECT id, name, email, service_name, status
            FROM service_orders
           WHERE id = $1 AND LOWER(service_category) IN ('reparatie', 'repair')`,
-        [id],
-      );
-      const order = found.rows[0];
-      if (!order) return res.status(404).json({ error: "Aanvraag niet gevonden." });
-      const label = publicLabel(order.status);
-      const trackUrl = `${SITE_URL}/reparatie-volgen.html`;
-      const response = await fetchImpl("https://api.resend.com/emails", {
-        method: "POST",
-        headers: {
-          Authorization: `Bearer ${env.RESEND_API_KEY}`,
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          from: env.RESEND_FROM_EMAIL,
-          to: [order.email],
-          subject: `HOMS TECH — status van uw reparatie #${order.id}: ${label}`,
-          html: `<div style="font-family:Arial,sans-serif;max-width:620px;margin:auto;padding:24px;color:#203449">
+          [id],
+        );
+        const order = found.rows[0];
+        if (!order)
+          return res.status(404).json({ error: "Aanvraag niet gevonden." });
+        const label = publicLabel(order.status);
+        const trackUrl = `${SITE_URL}/reparatie-volgen.html`;
+        const response = await fetchImpl("https://api.resend.com/emails", {
+          method: "POST",
+          headers: {
+            Authorization: `Bearer ${env.RESEND_API_KEY}`,
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            from: env.RESEND_FROM_EMAIL,
+            to: [order.email],
+            subject: `HOMS TECH — status van uw reparatie #${order.id}: ${label}`,
+            html: `<div style="font-family:Arial,sans-serif;max-width:620px;margin:auto;padding:24px;color:#203449">
             <h2>Update over uw reparatie</h2>
             <p>Beste ${escapeHtml(order.name)},</p>
             <p>De status van uw reparatie van <b>${escapeHtml(order.service_name)}</b> (aanvraag #${order.id}) is nu:</p>
@@ -262,22 +288,25 @@ function registerRepairTrackingRoutes(
             <p>U kunt de voortgang altijd volgen met uw aanvraagnummer en e-mailadres via
             <a href="${trackUrl}">${trackUrl}</a>.</p>
             <p>Met vriendelijke groet,<br><b>HOMS TECH</b></p></div>`,
-        }),
-      });
-      if (!response.ok) {
-        return res.status(502).json({ error: `De e-mail kon niet worden verzonden (HTTP ${response.status}).` });
-      }
-      await pool.query(
-        `INSERT INTO repair_order_events (order_id, kind, note, visible, actor)
+          }),
+        });
+        if (!response.ok) {
+          return res.status(502).json({
+            error: `De e-mail kon niet worden verzonden (HTTP ${response.status}).`,
+          });
+        }
+        await pool.query(
+          `INSERT INTO repair_order_events (order_id, kind, note, visible, actor)
          VALUES ($1, 'email', $2, FALSE, 'admin')`,
-        [id, `Statusupdate per e-mail verzonden: ${label}`],
-      );
-      return res.json({ ok: true });
-    } catch (error) {
-      console.error("[REPAIR TRACKING] notify failed:", error);
-      return res.status(500).json({ error: "Verzenden mislukt." });
-    }
-  });
+          [id, `Statusupdate per e-mail verzonden: ${label}`],
+        );
+        return res.json({ ok: true });
+      } catch (error) {
+        console.error("[REPAIR TRACKING] notify failed:", error);
+        return res.status(500).json({ error: "Verzenden mislukt." });
+      }
+    },
+  );
 }
 
 module.exports = {

@@ -20,33 +20,30 @@ test("payment page inline scripts have valid JavaScript syntax", () => {
   }
 });
 
-test(
-  "successful PayPal payment clears cart, trade-in and checkout session data",
-  () => {
-    const requiredCleanup = [
-      "homsTechCart",
-      "homsTechPendingWebshopOrderId",
-      "homsTechTradeInToken",
-      "homsTechTradeInCredit",
-      "homsTechTradeInDevice",
-      "homsTechTradeInEmail",
-      "homsTechTradeInDetails",
-      "homsTechMollieOrderId",
-      "homsTechMollieCheckoutToken",
-      "homsTechPaymentMethod",
-    ];
+test("successful PayPal payment clears cart, trade-in and checkout session data", () => {
+  const requiredCleanup = [
+    "homsTechCart",
+    "homsTechPendingWebshopOrderId",
+    "homsTechTradeInToken",
+    "homsTechTradeInCredit",
+    "homsTechTradeInDevice",
+    "homsTechTradeInEmail",
+    "homsTechTradeInDetails",
+    "homsTechMollieOrderId",
+    "homsTechMollieCheckoutToken",
+    "homsTechPaymentMethod",
+  ];
 
-    for (const key of requiredCleanup) {
-      assert.ok(
-        html.includes('"' + key + '"'),
-        "Payment success cleanup must include " + key,
-      );
-    }
-
-    assert.match(
-      html,
-      /Bestelling #"\+orderId/,
-      "The customer should see the confirmed order number",
+  for (const key of requiredCleanup) {
+    assert.ok(
+      html.includes('"' + key + '"'),
+      "Payment success cleanup must include " + key,
     );
-  },
-);
+  }
+
+  assert.match(
+    html,
+    /Bestelling #"\+orderId/,
+    "The customer should see the confirmed order number",
+  );
+});

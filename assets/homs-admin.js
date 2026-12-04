@@ -6019,7 +6019,7 @@ async function saveWebshopTradeInInspection(id){
     if(!response.ok)throw new Error(result.error||"Inruilinspectie kon niet worden opgeslagen.");
     await loadWebshopOrders();
     await showWebshopOrderDetails(id);
-    if(result.customerOffer?.sent)alert("Het voorstel van "+money(value)+" is per e-mail naar de klant verzonden. Wacht op akkoord voordat je uitbetaalt.");
+    if(result.customerOffer?.sent)alert("Het voorstel van "+new Intl.NumberFormat("nl-NL",{style:"currency",currency:"EUR"}).format(Number(value||0))+" is per e-mail naar de klant verzonden. Wacht op akkoord voordat je uitbetaalt.");
     else alert("De inspectie is opgeslagen, maar de e-mail naar de klant is niet verzonden. Controleer Resend en gebruik daarna 'Stuur voorstel naar klant'.");
   }catch(error){alert(error.message);}
 }

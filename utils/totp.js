@@ -6,7 +6,9 @@ const crypto = require("crypto");
 const ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567";
 
 function base32Decode(input) {
-  const clean = String(input || "").toUpperCase().replace(/[\s=-]/g, "");
+  const clean = String(input || "")
+    .toUpperCase()
+    .replace(/[\s=-]/g, "");
   let bits = 0;
   let value = 0;
   const out = [];
@@ -28,7 +30,8 @@ function hotp(key, counter) {
   buf.writeBigUInt64BE(BigInt(counter));
   const h = crypto.createHmac("sha1", key).update(buf).digest();
   const o = h[h.length - 1] & 15;
-  const n = ((h[o] & 127) << 24) | (h[o + 1] << 16) | (h[o + 2] << 8) | h[o + 3];
+  const n =
+    ((h[o] & 127) << 24) | (h[o + 1] << 16) | (h[o + 2] << 8) | h[o + 3];
   return String(n % 1000000).padStart(6, "0");
 }
 
@@ -46,7 +49,8 @@ function verifyTotp(secret, code, now = Date.now()) {
   let ok = false;
   for (let d = -1; d <= 1; d++) {
     const expected = hotp(key, step + d);
-    if (crypto.timingSafeEqual(Buffer.from(expected), Buffer.from(given))) ok = true;
+    if (crypto.timingSafeEqual(Buffer.from(expected), Buffer.from(given)))
+      ok = true;
   }
   return ok;
 }

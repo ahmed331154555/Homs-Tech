@@ -66,7 +66,6 @@
       .payment-head h3{margin:0 0 6px;font-size:20px}
       .payment-head p{margin:0;color:#64748b;font-size:14px;line-height:1.5}
       .payment-order{font-weight:900;color:#2563eb;white-space:nowrap}
-      #paypal-button-container{max-width:520px}
       .payment-choice{margin-top:22px;border:1px solid #e2e8f0;border-radius:14px;padding:16px;background:#fff}
       .payment-choice h3{margin:0 0 12px;font-size:18px}
       .payment-option{display:flex;align-items:center;gap:12px;padding:13px;border:1px solid #dbe3ec;border-radius:11px;margin-top:9px;cursor:pointer}
@@ -1048,7 +1047,6 @@
               </div>
               <div id="paymentOrderLabel" class="payment-order"></div>
             </div>
-            <div id="paypal-button-container"></div>
             <div id="paymentStatus" class="status"></div>
           </div>
         </section>
@@ -1076,7 +1074,6 @@
         const CART_KEY = "homsTechCart";
         let pendingOrderId = null;
         let pendingCheckoutToken = "";
-        let paypalRendered = false;
         let paymentAvailability = { mollie: false, paypal: false, cashOnDelivery: false };
 
         function readCart(){
@@ -1244,13 +1241,6 @@
           s.className = "status " + (type || "");
         }
 
-        function showPaymentStatus(msg,type){
-          const s = document.getElementById("paymentStatus");
-          if(!s) return;
-          s.textContent = msg;
-          s.className = "status " + (type || "");
-        }
-
         function markCheckoutConfirmed(){
           const steps = document.querySelectorAll(".checkout-progress-step");
           if(steps.length !== 4) return;
@@ -1266,26 +1256,6 @@
               step.setAttribute("aria-current","step");
               if(marker) marker.textContent = "✓";
             }
-          });
-        }
-
-        async function loadPayPalSdk(){
-          const configResponse = await fetch("/api/paypal/config",{cache:"no-store"});
-          const config = await configResponse.json().catch(()=>({}));
-          if(!configResponse.ok || !config.enabled || !config.clientId){
-            throw new Error(config.error || "PayPal is nog niet geconfigureerd.");
-          }
-
-          if(window.paypal) return;
-
-          await new Promise((resolve,reject)=>{
-            const script = document.createElement("script");
-            const host = config.mode === "live" ? "https://www.paypal.com" : "https://www.sandbox.paypal.com";
-            script.src = host + "/sdk/js?client-id=" + encodeURIComponent(config.clientId) +
-              "&currency=EUR&intent=capture&components=buttons";
-            script.onload = resolve;
-            script.onerror = () => reject(new Error("PayPal kon niet worden geladen."));
-            document.head.appendChild(script);
           });
         }
 
@@ -1326,76 +1296,6 @@
           sessionStorage.setItem("homsTechMollieCheckoutToken",pendingCheckoutToken);
           sessionStorage.setItem("homsTechPaymentMethod","Mollie");
           location.assign("payment.html");
-        }
-
-        async function renderPayPalButton(){
-          if(paypalRendered || !pendingOrderId) return;
-          await loadPayPalSdk();
-
-          if(!window.paypal || !window.paypal.Buttons){
-            throw new Error("PayPal knop kon niet worden geïnitialiseerd.");
-          }
-
-          paypalRendered = true;
-
-          window.paypal.Buttons({
-            style:{layout:"vertical",shape:"rect",label:"paypal"},
-            createOrder: async function(){
-              const r = await fetch("/api/paypal/create-order",{
-                method:"POST",
-                headers:{"Content-Type":"application/json","Accept":"application/json"},
-                credentials:"same-origin",
-                body:JSON.stringify({orderId:pendingOrderId,checkoutToken:pendingCheckoutToken})
-              });
-              const result = await r.json().catch(()=>({}));
-              if(!r.ok || !result.id) throw new Error(result.error || "PayPal betaling kon niet worden gestart.");
-              return result.id;
-            },
-            onApprove: async function(data){
-              showPaymentStatus("Betaling wordt bevestigd...","success");
-              try{
-                const r = await fetch("/api/paypal/capture-order",{
-                  method:"POST",
-                  headers:{"Content-Type":"application/json","Accept":"application/json"},
-                  credentials:"same-origin",
-                  body:JSON.stringify({orderId:pendingOrderId,paypalOrderId:data.orderID,checkoutToken:pendingCheckoutToken})
-                });
-                const result = await r.json().catch(()=>({}));
-                if(!r.ok || !result.paid) throw new Error(result.error || "PayPal betaling kon niet worden bevestigd.");
-
-                localStorage.removeItem(CART_KEY);
-                localStorage.removeItem("homsTechTradeInToken");
-                localStorage.removeItem("homsTechTradeInCredit");
-                localStorage.removeItem("homsTechTradeInDevice");
-              localStorage.removeItem("homsTechTradeInEmail");
-              localStorage.removeItem("homsTechTradeInDetails");
-                localStorage.removeItem("homsTechPendingWebshopOrderId");
-                pendingCheckoutToken = "";
-
-                document.getElementById("checkoutContent").classList.add("hidden");
-                markCheckoutConfirmed();
-                document.getElementById("success").classList.remove("hidden");
-                document.getElementById("orderNumber").textContent = "Bestelnummer #" + pendingOrderId;
-              }catch(error){
-                showPaymentStatus("✕ " + (error.message || "Betaling kon niet worden bevestigd."),"error");
-              }
-            },
-            onCancel: async function(){
-              showPaymentStatus("De PayPal betaling is geannuleerd. Je bestelling is nog niet betaald.","error");
-              try{
-                await fetch("/api/paypal/cancel-order",{
-                  method:"POST",
-                  headers:{"Content-Type":"application/json"},
-                  credentials:"same-origin",
-                  body:JSON.stringify({orderId:pendingOrderId,checkoutToken:pendingCheckoutToken})
-                });
-              }catch(e){}
-            },
-            onError: function(error){
-              console.error("PayPal error:",error);
-              showPaymentStatus("✕ PayPal kon de betaling niet voltooien. Probeer opnieuw.","error");
-            }
-          }).render("#paypal-button-container");
         }
 
         function setSubmitButtonState(label, disabled){

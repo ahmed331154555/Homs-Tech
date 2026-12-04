@@ -1,5 +1,6 @@
 "use strict";
 
+const { readServerSource } = require("./helpers/server-source");
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
@@ -150,8 +151,9 @@ test("every admin navigation destination is backed by a page or a generated work
 });
 
 test("CI workflow runs syntax, admin asset, local asset and test checks", () => {
-  const workflow = read(".github/workflows/homs-tech-tests.yml");
-  assert.match(workflow, /work\/homs-tech-code-cleanup-professional/);
+  const workflow = read(".github/workflows/ci.yml");
+  assert.match(workflow, /claude\/admin-rebuild/);
+  assert.match(workflow, /pull_request:/);
   assert.match(workflow, /workflow_dispatch/);
   assert.match(workflow, /timeout-minutes:\s*15/);
   assert.match(workflow, /node --check/);
@@ -399,7 +401,7 @@ test("phone save clones only the phone catalog and deep-clones only the edited p
 });
 
 test("full phone catalog save preserves photos from a compact SQL projection and avoids returning the catalog", () => {
-  const server = read("server.js");
+  const server = readServerSource();
   const start = server.indexOf("if (isPhoneCatalogPatch) {");
   const end = server.indexOf("// Save only the buyback catalog keys", start);
   assert.ok(start >= 0 && end > start);
@@ -425,7 +427,7 @@ test("full phone catalog save preserves photos from a compact SQL projection and
 });
 
 test("single-phone save reads and returns only the selected phone instead of the full image catalog", () => {
-  const source = read("server.js");
+  const source = readServerSource();
   const start = source.indexOf("const isSinglePhonePatch");
   const end = source.indexOf("const isPhoneCatalogPatch", start);
   assert.ok(start >= 0 && end > start, "single-phone patch route should exist");

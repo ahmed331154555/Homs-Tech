@@ -13,7 +13,10 @@ const html = fs.readFileSync(
 
 test("checkout inline scripts have valid JavaScript syntax", () => {
   const scripts = [...html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi)];
-  assert.ok(scripts.length > 0, "Checkout page must contain its checkout script");
+  assert.ok(
+    scripts.length > 0,
+    "Checkout page must contain its checkout script",
+  );
 
   for (const [, source] of scripts) {
     if (source.trim()) new vm.Script(source);

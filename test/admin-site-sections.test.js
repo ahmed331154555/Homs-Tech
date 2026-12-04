@@ -1,5 +1,6 @@
 "use strict";
 
+const { readServerSource } = require("./helpers/server-source");
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const {
@@ -67,10 +68,7 @@ test("admin section SQL selects only the allowlisted JSONB keys", () => {
 });
 
 test("admin site data routes require section permissions and never select the full settings document", () => {
-  const server = require("node:fs").readFileSync(
-    require("node:path").join(__dirname, "..", "server.js"),
-    "utf8",
-  );
+  const server = readServerSource();
   const routeStart = server.indexOf('app.get("/api/admin/site-data/:section"');
   const routeEnd = server.indexOf("// Get website settings", routeStart);
   assert.ok(
@@ -88,10 +86,7 @@ test("admin site data routes require section permissions and never select the fu
 });
 
 test("lightweight admin section saves merge only validated top-level JSONB fields", () => {
-  const server = require("node:fs").readFileSync(
-    require("node:path").join(__dirname, "..", "server.js"),
-    "utf8",
-  );
+  const server = readServerSource();
   const routeStart = server.indexOf('app.put("/api/admin/site-data/:section"');
   const routeEnd = server.indexOf("// Get website settings", routeStart);
   assert.ok(
@@ -211,10 +206,7 @@ test("phone section saves include shared folder and condition editor data withou
     require("node:path").join(__dirname, "..", "assets", "homs-admin.js"),
     "utf8",
   );
-  const server = require("node:fs").readFileSync(
-    require("node:path").join(__dirname, "..", "server.js"),
-    "utf8",
-  );
+  const server = readServerSource();
   assert.ok(js.includes('adminSharedDirtyFields.has("phoneFolders")'));
   assert.ok(
     js.includes('adminSharedDirtyFields.has("globalConditionDetails")'),

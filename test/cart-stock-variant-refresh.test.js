@@ -6,10 +6,7 @@ const fs = require("node:fs");
 const path = require("node:path");
 const vm = require("node:vm");
 
-const html = fs.readFileSync(
-  path.join(__dirname, "..", "cart.html"),
-  "utf8",
-);
+const html = fs.readFileSync(path.join(__dirname, "..", "cart.html"), "utf8");
 
 test("cart inline scripts have valid JavaScript syntax", () => {
   const scripts = [...html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi)];

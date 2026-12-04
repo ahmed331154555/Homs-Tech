@@ -1,5 +1,6 @@
 "use strict";
 
+const { moneyNumber } = require("../utils/money");
 const {
   sendPaidWebshopOrderNotifications,
 } = require("../utils/webshop-paid-notifications");
@@ -922,7 +923,10 @@ function registerPaymentRoutes(
           dhlEnabled,
           cashOnDeliveryEnabled,
           paypal,
-          mollie: { apiKeyEncrypted: mollieApiKeyEncrypted, enabled: mollieEnabled },
+          mollie: {
+            apiKeyEncrypted: mollieApiKeyEncrypted,
+            enabled: mollieEnabled,
+          },
         };
         await pool.query(
           "INSERT INTO order_settings (id,data,updated_at) VALUES (1,$1::jsonb,NOW()) ON CONFLICT (id) DO UPDATE SET data=EXCLUDED.data,updated_at=NOW()",

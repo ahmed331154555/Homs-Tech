@@ -1369,7 +1369,7 @@ body .ht-order .cart-added{margin-top:10px}
         renderProductBody();
       }
       function renderProductBody(){
-        const product=currentProduct,data=currentData;
+        const product=currentProduct;
         ["optionGroups","addonGroups"].forEach(type=>{
           (Array.isArray(product[type])?product[type]:[]).forEach((group,i)=>{
             const key=type+":"+i;

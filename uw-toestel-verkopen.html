@@ -2626,12 +2626,10 @@
         if(q.type==='yesno' || q.type==='options'){
           if(!opts.length)return '';
           const isCondition=String(q.id||'')==='p2_condition' || String(q.label||'').toLowerCase().includes('conditie') || String(q.label||'').toLowerCase().includes('staat');
-          const iconText=/opslag|storage/i.test(q.label)?'▤':/batterij|battery/i.test(q.label)?'ϟ':/scherm|display/i.test(q.label)?'▣':/behuizing|achterkant|glas/i.test(q.label)?'◇':isCondition?'✦':'✓';
           return `<div class="dynamic-question ${isCondition?'dynamic-condition-question':''}">
             <div class="dynamic-question-title">${esc(q.label)}${required?'<span class="dynamic-question-required">*</span>':''}</div>
             <div class="dynamic-option-grid ${isCondition?'condition-options':(opts.length===2?'two-options':'')}">
               ${opts.map(o=>{
-                const price=Number(o.buyPrice??o.conditionPrice??0);
                 const lockLabel=String(o.label||'');
                 const isUnlocked=/ontgrendeld|unlocked/i.test(lockLabel);
                 const isLocked=/vergrendeld|locked/i.test(lockLabel)&&!isUnlocked;

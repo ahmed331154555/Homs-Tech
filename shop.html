@@ -169,8 +169,6 @@ function fillShopFilter(id,values,placeholder){
  select.innerHTML='<option value="">'+esc(placeholder)+'</option>'+unique.map(value=>'<option value="'+esc(value)+'">'+esc(value)+'</option>').join('');
  if(unique.includes(previous))select.value=previous;
 }
-const CAT_ICONS=[[/scherm|display|lcd|oled/i,'📱'],[/batter|accu/i,'🔋'],[/lader|charger|oplad|adapter|kabel|power/i,'🔌'],[/hoofd|oortje|oordop|koptel|speaker|audio|headset|earbud/i,'🎧'],[/laadpoort|flex/i,'⚡'],[/gereedschap|machine|tool/i,'🛠️'],[/hoes|case|cover|screenprotector|glas/i,'🛡️'],[/accessoire/i,'🧩']];
-function catIcon(name){const hit=CAT_ICONS.find(([re])=>re.test(name));return hit?hit[1]:'📦'}
 function renderCategoryChips(){
  const box=$('shopCats');if(!box)return;
  const list=visibleProducts(),counts={};
@@ -217,7 +215,7 @@ function renderList(){
  $('products').innerHTML=list.map(p=>{
   const img=imgFor(p),variants=variantsFor(p),id=encodeURIComponent(p.id);
   const qtys=variants.map(stockForVariant),total=qtys.filter(n=>n!==null).reduce((a,b)=>a+b,0);
-  const allOut=qtys.length>0&&qtys.every(n=>n===0),anyIn=qtys.some(n=>n>0),unknown=!anyIn&&!allOut;
+  const allOut=qtys.length>0&&qtys.every(n=>n===0),anyIn=qtys.some(n=>n>0);
   const state=anyIn?(total<=3&&qtys.every(n=>n!==null)?'low':'ok'):(allOut?'out':'check');
   const label={ok:'Op voorraad',low:'Bijna uitverkocht',out:'Uitverkocht',check:'Beschikbaarheid controleren'}[state];
   const badge=state==='out'?'<span class="shop-badge out">Uitverkocht</span>':(state==='low'?'<span class="shop-badge low">Laatste stuks</span>':'');

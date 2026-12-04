@@ -47,8 +47,20 @@ test("products page: stats read prices with a comma and sum integer stock", () =
     product({
       variants: [
         variant({ price: "89,50", stock: "4" }),
-        variant({ id: "var-2", quality: "Premium", sku: "HT-SCH-100002", price: "120", stock: "2" }),
-        variant({ id: "var-3", quality: "Oud", sku: "HT-SCH-100003", price: "", stock: "-3" }),
+        variant({
+          id: "var-2",
+          quality: "Premium",
+          sku: "HT-SCH-100002",
+          price: "120",
+          stock: "2",
+        }),
+        variant({
+          id: "var-3",
+          quality: "Oud",
+          sku: "HT-SCH-100003",
+          price: "",
+          stock: "-3",
+        }),
       ],
     }),
   );
@@ -74,7 +86,10 @@ test("products page: next SKU continues the highest number in the catalogue", ()
   const { nextSku } = loadHT().products;
   assert.equal(nextSku([], "Schermen"), "HT-SCH-100001");
   assert.equal(
-    nextSku([product({ variants: [variant({ sku: "HT-SCH-100041" })] })], "Accessoires"),
+    nextSku(
+      [product({ variants: [variant({ sku: "HT-SCH-100041" })] })],
+      "Accessoires",
+    ),
     "HT-ACC-100042",
   );
   assert.equal(nextSku([], "Onbekend"), "HT-PART-100001");
@@ -85,7 +100,10 @@ test("products page: validation gives the Dutch messages the server would give",
   const ok = product();
   assert.equal(validate(ok, [ok]), null);
   assert.equal(validate({ ...ok, name: " " }, [ok]), "Vul de productnaam in.");
-  assert.equal(validate({ ...ok, variants: [] }, [ok]), "Voeg minimaal één kwaliteitsoptie toe.");
+  assert.equal(
+    validate({ ...ok, variants: [] }, [ok]),
+    "Voeg minimaal één kwaliteitsoptie toe.",
+  );
   assert.equal(
     validate({ ...ok, variants: [variant({ price: "0" })] }, [ok]),
     "Vul een geldige prijs groter dan € 0 in bij Origineel.",
@@ -99,12 +117,28 @@ test("products page: validation gives the Dutch messages the server would give",
     "Vul een SKU in bij Origineel.",
   );
   assert.equal(
-    validate({ ...ok, variants: [variant(), variant({ id: "var-2", quality: "origineel", sku: "HT-SCH-100009" })] }, [ok]),
+    validate(
+      {
+        ...ok,
+        variants: [
+          variant(),
+          variant({ id: "var-2", quality: "origineel", sku: "HT-SCH-100009" }),
+        ],
+      },
+      [ok],
+    ),
     "De kwaliteitsnaam origineel komt dubbel voor.",
   );
-  const other = product({ id: "shop-2", name: "Ander", variants: [variant({ sku: "HT-SCH-777" })] });
+  const other = product({
+    id: "shop-2",
+    name: "Ander",
+    variants: [variant({ sku: "HT-SCH-777" })],
+  });
   assert.equal(
-    validate({ ...ok, variants: [variant({ sku: "ht-sch-777" })] }, [ok, other]),
+    validate({ ...ok, variants: [variant({ sku: "ht-sch-777" })] }, [
+      ok,
+      other,
+    ]),
     "Dubbele SKU ht-sch-777. Elke optie moet een eigen SKU hebben.",
   );
   assert.equal(
@@ -123,6 +157,10 @@ test("products page: saves the whole catalogue with the snapshot and admin secti
 
 test("products page: user data is escaped before it reaches innerHTML", () => {
   const source = read("admin/v2/products.js");
-  assert.doesNotMatch(source, /\+\s*p\.\w+\s*\+/, "raw product field concatenated");
+  assert.doesNotMatch(
+    source,
+    /\+\s*p\.\w+\s*\+/,
+    "raw product field concatenated",
+  );
   assert.doesNotMatch(source, /\$\{p\./, "raw product field interpolated");
 });

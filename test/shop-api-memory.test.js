@@ -1,12 +1,13 @@
 "use strict";
 
+const { readServerSource } = require("./helpers/server-source");
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
 
 const root = path.join(__dirname, "..");
-const serverSource = fs.readFileSync(path.join(root, "server.js"), "utf8");
+const serverSource = readServerSource();
 const shopSource = fs.readFileSync(path.join(root, "shop.html"), "utf8");
 
 test("Shop catalog API selects only shopProducts from site settings", () => {

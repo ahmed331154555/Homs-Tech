@@ -1,12 +1,10 @@
 "use strict";
 
+const { readServerSource } = require("./helpers/server-source");
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const fs = require("node:fs");
-const path = require("node:path");
 
-const root = path.resolve(__dirname, "..");
-const serverSource = fs.readFileSync(path.join(root, "server.js"), "utf8");
+const serverSource = readServerSource();
 
 test("device image endpoint uses a parameterized active-phone lookup", () => {
   const start = serverSource.indexOf('app.get("/api/devices/image/:id"');
