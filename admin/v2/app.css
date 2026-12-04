@@ -317,3 +317,50 @@ body.dark-dash a{color:#7fb0ff}
 .detail.no-promote>.stack:last-child>:first-child{order:3}
 .top-extra{display:flex;align-items:center;margin-inline-start:12px}.top-extra .seg button{padding:6px 12px;font-size:13px}
 @media(max-width:700px){.top-extra .seg button span{display:none}.top-extra{margin-inline-start:6px}}
+
+/* ---- Arabic font (Cairo, self-hosted, SIL OFL) ---- */
+@font-face{font-family:"Cairo";font-style:normal;font-weight:400;font-display:swap;src:url(fonts/cairo-arabic-400-normal.woff2) format("woff2");unicode-range:U+0600-06FF,U+0750-077F,U+0870-088E,U+0890-0891,U+0897-08E1,U+08E3-08FF,U+200C-200E,U+2010-2011,U+204F,U+2E41,U+FB50-FDFF,U+FE70-FE74,U+FE76-FEFC}
+@font-face{font-family:"Cairo";font-style:normal;font-weight:600;font-display:swap;src:url(fonts/cairo-arabic-600-normal.woff2) format("woff2");unicode-range:U+0600-06FF,U+0750-077F,U+0870-088E,U+0890-0891,U+0897-08E1,U+08E3-08FF,U+200C-200E,U+2010-2011,U+204F,U+2E41,U+FB50-FDFF,U+FE70-FE74,U+FE76-FEFC}
+@font-face{font-family:"Cairo";font-style:normal;font-weight:700;font-display:swap;src:url(fonts/cairo-arabic-700-normal.woff2) format("woff2");unicode-range:U+0600-06FF,U+0750-077F,U+0870-088E,U+0890-0891,U+0897-08E1,U+08E3-08FF,U+200C-200E,U+2010-2011,U+204F,U+2E41,U+FB50-FDFF,U+FE70-FE74,U+FE76-FEFC}
+html[lang=ar] body,html[lang=ar] button,html[lang=ar] input,html[lang=ar] select,html[lang=ar] textarea{font-family:"Cairo",var(--font)}
+
+/* ---- Order details v3 ---- */
+.btn-dark{background:#0f1b3d;border-color:#0f1b3d;color:#fff}.btn-dark:hover{background:#18295a}
+.ox{display:flex;flex-direction:column;gap:14px;container-type:inline-size}
+.ox-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.ox-title{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.ox-title h1{display:flex;align-items:center;gap:6px;font-size:26px;letter-spacing:-.01em}
+.ox-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.ox-copy{border:0;background:transparent;color:#94a3b8;cursor:pointer;width:28px;height:28px;border-radius:8px;display:inline-grid;place-items:center;flex:0 0 auto}.ox-copy:hover{background:var(--soft);color:var(--brand)}
+.ox-track-card h3,.ox-card>h3{font-size:16px;margin-bottom:14px}
+.ox-track{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));position:relative}
+.ox-track li{position:relative;display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center}
+.ox-track li::before{content:"";position:absolute;top:13px;inset-inline-start:-50%;width:100%;height:3px;background:#e2e8f0;z-index:0}
+.ox-track li:first-child::before{display:none}.ox-track li.done::before,.ox-track li.cur::before{background:var(--brand)}.ox-track li.cur::before{background:linear-gradient(90deg,var(--brand),#e2e8f0)}
+html[dir=rtl] .ox-track li.cur::before{background:linear-gradient(270deg,var(--brand),#e2e8f0)}
+.ox-dot{position:relative;z-index:1;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:#fff;border:3px solid #cbd5e1;color:#fff}
+.ox-track li.done .ox-dot{background:var(--brand);border-color:var(--brand)}.ox-track li.cur .ox-dot{border-color:var(--brand);box-shadow:0 0 0 4px #2563eb22}
+.ox-step{font-size:13.5px;font-weight:650;color:#64748b}.ox-track li.done .ox-step{color:var(--ink)}.ox-track li.cur .ox-step{color:var(--brand)}
+.ox-track.cancelled{opacity:.55}.ox-cancel{margin:12px 0 0;color:var(--bad);font-weight:650}
+.ox-grid{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:14px;align-items:start}
+.ox-main,.ox-side{display:flex;flex-direction:column;gap:14px;min-width:0}
+.ox-item{display:flex;gap:16px;align-items:flex-start;padding:4px 0}.ox-item+.ox-item{border-top:1px solid #f0f3f8;padding-top:14px;margin-top:10px}
+.ox-media{width:92px;height:92px;border-radius:14px;background:var(--soft);border:1px solid var(--line);display:grid;place-items:center;overflow:hidden;flex:0 0 auto;font-size:36px}.ox-media img{width:100%;height:100%;object-fit:contain}
+.ox-item-body{flex:1;min-width:0}.ox-name{display:block;font-size:18px;margin-bottom:10px}
+.ox-facts{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:12px 18px}
+.ox-info{min-width:0;margin-bottom:12px}.ox-facts .ox-info{margin:0}.ox-info>small{display:block;color:var(--mut);font-size:12.5px;margin-bottom:2px}
+.ox-val{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:15px;font-weight:600;overflow-wrap:anywhere}.ox-val a{font-weight:600}
+.ox-swatch{display:inline-block;width:14px;height:14px;border-radius:50%;border:1px solid #0000002e;flex:0 0 auto}
+.ox-icon{width:30px;height:30px;border-radius:8px;display:inline-grid;place-items:center;background:var(--brand-soft);color:var(--brand)}.ox-icon.wa{background:#dcfce7;color:#15803d}
+.ox-row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:9px 0;border-bottom:1px solid #f0f3f8;font-size:14.5px}.ox-row>span:first-child{color:#475569}
+.ox-badge{display:inline-flex;align-items:center;padding:4px 14px;border-radius:999px;font-weight:700;font-size:13px}
+.ox-badge.ok{background:#16a34a;color:#fff}.ox-badge.warn{background:#f59e0b;color:#1a1208}.ox-badge.bad{background:#dc2626;color:#fff}
+.ox-total{display:flex;justify-content:space-between;align-items:baseline;padding-top:14px;margin-top:4px}.ox-total span{font-size:18px;font-weight:700}.ox-total b{font-size:28px;letter-spacing:-.01em}
+.ox-tools{display:flex;flex-direction:column;gap:12px;scroll-margin-top:84px}.ox-tools-title{font-size:15px;color:#475569;margin:6px 0 0}
+.ox-tools>.fold{padding:14px 18px}
+.menu-pop button.next{font-weight:700;color:var(--brand)}
+@container (max-width:760px){.ox-grid{grid-template-columns:minmax(0,1fr)}}
+@container (max-width:560px){.ox-track{grid-template-columns:minmax(0,1fr);gap:10px}.ox-track li{flex-direction:row;text-align:start}.ox-track li::before{display:none}.ox-title h1{font-size:21px}.ox-actions{width:100%}.ox-total b{font-size:24px}}
+@media print{.ox-actions,.ox-tools,.ox-copy,.ox-icon{display:none!important}}
+/* Arabic: customer and delivery on the right, phone and money on the left (as in the mockup). */
+html[dir=rtl] .ox-grid{grid-template-columns:minmax(0,1fr) minmax(0,1.6fr)}html[dir=rtl] .ox-side{order:-1}
+@container (max-width:760px){html[dir=rtl] .ox-grid{grid-template-columns:minmax(0,1fr)}html[dir=rtl] .ox-side{order:0}}
