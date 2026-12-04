@@ -1,16 +1,15 @@
 "use strict";
 
-const { sanitizeStoredAdminPermissions } = require("../utils/admin-permissions");
+const {
+  sanitizeStoredAdminPermissions,
+} = require("../utils/admin-permissions");
 const { checkAuthLoginRateLimit } = require("../utils/auth-login-rate-limit");
 const { verifyPassword } = require("../utils/password");
 const { verifyTotp } = require("../utils/totp");
 const jwt = require("jsonwebtoken");
 
 function registerAdminSessionRoutes(app, deps) {
-  const {
-    getSuperAdminUser,
-    pool,
-  } = deps;
+  const { getSuperAdminUser, pool } = deps;
 
   // Admin login + permissions
 
@@ -27,7 +26,10 @@ function registerAdminSessionRoutes(app, deps) {
       const password = String(req.body?.password || "");
 
       // Per-account limit too, so a botnet spread over many IPs cannot guess one password.
-      if (username && !checkAuthLoginRateLimit("admin-user", username.toLowerCase())) {
+      if (
+        username &&
+        !checkAuthLoginRateLimit("admin-user", username.toLowerCase())
+      ) {
         return res.status(429).json({
           error:
             "Te veel inlogpogingen voor dit account. Wacht 15 minuten en probeer het opnieuw.",
@@ -56,7 +58,9 @@ function registerAdminSessionRoutes(app, deps) {
           }
         }
         const user = getSuperAdminUser(username);
-        const token = jwt.sign(user, process.env.JWT_SECRET, { expiresIn: "7d" });
+        const token = jwt.sign(user, process.env.JWT_SECRET, {
+          expiresIn: "7d",
+        });
         res.cookie("token", token, {
           httpOnly: true,
           secure: process.env.NODE_ENV === "production",

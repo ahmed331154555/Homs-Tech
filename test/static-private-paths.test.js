@@ -8,7 +8,14 @@ const path = require("node:path");
 const server = fs.readFileSync(path.resolve(__dirname, "../server.js"), "utf8");
 
 test("static hosting hides server folders and developer notes", () => {
-  for (const dir of ["routes", "services", "utils", "scripts", "test", "docs"]) {
+  for (const dir of [
+    "routes",
+    "services",
+    "utils",
+    "scripts",
+    "test",
+    "docs",
+  ]) {
     assert.match(server, new RegExp(`"${dir}"`));
   }
   assert.match(server, /privateTopLevel\.has\(segments\[0\]/);

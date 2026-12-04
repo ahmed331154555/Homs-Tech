@@ -247,7 +247,10 @@ const REMOVED_PAGES = new Set([
 app.use((req, res, next) => {
   if (REMOVED_PAGES.has(req.path.toLowerCase())) {
     res.set("Cache-Control", "public, max-age=3600");
-    return res.status(410).type("text/plain").send("Deze pagina bestaat niet meer.");
+    return res
+      .status(410)
+      .type("text/plain")
+      .send("Deze pagina bestaat niet meer.");
   }
   return next();
 });
@@ -275,7 +278,9 @@ app.get("/sitemap.xml", async (req, res) => {
     );
   } catch (error) {
     console.error("[SITEMAP] Dynamic build failed:", error);
-    return res.type("application/xml").sendFile(path.join(__dirname, "sitemap.xml"));
+    return res
+      .type("application/xml")
+      .sendFile(path.join(__dirname, "sitemap.xml"));
   }
 });
 
@@ -392,7 +397,6 @@ registerSiteSettingsRoutes(app, {
   requirePermission,
   requireSiteOrPhoneUpdate,
 });
-
 
 registerContactRoutes(app, {
   pool,

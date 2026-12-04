@@ -35,16 +35,23 @@ function hostOf(value) {
 
 function sameOriginGuard() {
   return function sameOriginGuardMiddleware(req, res, next) {
-    if (!WRITE_METHODS.has(String(req.method || "").toUpperCase())) return next();
+    if (!WRITE_METHODS.has(String(req.method || "").toUpperCase()))
+      return next();
     const path = String(req.path || req.url || "");
-    if (!GUARDED_PREFIXES.some((prefix) => path === prefix || path.startsWith(prefix + "/"))) {
+    if (
+      !GUARDED_PREFIXES.some(
+        (prefix) => path === prefix || path.startsWith(prefix + "/"),
+      )
+    ) {
       return next();
     }
     const deny = () =>
       res.status(403).json({ error: "Ongeldige herkomst van het verzoek." });
     const origin = req.get("origin");
     if (origin) {
-      const expected = String(req.get("x-forwarded-host") || req.get("host") || "")
+      const expected = String(
+        req.get("x-forwarded-host") || req.get("host") || "",
+      )
         .split(",")[0]
         .trim()
         .toLowerCase();

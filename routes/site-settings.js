@@ -2,12 +2,20 @@
 
 const { buildAdminSiteSectionSelect } = require("../utils/admin-site-sections");
 const { getAdminSiteSection } = require("../utils/admin-site-sections");
-const { preserveExistingProductPhotos } = require("../utils/catalog-photo-preservation");
-const { preserveExistingCatalogPhotos } = require("../utils/catalog-photo-preservation");
-const { preserveExistingBuybackPhotos } = require("../utils/catalog-photo-preservation");
+const {
+  preserveExistingProductPhotos,
+} = require("../utils/catalog-photo-preservation");
+const {
+  preserveExistingCatalogPhotos,
+} = require("../utils/catalog-photo-preservation");
+const {
+  preserveExistingBuybackPhotos,
+} = require("../utils/catalog-photo-preservation");
 const { sanitizeCartStockData } = require("../utils/catalog-sanitizers");
 const { sanitizeDevicesCatalogData } = require("../utils/catalog-sanitizers");
-const { sanitizeProductCatalogData } = require("../utils/product-catalog-sanitizer");
+const {
+  sanitizeProductCatalogData,
+} = require("../utils/product-catalog-sanitizer");
 const { saveShopCatalog } = require("../utils/shop-catalog");
 const { validateShopCatalogIdentifiers } = require("../utils/shop-catalog");
 const { validateShopCatalogImages } = require("../utils/shop-catalog");
@@ -87,7 +95,10 @@ function registerSiteSettingsRoutes(app, deps) {
             return res.status(400).json({ error: "Ongeldige beheergegevens." });
           }
           const keys = Object.keys(body);
-          if (!keys.length || keys.some((key) => !allowedFields.includes(key))) {
+          if (
+            !keys.length ||
+            keys.some((key) => !allowedFields.includes(key))
+          ) {
             return res.status(400).json({
               error: "De opslag bevat velden die niet bij deze pagina horen.",
             });
@@ -202,7 +213,10 @@ function registerSiteSettingsRoutes(app, deps) {
         if (!result.rows.length)
           return res.status(404).json({ error: "Settings not found" });
         const row = result.rows[0];
-        res.set("Cache-Control", "public, max-age=10, stale-while-revalidate=30");
+        res.set(
+          "Cache-Control",
+          "public, max-age=10, stale-while-revalidate=30",
+        );
         return res.json(
           sanitizeDevicesCatalogData({
             phones: row.phones,
@@ -439,7 +453,8 @@ function registerSiteSettingsRoutes(app, deps) {
                   ? {
                       ...homepageResult.rows[0].homepage,
                       ...(homepageResult.rows[0].homepage.popular &&
-                      typeof homepageResult.rows[0].homepage.popular === "object"
+                      typeof homepageResult.rows[0].homepage.popular ===
+                        "object"
                         ? {
                             popular: {
                               ...homepageResult.rows[0].homepage.popular,
@@ -554,7 +569,8 @@ function registerSiteSettingsRoutes(app, deps) {
       // payloads from that page so stale admin state can never replace the catalog.
       if (section === "discounts") {
         return res.status(400).json({
-          error: "Kortingen moeten via de aparte kortingsopslag worden bewaard.",
+          error:
+            "Kortingen moeten via de aparte kortingsopslag worden bewaard.",
         });
       }
       const phoneSharedFields = [
@@ -748,7 +764,9 @@ function registerSiteSettingsRoutes(app, deps) {
       if (section === "phones") {
         return res
           .status(400)
-          .json({ error: "Ongeldige gegevens voor het opslaan van telefoons." });
+          .json({
+            error: "Ongeldige gegevens voor het opslaan van telefoons.",
+          });
       }
 
       // Save only the buyback catalog keys, not the full site settings document.

@@ -1,14 +1,13 @@
 "use strict";
 
-const { sanitizeProductFamilyData } = require("../utils/product-catalog-sanitizer");
+const {
+  sanitizeProductFamilyData,
+} = require("../utils/product-catalog-sanitizer");
 const { getProductFamilyRecords } = require("../utils/product-family");
 const { sanitizePublicSiteData } = require("../utils/site-data-sanitizers");
 
 function registerPublicCatalogRoutes(app, deps) {
-  const {
-    getPublicBuybackCatalog,
-    queryWithConnectionRetry,
-  } = deps;
+  const { getPublicBuybackCatalog, queryWithConnectionRetry } = deps;
 
   // Serve embedded phone photos separately so the model catalog stays lightweight.
   app.get("/api/buyback/image/:id", async (req, res) => {
@@ -21,7 +20,8 @@ function registerPublicCatalogRoutes(app, deps) {
       imagePath.length > 240 ||
       segments.some(
         (segment) =>
-          !segment || ["__proto__", "prototype", "constructor"].includes(segment),
+          !segment ||
+          ["__proto__", "prototype", "constructor"].includes(segment),
       )
     ) {
       return res.status(400).end();
@@ -91,7 +91,8 @@ function registerPublicCatalogRoutes(app, deps) {
       imagePath.length > 240 ||
       segments.some(
         (segment) =>
-          !segment || ["__proto__", "prototype", "constructor"].includes(segment),
+          !segment ||
+          ["__proto__", "prototype", "constructor"].includes(segment),
       )
     ) {
       return res.status(400).end();
@@ -295,8 +296,9 @@ function registerPublicCatalogRoutes(app, deps) {
           Array.isArray(gallery[color])
         ) {
           imageValue =
-            gallery[color].find((image) => typeof image === "string" && image) ||
-            "";
+            gallery[color].find(
+              (image) => typeof image === "string" && image,
+            ) || "";
         }
 
         if (
@@ -443,7 +445,9 @@ function registerPublicCatalogRoutes(app, deps) {
       return res.json({ product: sanitizePublicSiteData(product) });
     } catch (error) {
       console.error("[PUBLIC SHOP PRODUCT] Load failed:", error);
-      return res.status(500).json({ error: "Product kon niet worden geladen." });
+      return res
+        .status(500)
+        .json({ error: "Product kon niet worden geladen." });
     }
   });
 }

@@ -54,10 +54,11 @@ test("invoices page: search matches number, name, company and e-mail", () => {
 test("invoices page: totals round per line like the server", () => {
   const totals = (lines) =>
     JSON.parse(JSON.stringify(loadHT().invoices.totals(lines)));
-  assert.deepEqual(
-    totals([{ quantity: 2, unitPrice: 12.5, vatRate: 21 }]),
-    { subtotal: 25, vatTotal: 5.25, total: 30.25 },
-  );
+  assert.deepEqual(totals([{ quantity: 2, unitPrice: 12.5, vatRate: 21 }]), {
+    subtotal: 25,
+    vatTotal: 5.25,
+    total: 30.25,
+  });
   assert.deepEqual(
     totals([
       { quantity: 1, unitPrice: 100, vatRate: 9 },
@@ -70,15 +71,29 @@ test("invoices page: totals round per line like the server", () => {
 
 test("invoices page: validation gives the same Dutch messages the server uses", () => {
   const { validate } = loadHT().invoices;
-  const line = { description: "Reparatie", quantity: 1, unitPrice: 10, vatRate: 21 };
-  const base = { customerType: "individual", customerName: "Layla", lines: [line] };
+  const line = {
+    description: "Reparatie",
+    quantity: 1,
+    unitPrice: 10,
+    vatRate: 21,
+  };
+  const base = {
+    customerType: "individual",
+    customerName: "Layla",
+    lines: [line],
+  };
   assert.equal(validate(base), null);
   assert.equal(
     validate({ ...base, customerName: "" }),
     "Vul een naam of bedrijfsnaam in.",
   );
   assert.equal(
-    validate({ ...base, customerType: "business", customerName: "A", customerCompanyName: "" }),
+    validate({
+      ...base,
+      customerType: "business",
+      customerName: "A",
+      customerCompanyName: "",
+    }),
     "Vul de bedrijfsnaam in voor een zakelijke klant.",
   );
   assert.equal(
@@ -105,7 +120,11 @@ test("invoices page: validation gives the same Dutch messages the server uses", 
 
 test("invoices page: user data is escaped before it reaches innerHTML", () => {
   const source = read("admin/v2/invoices.js");
-  assert.doesNotMatch(source, /\+\s*inv\.\w+\s*\+/, "raw inv field concatenated");
+  assert.doesNotMatch(
+    source,
+    /\+\s*inv\.\w+\s*\+/,
+    "raw inv field concatenated",
+  );
   assert.doesNotMatch(source, /\$\{inv\./, "raw inv field interpolated");
   assert.doesNotMatch(source, /\+\s*x\.\w+\s*\+/, "raw row field concatenated");
 });

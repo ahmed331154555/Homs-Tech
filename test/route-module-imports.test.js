@@ -65,6 +65,9 @@ test("payment routes import the money parser used by the PayPal capture check", 
     path.join(__dirname, "..", "routes", "payments.js"),
     "utf8",
   );
-  assert.match(source, /const \{ moneyNumber \} = require\("\.\.\/utils\/money"\);/);
+  assert.match(
+    source,
+    /const \{ moneyNumber \} = require\("\.\.\/utils\/money"\);/,
+  );
   assert.match(source, /moneyNumber\(capture\?\.amount\?\.value\)/);
 });
