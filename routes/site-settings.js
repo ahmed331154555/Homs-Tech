@@ -762,11 +762,9 @@ function registerSiteSettingsRoutes(app, deps) {
       }
 
       if (section === "phones") {
-        return res
-          .status(400)
-          .json({
-            error: "Ongeldige gegevens voor het opslaan van telefoons.",
-          });
+        return res.status(400).json({
+          error: "Ongeldige gegevens voor het opslaan van telefoons.",
+        });
       }
 
       // Save only the buyback catalog keys, not the full site settings document.

@@ -105,11 +105,9 @@ function registerRepairTrackingRoutes(
   app.post("/api/repair/track", async (req, res) => {
     try {
       if (!allow(clientIp(req))) {
-        return res
-          .status(429)
-          .json({
-            error: "Te veel pogingen. Probeer het over enkele minuten opnieuw.",
-          });
+        return res.status(429).json({
+          error: "Te veel pogingen. Probeer het over enkele minuten opnieuw.",
+        });
       }
       const body = req.body && typeof req.body === "object" ? req.body : {};
       const id = Number.parseInt(
@@ -256,12 +254,10 @@ function registerRepairTrackingRoutes(
           return res.status(400).json({ error: "Ongeldig aanvraagnummer." });
         const env = getEnv();
         if (!env.RESEND_API_KEY || !env.RESEND_FROM_EMAIL) {
-          return res
-            .status(503)
-            .json({
-              error:
-                "E-mail is niet geconfigureerd (RESEND_API_KEY / RESEND_FROM_EMAIL).",
-            });
+          return res.status(503).json({
+            error:
+              "E-mail is niet geconfigureerd (RESEND_API_KEY / RESEND_FROM_EMAIL).",
+          });
         }
         const found = await pool.query(
           `SELECT id, name, email, service_name, status
@@ -295,11 +291,9 @@ function registerRepairTrackingRoutes(
           }),
         });
         if (!response.ok) {
-          return res
-            .status(502)
-            .json({
-              error: `De e-mail kon niet worden verzonden (HTTP ${response.status}).`,
-            });
+          return res.status(502).json({
+            error: `De e-mail kon niet worden verzonden (HTTP ${response.status}).`,
+          });
         }
         await pool.query(
           `INSERT INTO repair_order_events (order_id, kind, note, visible, actor)

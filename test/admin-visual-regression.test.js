@@ -151,8 +151,9 @@ test("every admin navigation destination is backed by a page or a generated work
 });
 
 test("CI workflow runs syntax, admin asset, local asset and test checks", () => {
-  const workflow = read(".github/workflows/homs-tech-tests.yml");
-  assert.match(workflow, /work\/homs-tech-code-cleanup-professional/);
+  const workflow = read(".github/workflows/ci.yml");
+  assert.match(workflow, /claude\/admin-rebuild/);
+  assert.match(workflow, /pull_request:/);
   assert.match(workflow, /workflow_dispatch/);
   assert.match(workflow, /timeout-minutes:\s*15/);
   assert.match(workflow, /node --check/);
