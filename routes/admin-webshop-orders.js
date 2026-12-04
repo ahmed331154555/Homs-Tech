@@ -543,6 +543,7 @@ function registerAdminWebshopOrderRoutes(
                 webshop_orders.status, webshop_orders.payment_method, webshop_orders.payment_status,
                 webshop_orders.paypal_order_id, webshop_orders.mollie_payment_id,
                 webshop_orders.inventory_deducted_at, webshop_orders.inventory_error,
+                webshop_orders.shipping_method, webshop_orders.tracking_number,
                 CASE WHEN buyback_orders.trade_in_linked_order_id=webshop_orders.id
                        AND COALESCE(webshop_orders.trade_in_applied_credit,0)>0
                      THEN webshop_orders.trade_in_order_id ELSE NULL END AS trade_in_order_id,
