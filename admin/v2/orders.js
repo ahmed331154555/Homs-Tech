@@ -307,7 +307,7 @@
       statusBtn,
       HT.el("button.btn", { type: "button", title: t("Kies in het printvenster: Opslaan als PDF"), html: HT.icon("print", 16) + "<span>" + esc(t("Factuur printen")) + "</span>", onclick: function () { window.print(); } }),
       canEdit ? HT.el("button.btn", { type: "button", html: HT.icon("gear", 16) + "<span>" + esc(t("Bewerken")) + "</span>", onclick: function () {
-        tools.querySelectorAll("details.fold").forEach(function (d) { if (d.dataset.edit) d.open = true; });
+        if (tools.selectTab) tools.selectTab("v2-payment");
         tools.scrollIntoView({ behavior: "smooth", block: "start" });
       } }) : null,
       moreMenu(o, ctx, canEdit)
@@ -370,7 +370,6 @@
     wrap.appendChild(HT.el("div.ox-grid", null, [main, side]));
 
     /* tools */
-    tools.appendChild(HT.el("h3.ox-tools-title", { text: t("Beheer") }));
     if (hasPhone(o)) {
       var saved = o.inspection_checks && typeof o.inspection_checks === "object" ? o.inspection_checks : {};
       var boxes = {}, grid = HT.el("div.checks");
@@ -428,8 +427,38 @@
     tools.appendChild(notesFold);
     tools.appendChild(refundCard(o, canEdit, ctx));
     tools.appendChild(fold("Geschiedenis", "", "mut", false, [workflow(o, p).querySelector("ol")]));
+    asTabs(tools);
     wrap.appendChild(tools);
     return wrap;
+  }
+
+  /* Turns the folded tool cards into one card with tabs: one tool visible at a time.
+     The tab that matters now opens first (the fold that was marked open), otherwise the first tab. */
+  function asTabs(box) {
+    var folds = Array.prototype.filter.call(box.children, function (n) { return n.matches && n.matches("details.fold"); });
+    if (!folds.length) return;
+    var bar = HT.el("div.ox-tabs", { role: "tablist", "aria-label": t("Beheer") });
+    var panes = HT.el("div.ox-panes");
+    var tabs = [];
+    folds.forEach(function (f, i) {
+      var sum = f.querySelector("summary"), body = f.querySelector(".fold-body");
+      var title = (sum.querySelector("h3") || {}).textContent || "";
+      var badge = sum.querySelector(".pill");
+      var pane = HT.el("div.ox-pane", { role: "tabpanel", id: f.id || null, hidden: true });
+      while (body && body.firstChild) pane.appendChild(body.firstChild);
+      var btn = HT.el("button.ox-tab", { type: "button", role: "tab", "aria-selected": "false", onclick: function () { show(i); } }, [HT.el("span", { text: title })]);
+      if (badge) btn.appendChild(badge);
+      tabs.push({ btn: btn, pane: pane, open: f.open, id: f.id });
+      bar.appendChild(btn); panes.appendChild(pane);
+      f.remove();
+    });
+    function show(i) {
+      tabs.forEach(function (x, j) { x.btn.classList.toggle("on", i === j); x.btn.setAttribute("aria-selected", i === j ? "true" : "false"); x.pane.hidden = i !== j; });
+    }
+    var first = tabs.map(function (x) { return x.open; }).indexOf(true);
+    show(first < 0 ? 0 : first);
+    box.selectTab = function (id) { var k = tabs.map(function (x) { return x.id; }).indexOf(id); if (k > -1) show(k); };
+    box.appendChild(HT.el("section.card.ox-toolcard", null, [HT.el("h3", { text: t("Beheer") }), bar, panes]));
   }
 
   /* "Status wijzigen": next step first, then every other status. */
