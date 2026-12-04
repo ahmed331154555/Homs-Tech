@@ -6,7 +6,7 @@
   --navy:#0b1f4d;--navy-2:#0a1a40;
   --ok:#16a34a;--ok-soft:#dcfce7;--warn:#b45309;--warn-soft:#fef3c7;--bad:#dc2626;--bad-soft:#fee2e2;--info-soft:#dbeafe;--violet:#6d4fd8;--violet-soft:#ede9fe;
   --r:14px;--r-s:10px;--shadow:0 1px 2px #0000000d,0 6px 20px #0000000a;
-  --side:250px;--font:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+  --side:226px;--font:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
 }
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
@@ -31,7 +31,7 @@ a{color:var(--brand);text-decoration:none}
 
 /* ---- Fields ---- */
 .field{display:flex;flex-direction:column;gap:6px;margin-bottom:14px}
-.field>label,.lbl{font-size:13px;font-weight:650;color:#334155}
+.field>label{font-size:13px;font-weight:650;color:#334155}
 .input,select.input,textarea.input{width:100%;min-height:44px;padding:0 14px;border:1px solid #cbd5e1;border-radius:var(--r-s);background:#fff;font-size:16px}
 textarea.input{padding:10px 14px;min-height:90px;resize:vertical}
 .input:focus{outline:0;border-color:var(--brand);box-shadow:0 0 0 3px #2563eb22}
@@ -76,11 +76,12 @@ textarea.input{padding:10px 14px;min-height:90px;resize:vertical}
 .side .brand{display:flex;align-items:center;gap:12px;padding:18px 16px 14px;color:#fff}
 .side .brand strong{display:block;font-size:19px;letter-spacing:.01em}.side .brand small{color:#9db4e8;font-size:12px}
 .nav{display:flex;flex-direction:column;gap:2px;padding:8px 12px;flex:1}
-.nav a{display:flex;align-items:center;gap:12px;min-height:44px;padding:0 12px;border-radius:11px;color:#dbe6ff;font-weight:600;font-size:14.5px}
+.nav a{display:flex;align-items:center;gap:12px;min-height:40px;padding:0 12px;border-radius:11px;color:#dbe6ff;font-weight:600;font-size:14.5px}
 .nav a:hover{background:#ffffff14}.nav a.on{background:var(--brand);color:#fff;box-shadow:0 6px 18px #2563eb55}
 .nav .count{margin-inline-start:auto;min-width:24px;height:22px;padding:0 7px;border-radius:999px;background:var(--brand);color:#fff;font-size:12px;font-weight:700;display:grid;place-items:center}
 .nav a.on .count{background:#fff;color:var(--brand)}
 .nav .sep{height:1px;background:#ffffff1f;margin:8px 6px}
+.nav-head{margin:12px 12px 4px;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#7f97cc}
 .user{margin:12px;padding:10px;border-radius:12px;background:#ffffff14;display:flex;align-items:center;gap:10px}
 .avatar{width:38px;height:38px;border-radius:50%;background:var(--brand);color:#fff;display:grid;place-items:center;font-weight:800;font-size:13px;flex:0 0 auto}
 .user div{min-width:0;flex:1}.user strong{display:block;color:#fff;font-size:14px;overflow:hidden;text-overflow:ellipsis}.user small{color:#9db4e8;font-size:12px}
@@ -112,7 +113,7 @@ textarea.input{padding:10px 14px;min-height:90px;resize:vertical}
 .kpi .ico{width:56px;height:56px;border-radius:14px;display:grid;place-items:center;color:#fff;flex:0 0 auto}
 .kpi .ico.blue{background:#2563eb}.kpi .ico.sky{background:#3b82f6}.kpi .ico.teal{background:#0ea5a4}.kpi .ico.purple{background:var(--violet)}
 .kpi small{display:block;color:#475569;font-weight:600;font-size:13px}.kpi strong{display:block;font-size:27px;line-height:1.1}
-.trend{font-size:12.5px;font-weight:700}.trend.up{color:var(--ok)}.trend.down{color:var(--bad)}.trend.flat{color:#94a3b8}
+.trend{font-size:12.5px;font-weight:700}.trend.up{color:var(--ok)}.trend.down{color:var(--bad)}
 .dash-grid{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:14px;margin-bottom:14px}.dash-grid.even{grid-template-columns:1fr 1fr}
 .att{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:10px}
 .att button{display:flex;align-items:center;gap:12px;width:100%;min-height:52px;padding:9px 14px;border:1px solid var(--line);border-radius:12px;background:#f7f9fd;text-align:start;cursor:pointer}
@@ -166,8 +167,7 @@ textarea.input{padding:10px 14px;min-height:90px;resize:vertical}
 html[dir=rtl] .side{inset:0 0 0 auto}
 
 /* ---- Orders: master/detail like the workflow mockup ---- */
-:root{--side:226px}
-.ow{display:grid;grid-template-columns:372px minmax(0,1fr);gap:16px;align-items:start}
+.ow{display:grid;grid-template-columns:336px minmax(0,1fr);gap:16px;align-items:start}
 .ow-list{padding:16px;position:sticky;top:84px;max-height:calc(100vh - 104px);display:flex;flex-direction:column;gap:12px;overflow:hidden}
 .ow-head{display:flex;align-items:center;gap:10px}.ow-head h2{display:flex;align-items:center;gap:8px;font-size:19px;color:var(--navy);flex:1}.ow-head h2 svg{color:var(--brand)}
 .ow-count{background:var(--info-soft);color:#1e40af;border-radius:999px;font-weight:700;font-size:12px;padding:3px 10px}
@@ -179,16 +179,34 @@ html[dir=rtl] .side{inset:0 0 0 auto}
 .ow-row:hover{border-color:#bcd0f7;background:#f8fbff}.ow-row.on{background:#e8f0ff;border-color:var(--brand);box-shadow:inset 3px 0 0 var(--brand)}
 .ow-row .no{grid-area:no;font-weight:800;font-size:13px;color:var(--navy)}.ow-row .who{grid-area:who;display:flex;flex-direction:column;min-width:0}.ow-row .who strong{font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ow-row .who small{color:var(--mut);font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ow-row .amt{grid-area:amt;font-weight:700;font-size:13.5px}.ow-row .st{grid-area:st;display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
-.ow-pane{min-width:0}.ow-empty{display:grid;place-items:center;min-height:320px}
-.ow-pane .detail{grid-template-columns:minmax(0,1fr) 330px}
+.ow-pane{min-width:0;container-type:inline-size}.ow-empty{display:grid;place-items:center;min-height:320px}
+.ow-pane .detail{grid-template-columns:minmax(0,1fr) 290px}
 .menu{position:relative}.menu-pop{position:absolute;inset-inline-end:0;top:calc(100% + 6px);min-width:220px;background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 32px #0f172a2e;padding:6px;z-index:20;display:flex;flex-direction:column}
 .menu-pop[hidden]{display:none}.menu-pop button{border:0;background:none;text-align:start;padding:9px 12px;border-radius:8px;cursor:pointer;font:inherit;font-size:13.5px;color:var(--ink)}.menu-pop button:hover{background:var(--soft)}
-@media(max-width:1380px){.ow-pane .detail{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:1100px){.ow{grid-template-columns:minmax(0,1fr)}.ow-list{position:static;max-height:none}.ow-pane{display:none}:root{--side:250px}}
-.ow{grid-template-columns:336px minmax(0,1fr)}
-.ow-pane{container-type:inline-size}
-.ow-pane .detail{grid-template-columns:minmax(0,1fr) 290px}
 .ow-pane .table td,.ow-pane .table th{padding:10px 8px}.ow-pane .table td small,.ow-pane .table td div{font-size:12.5px}
 @container (max-width:720px){.ow-pane .grid2{grid-template-columns:minmax(0,1fr)}}
 @container (max-width:760px){.ow-pane .detail{grid-template-columns:minmax(0,1fr)}}
 .ow-pane .line small{font-size:11px}.ow-pane .line strong{font-size:13.5px;overflow-wrap:anywhere}.ow-pane .kv{gap:8px;font-size:13px}
+
+/* ---- Order detail: actions column ---- */
+.side-col .grid2{grid-template-columns:minmax(0,1fr)}
+.next-step{flex-direction:column;align-items:stretch}.next-step h3{font-size:16px}
+.next-step .btn{width:100%}.next-step .sel{margin:0;min-width:0}
+.menu-pop button.danger{color:var(--bad)}.menu-pop button.danger:hover{background:var(--bad-soft)}
+.icon-sm{gap:6px}
+.fold>summary{display:flex;align-items:center;gap:10px;cursor:pointer;list-style:none}.fold>summary::-webkit-details-marker{display:none}
+.fold>summary h3{font-size:16px;flex:0 1 auto}.fold>summary svg{margin-inline-start:auto;color:var(--mut);transition:transform .15s}
+.fold[open]>summary svg{transform:rotate(180deg)}.fold-body{margin-top:14px}
+@media print{.fold>.fold-body{display:block}}
+/* One column (phone, narrow pane): the next step comes right after the header,
+   the timeline goes last, so the order and what to do with it are on screen first. */
+.drawer-body{container-type:inline-size}
+@container (max-width:760px){
+  .detail{display:flex;flex-direction:column;align-items:stretch;gap:14px}
+  .detail>.stack{display:contents}
+  .detail>.stack>*{order:3}
+  .detail>.stack>.o-head{order:0}.detail>.stack>.next-step{order:1}.detail>.stack>.o-info{order:2}
+  .detail>.stack>.o-pay{order:4}.detail>.stack>.o-flow{order:9}
+}
+.table td:first-child{white-space:nowrap}

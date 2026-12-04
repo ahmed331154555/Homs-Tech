@@ -18,8 +18,8 @@
   };
   function inRange(o, from, to) { var x = new Date(o.created_at).getTime(); return !isNaN(x) && x >= from && x < to; }
   function trend(cur, prev) {
-    if (!prev && !cur) return { text: "—", cls: "flat" };
-    if (!prev) return { text: "—", cls: "flat" };
+    /* No earlier period to compare with: show nothing instead of a dash. */
+    if (!prev) return null;
     var p = Math.round(((cur - prev) / prev) * 100);
     return { text: (p >= 0 ? "↑ +" : "↓ ") + p + "%", cls: p >= 0 ? "up" : "down" };
   }
@@ -119,8 +119,9 @@
     tbl.appendChild(HT.el("thead", null, [HT.el("tr", null, head.map(function (h) { return HT.el("th", { text: t(h.l), class: h.s ? "hide-s" : null }); }))]));
     var tb = HT.el("tbody");
     rows.forEach(function (r) {
-      var tr = HT.el("tr.row", { tabindex: "0", onclick: onOpen, onkeydown: function (e) { if (e.key === "Enter") onOpen(); } });
-      r.forEach(function (cell, i) {
+      var open = function () { onOpen(r.id); };
+      var tr = HT.el("tr.row", { tabindex: "0", onclick: open, onkeydown: function (e) { if (e.key === "Enter") open(); } });
+      r.cells.forEach(function (cell, i) {
         var td = HT.el("td", { class: head[i].s ? "hide-s" : null });
         if (cell && cell.pill !== undefined) td.innerHTML = HT.pill(cell.pill, HT.statusTone(cell.pill));
         else td.textContent = cell == null ? "" : String(cell);
@@ -141,7 +142,8 @@
     var kpis = HT.el("div.kpis");
     var c1 = HT.el("div.card"), c2 = HT.el("div.card");
     var o1 = HT.el("div.card"), o2 = HT.el("div.card");
-    view.append(head, att, kpis, HT.el("div.dash-grid", null, [c1, c2]), HT.el("div.dash-grid.even", null, [o1, o2]));
+    /* Daily work first (attention, recent orders and repairs), figures and charts after. */
+    view.append(head, att, kpis, HT.el("div.dash-grid.even", null, [o1, o2]), HT.el("div.dash-grid", null, [c1, c2]));
 
     function paint(d) {
       if (!d) return;
@@ -177,7 +179,7 @@
       if (d.customers) kpis.append(kpi(t("Klanten"), String(d.customers.length), "users", "purple", null, t("geregistreerd")));
 
       var rt = trend(rc, rp);
-      c1.innerHTML = '<div class="card-head"><div><h3>' + HT.esc(t("Omzet")) + ' <span style="font-weight:500;color:#64748b;font-size:14px">' + HT.esc(t("(laatste 30 dagen)")) + '</span></h3><div style="font-size:26px;font-weight:800;margin-top:4px">' + HT.money(rc) + '</div></div><span class="trend ' + rt.cls + '">' + (rt.text === "—" ? "" : HT.esc(rt.text)) + "</span></div>" + (d.shop ? chart(shop, now) : "");
+      c1.innerHTML = '<div class="card-head"><div><h3>' + HT.esc(t("Omzet")) + ' <span style="font-weight:500;color:#64748b;font-size:14px">' + HT.esc(t("(laatste 30 dagen)")) + '</span></h3><div style="font-size:26px;font-weight:800;margin-top:4px">' + HT.money(rc) + '</div></div>' + (rt ? '<span class="trend ' + rt.cls + '">' + HT.esc(rt.text) + "</span>" : "") + "</div>" + (d.shop ? chart(shop, now) : "");
       c2.innerHTML = "<h3>" + HT.esc(t("Verkoop per categorie")) + "</h3>" + '<div style="margin-top:14px">' + donut([
         { label: "Shop", n: cur.filter(HT.isShopOrder).length },
         { label: "Telefoons", n: cur.filter(function (o) { return !HT.isShopOrder(o); }).length },
@@ -187,13 +189,14 @@
 
       var byDate = function (a, b) { return new Date(b.created_at) - new Date(a.created_at); };
       o1.textContent = ""; o2.textContent = "";
-      o1.append(HT.el("div.card-head", null, [HT.el("h3", { text: t("Recente bestellingen") }), HT.el("a", { href: "#/phone-orders", text: t("Alles bekijken →") })]),
+      o1.append(HT.el("div.card-head", null, [HT.el("h3", { text: t("Recente bestellingen") }), HT.el("a", { href: "#/orders", text: t("Alles bekijken →") })]),
         table([{ l: "#" }, { l: "Klant" }, { l: "Bedrag", s: 1 }, { l: "Status" }],
-          shop.slice().sort(byDate).slice(0, 5).map(function (o) { return ["#" + o.id, o.name || "Klant", HT.money(o.total), { pill: o.status || "Nieuw" }]; }),
-          go(shop.length && HT.isShopOrder(shop.slice().sort(byDate)[0]) ? "shop-orders" : "phone-orders")));
+          shop.slice().sort(byDate).slice(0, 5).map(function (o) { return { id: o.id, cells: [HT.orderNo(o.id), o.name || "Klant", HT.money(o.total), { pill: o.status || "Nieuw" }] }; }),
+          function (id) { location.hash = "#/orders?id=" + encodeURIComponent(id); }));
       o2.append(HT.el("div.card-head", null, [HT.el("h3", { text: t("Recente reparaties") }), HT.el("a", { href: "#/repairs", text: t("Alles bekijken →") })]),
         table([{ l: "#" }, { l: "Apparaat" }, { l: "Klant", s: 1 }, { l: "Status" }],
-          repair.slice().sort(byDate).slice(0, 5).map(function (o) { return ["#" + o.id, o.service_name || "Reparatie", o.name || "", { pill: o.status || "Nieuw" }]; }), go("repairs")));
+          repair.slice().sort(byDate).slice(0, 5).map(function (o) { return { id: o.id, cells: [HT.orderNo(o.id), o.service_name || "Reparatie", o.name || "", { pill: o.status || "Nieuw" }] }; }),
+          function (id) { location.hash = "#/repairs?id=" + encodeURIComponent(id); }));
     }
     paint(HT.stats.get());
     HT.stats.onChange = paint;

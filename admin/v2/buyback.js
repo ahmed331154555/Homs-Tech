@@ -905,7 +905,12 @@
           .then(function (r) {
             state.all = r.orders || [];
             paint();
-            if (state.sel && wide()) loadDetail(state.sel, pane);
+            var want = state.first && HT.hashParam("id");
+            var hit = want && state.all.filter(function (o) { return String(o.id) === want; })[0];
+            if (hit) {
+              state.first = false;
+              select(hit.id);
+            } else if (state.sel && wide()) loadDetail(state.sel, pane);
             else if (state.first && wide()) {
               var v = visible();
               if (v.length) {

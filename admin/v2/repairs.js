@@ -188,7 +188,9 @@
         rowsBox.textContent = ""; rowsBox.appendChild(HT.el("p.empty", { text: t("Laden…") }));
         return HT.api("/api/admin/orders").then(function (r) {
           state.all = r.orders || []; paint();
-          if (state.sel && find(state.sel) && wide()) showPane(state.sel);
+          var want = state.first && HT.hashParam("id");
+          if (want && find(want)) { state.first = false; select(find(want).id); }
+          else if (state.sel && find(state.sel) && wide()) showPane(state.sel);
           else if (state.first && wide()) { var v = visible(); if (v.length) { state.first = false; select(v[0].id); } }
         }).catch(function (e) { rowsBox.textContent = ""; rowsBox.appendChild(HT.el("p.empty", { text: e.message })); });
       }
