@@ -14,22 +14,27 @@
     };
   }
 
+  /* Sidebar: grouped by daily task. "head" entries are section labels. */
   var NAV = [
     { route: "dashboard", label: "Dashboard", icon: "dash", perm: "orders.view", page: HT.pages.dashboard },
+    { head: "Verkoop & service" },
     { route: "orders", label: "Bestellingen", icon: "cart", perm: "webshop_orders.view", badge: "orders", page: HT.pages.orders },
     { route: "phone-orders", label: "Telefoonbestellingen", icon: "phone", perm: "webshop_orders.view", hidden: true, page: HT.pages.phoneOrders },
     { route: "shop-orders", label: "Shop bestellingen", icon: "cart", perm: "webshop_orders.view", hidden: true, page: HT.pages.shopOrders },
     { route: "repairs", label: "Reparaties", icon: "wrench", perm: "orders.view", badge: "repair", page: HT.pages.repairs },
     { route: "buyback", label: "Inkoop", icon: "download", perm: "buyback_orders.view", badge: "buy", page: HT.pages.buyback },
+    { head: "Klanten & contact" },
+    { route: "customers", label: "Klanten", icon: "users", perm: "customers.view", page: HT.pages.customers },
     { route: "chat", label: "Live Chat", icon: "chat", perm: "orders.view", badge: "chat", page: legacy("live-chat") },
     { route: "emails", label: "E-mail", icon: "mail", perm: "site.save", page: legacy("emails") },
-    { route: "customers", label: "Klanten", icon: "users", perm: "customers.view", page: HT.pages.customers },
-    { sep: true },
-    { route: "products", label: "Producten", icon: "box", perm: "site.save", page: HT.pages.products },
-    { route: "prices", label: "Prijzen", icon: "tag", perm: "phones.view", page: legacy("phones") },
-    { route: "stock", label: "Voorraad", icon: "stock", perm: "site.save", page: legacy("inventory") },
+    { head: "Catalogus" },
+    { route: "prices", label: "Telefoons & prijzen", icon: "phone", perm: "phones.view", page: legacy("phones") },
+    { route: "products", label: "Shopproducten", icon: "box", perm: "site.save", page: HT.pages.products },
+    { route: "stock", label: "Voorraad", icon: "layers", perm: "site.save", page: legacy("inventory") },
+    { head: "Administratie" },
     { route: "invoices", label: "Facturen", icon: "invoice", perm: "site.save", page: HT.pages.invoices },
-    { route: "marketing", label: "Marketing", icon: "megaphone", perm: "site.save", page: legacy("discounts") },
+    { route: "marketing", label: "Kortingen", icon: "tag", perm: "site.save", page: legacy("discounts") },
+    { sep: true },
     { route: "settings", label: "Instellingen", icon: "gear", perm: null, page: HT.pages.settings }
   ];
   /* Settings sub-pages: reachable from the hub, highlighted under "Instellingen". */
@@ -51,8 +56,15 @@
   function renderNav() {
     var nav = $("nav"), cur = currentRoute();
     nav.textContent = "";
-    NAV.forEach(function (n) {
+    NAV.forEach(function (n, i) {
       if (n.sep) { nav.appendChild(HT.el("div.sep")); return; }
+      if (n.head) {
+        /* Show a section label only when the admin can open something in it. */
+        for (var j = i + 1; j < NAV.length && !NAV[j].head && !NAV[j].sep; j++) {
+          if (!NAV[j].hidden && allowed(NAV[j])) { nav.appendChild(HT.el("div.nav-head", { text: t(n.head) })); break; }
+        }
+        return;
+      }
       if (n.hidden || !allowed(n)) return;
       var on = n.route === cur || (n.route === "settings" && /^s-/.test(cur));
       var a = HT.el("a" + (on ? ".on" : ""), { href: "#/" + n.route, "aria-current": on ? "page" : null }, [
@@ -97,6 +109,13 @@
     $("avatar").textContent = String(u.username || "AD").slice(0, 2).toUpperCase();
     $("logoutBtn").innerHTML = HT.icon("out", 18);
     $("burger").innerHTML = HT.icon("menu", 22);
+    $("siteBtn").innerHTML = HT.icon("ext", 15) + '<span class="hide-s">' + HT.esc(t("Website bekijken")) + "</span>";
+    $("siteBtn").title = t("Website bekijken");
+    if (HT.can("search")) {
+      $("searchBtn").hidden = false;
+      $("searchBtn").innerHTML = HT.icon("search", 16) + '<span class="hide-s">' + HT.esc(t("Zoeken")) + "</span>";
+      $("searchBtn").title = t("Zoek klanten en bestellingen");
+    }
     $("sideLogo").innerHTML = HT.icon("phone", 24);
     $("langBtn").textContent = HT.lang === "ar" ? "Nederlands" : "عربي";
     $("langBtn").addEventListener("click", function () { HT.setLang(HT.lang === "ar" ? "nl" : "ar"); });
