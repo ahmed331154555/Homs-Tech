@@ -378,7 +378,7 @@
     if (ans && Object.keys(ans).length)
       main.appendChild(
         card("Antwoorden van de klant", [
-          HT.el("div", { html: answerRows(ans) }),
+          HT.el("div.answers", { html: answerRows(ans) }),
         ]),
       );
     main.appendChild(

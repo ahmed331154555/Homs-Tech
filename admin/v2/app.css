@@ -90,12 +90,12 @@ textarea.input{padding:10px 14px;min-height:90px;resize:vertical}
 .top{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:10px;height:68px;padding:0 24px;background:#fff;border-bottom:1px solid var(--line)}
 .top .grow{flex:1}.top h2{font-size:18px}
 .burger{display:none}
-.view{padding:24px;max-width:1500px;width:100%;margin:0 auto}
+.view{padding:24px;max-width:1560px;width:100%;margin:0 auto}
 .page-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:18px}
 .page-head h1{font-size:26px;letter-spacing:-.01em}.page-head p{margin:4px 0 0;color:var(--mut)}
 .scrim{display:none}
 .legacy-frame{width:100%;height:calc(100vh - 68px);border:0;display:block;background:var(--bg)}
-.view.flush{padding:0;max-width:none}
+.view.flush{padding:0;max-width:1560px}
 
 /* ---- Toast & modal ---- */
 .toast{position:fixed;inset:auto 16px 16px auto;z-index:100;display:flex;flex-direction:column;gap:8px}
@@ -163,7 +163,7 @@ textarea.input{padding:10px 14px;min-height:90px;resize:vertical}
 }
 @media print{.side,.top,.drawer-top,.actions,.scrim{display:none!important}.main{margin:0}.drawer-wrap{position:static;background:none}.drawer{box-shadow:none;width:100%}}
 .nav a>span:first-child{display:grid;place-items:center;width:22px;height:22px;flex:0 0 22px}
-.main,#view{min-width:0;max-width:100%}html,body{overflow-x:hidden}
+.main{min-width:0;max-width:100%}#view{min-width:0}html,body{overflow-x:hidden}
 html[dir=rtl] .side{inset:0 0 0 auto}
 
 /* ---- Orders: master/detail like the workflow mockup ---- */
@@ -221,3 +221,8 @@ html[dir=rtl] .side{inset:0 0 0 auto}
 @media(max-width:700px){.photo-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .table.variants td{padding:8px 6px}.table.variants td:nth-child(2) .input{min-width:150px}.table.variants td:nth-child(3) .input,.table.variants td:nth-child(4) .input{min-width:80px}
 .table.variants .icon-btn{width:34px}
+
+/* ---- Wide screens: keep content at a readable width ---- */
+.answers{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));column-gap:28px}
+.photo-grid{grid-template-columns:repeat(auto-fill,minmax(140px,190px))}
+.ow-pane .kv{max-width:none}
