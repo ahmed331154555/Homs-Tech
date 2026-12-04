@@ -89,6 +89,7 @@
     opts = opts || {};
     var init = { method: opts.method || "GET", credentials: "same-origin", cache: "no-store", headers: { Accept: "application/json" } };
     if (opts.body !== undefined) { init.headers["Content-Type"] = "application/json"; init.body = JSON.stringify(opts.body); }
+    if (opts.headers) Object.keys(opts.headers).forEach(function (k) { init.headers[k] = opts.headers[k]; });
     return fetch(url, init).then(function (r) {
       return r.text().then(function (txt) {
         var data = {};

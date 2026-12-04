@@ -25,7 +25,7 @@
     { route: "emails", label: "E-mail", icon: "mail", perm: "site.save", page: legacy("emails") },
     { route: "customers", label: "Klanten", icon: "users", perm: "customers.view", page: HT.pages.customers },
     { sep: true },
-    { route: "products", label: "Producten", icon: "box", perm: "site.save", page: legacy("shop") },
+    { route: "products", label: "Producten", icon: "box", perm: "site.save", page: HT.pages.products },
     { route: "prices", label: "Prijzen", icon: "tag", perm: "phones.view", page: legacy("phones") },
     { route: "stock", label: "Voorraad", icon: "stock", perm: "site.save", page: legacy("inventory") },
     { route: "invoices", label: "Facturen", icon: "invoice", perm: "site.save", page: HT.pages.invoices },
