@@ -878,13 +878,16 @@ function registerSiteSettingsRoutes(app, deps) {
         }
       }
 
+      // Merge the saved top-level keys into the stored document instead of
+      // replacing it: a payload that holds only some sections (for example
+      // just shopProducts) must never wipe phones, buyback or page texts.
       await queryWithConnectionRetry(
-        "UPDATE site_settings SET data = $1 WHERE id = 1",
+        "UPDATE site_settings SET data = data || $1::jsonb WHERE id = 1",
         [JSON.stringify(incoming)],
         4,
       );
 
-      res.json({ success: true, data: incoming });
+      res.json({ success: true, data: { ...existing, ...incoming } });
     } catch (error) {
       console.error("Save site settings failed:", error);
       if (!res.headersSent) {

@@ -71,3 +71,17 @@ test("payment routes import the money parser used by the PayPal capture check", 
   );
   assert.match(source, /moneyNumber\(capture\?\.amount\?\.value\)/);
 });
+
+// Regression: a site save whose payload held only some sections replaced the
+// whole settings document, so e.g. saving { shopProducts } wiped every phone.
+test("generic site save merges into the stored settings instead of replacing them", () => {
+  const source = fs.readFileSync(
+    path.join(__dirname, "..", "routes", "site-settings.js"),
+    "utf8",
+  );
+  assert.match(source, /SET data = data \|\| \$1::jsonb WHERE id = 1/);
+  assert.doesNotMatch(
+    source,
+    /"UPDATE site_settings SET data = \$1 WHERE id = 1"/,
+  );
+});
