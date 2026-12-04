@@ -232,3 +232,27 @@ html[dir=rtl] .side{inset:0 0 0 auto}
 .od>.fold{padding:14px 18px}
 @media(max-width:700px){.od-grid,.od-cols{grid-template-columns:minmax(0,1fr)}.od-title h1{font-size:19px}.od-actions{width:100%}.od-actions>.btn{flex:1 1 auto}.od-f select.input{min-width:0;width:100%}}
 @media print{.od-actions,.od>.fold{display:none!important}}
+
+/* ---- Stacked detail pages: everything under each other, no wide gaps ----
+   Orders, repairs, buyback and customers read top to bottom in one column:
+   header, the main action card (status), then the information, then the rest. */
+.detail{display:flex!important;flex-direction:column;align-items:stretch;gap:14px;max-width:980px}
+.detail>.stack{display:contents}
+.detail>.stack>*{order:2}
+.detail>.stack:first-child>:first-child{order:0}
+.detail>.stack:last-child>:first-child{order:1}
+.detail>.stack:last-child>:not(:first-child){order:3}
+.detail .grid2{grid-template-columns:minmax(0,1fr)}
+/* label next to its value instead of at the opposite edge of the card */
+.kv{justify-content:flex-start}.kv>span{flex:0 0 170px;max-width:45%}.kv strong{text-align:start;justify-content:flex-start;flex:1;min-width:0}
+/* order page: fields one under the other */
+.od-summary{display:flex;flex-wrap:wrap;gap:8px 32px}
+.od-grid,.od-cols{grid-template-columns:minmax(0,1fr)!important;gap:8px}
+.od-f>span{flex:0 0 130px}
+.od-cols>div+div{padding-top:14px;border-top:1px solid var(--line)}
+.od .totals{margin:16px 0 0;max-width:none}
+@media(max-width:700px){.kv>span{flex-basis:120px}.od-f>span{flex-basis:110px}}
+.od-summary .od-f>span{flex:none}
+.od-item .od-f>span{flex-basis:90px}
+@media(max-width:700px){.od-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}.od-actions>*{width:100%}.od-actions .menu>.btn{width:100%}.od-item .od-f>span{flex-basis:80px}}
+.od-item .od-f{flex-wrap:nowrap}.od-item .od-f>b{flex:1}
