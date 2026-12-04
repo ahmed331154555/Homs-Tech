@@ -24,189 +24,165 @@
   function pillHtml(text, tone) { return HT.pill(text, tone); }
   function fmt(v) { return v ? HT.date(v) : ""; }
 
-  /* ---------------- Master/detail page ---------------- */
+  /* ---------------- Orders overview (table or board) and the order page ---------------- */
+  function routeOf(kind) { return kind === "phone" ? "phone-orders" : kind === "shop" ? "shop-orders" : "orders"; }
+  function openUrl(kind, id) { return "#/" + routeOf(kind) + "?id=" + encodeURIComponent(id); }
+  function searchHay(o) { return [o.id, HT.orderNo(o.id), o.name, o.email, o.phone, o.postcode, o.city, o.tracking_number, items(o).map(function (i) { return i.name || i.title || ""; }).join(" ")].join(" ").toLowerCase(); }
+
   function listPage(kind) {
     return {
       render: function (view) {
-        var state = { all: [], status: "", q: "", type: kind || "", sel: null, first: true, mode: "list" };
-        try { if (localStorage.getItem("homsOrdersView") === "board" && !HT.hashParam("id")) state.mode = "board"; } catch (e) {}
-        var wide = function () { return window.matchMedia("(min-width:1100px)").matches; };
-        var tabs = HT.el("div.tabs.compact", { role: "tablist" });
-        var types = HT.el("div.seg");
-        var search = HT.el("input.input", { type: "search", placeholder: t("Zoeken…"), "aria-label": t("Zoeken") });
-        var rowsBox = HT.el("div.ow-rows");
-        var pane = HT.el("div.ow-pane");
-        var count = HT.el("span.ow-count");
-        var left = HT.el("aside.card.ow-list", null, [
-          HT.el("div.ow-head", null, [HT.el("h2", { html: HT.icon("cart", 20) + "<span>" + esc(t("Bestellingen")) + "</span>" }), count,
-            HT.el("button.btn.btn-sm", { type: "button", title: t("Vernieuwen"), "aria-label": t("Vernieuwen"), html: HT.icon("refresh", 15), onclick: function () { reload(); } })]),
-          kind ? null : types, tabs, HT.el("div.ow-search", null, [search]), rowsBox
-        ]);
-        /* Lijst / Bord switch: the board shows every order as a card in its status column. */
-        var modeSeg = HT.el("div.seg.mode-seg");
-        var boardBox = HT.el("div.board-wrap");
-        var listBox = HT.el("div.ow", null, [left, pane]);
-        /* The Lijst / Bord switch sits in the top bar next to the page title, not on its own row. */
-        var slot = document.getElementById("topExtra");
-        if (slot) slot.appendChild(modeSeg); else view.appendChild(HT.el("div.orders-head", null, [modeSeg]));
-        view.appendChild(listBox);
-        view.appendChild(boardBox);
-        function paintMode() {
-          modeSeg.textContent = "";
-          [["list", "Lijst", "list"], ["board", "Bord", "dash"]].forEach(function (m) {
-            modeSeg.appendChild(HT.el("button" + (state.mode === m[0] ? ".on" : ""), { type: "button", html: HT.icon(m[2], 15) + "<span>" + esc(t(m[1])) + "</span>", onclick: function () {
-              state.mode = m[0];
-              try { localStorage.setItem("homsOrdersView", m[0]); } catch (e) {}
-              paintMode(); paint();
-            } }));
-          });
-          listBox.hidden = state.mode !== "list";
-          boardBox.hidden = state.mode !== "board";
-        }
-        paintMode();
-        placeholder();
-        search.addEventListener("input", function () { state.q = search.value.trim().toLowerCase(); paint(); });
-
-        function placeholder() { pane.textContent = ""; pane.appendChild(HT.el("div.card.ow-empty", null, [HT.el("p.empty", { text: t("Selecteer een bestelling om de details te zien.") })])); }
-        function mine() { return state.all.filter(function (o) { return !state.type || (state.type === "shop" ? HT.isShopOrder(o) : !HT.isShopOrder(o)); }); }
-        function visible() {
-          return mine().filter(function (o) {
-            if (state.status && o.status !== state.status) return false;
-            if (!state.q) return true;
-            var hay = [o.id, HT.orderNo(o.id), o.name, o.email, o.phone, o.postcode, o.city, items(o).map(function (i) { return i.name || i.title || ""; }).join(" ")].join(" ").toLowerCase();
-            return hay.indexOf(state.q) > -1;
-          });
-        }
-        function paint() {
-          var list = mine();
-          if (!kind) {
-            types.textContent = "";
-            [["", "Alle types"], ["phone", "Telefoons"], ["shop", "Shop"]].forEach(function (d) {
-              types.appendChild(HT.el("button" + (state.type === d[0] ? ".on" : ""), { type: "button", text: t(d[1]), onclick: function () { state.type = d[0]; paint(); } }));
-            });
-          }
-          tabs.textContent = "";
-          [["", "Alle"]].concat(STATUSES.map(function (s) { return [s, s]; })).forEach(function (d) {
-            var n = d[0] ? list.filter(function (o) { return o.status === d[0]; }).length : list.length;
-            tabs.appendChild(HT.el("button.tab" + (state.status === d[0] ? ".on" : ""), { type: "button", role: "tab", "aria-selected": state.status === d[0] ? "true" : "false", onclick: function () { state.status = d[0]; paint(); }, html: esc(t(HT.statusLabel(d[1]))) + " <b>" + n + "</b>" }));
-          });
-          if (state.mode === "board") paintBoard();
-          var rows = visible();
-          count.textContent = String(list.length);
-          rowsBox.textContent = "";
-          if (!rows.length) { rowsBox.appendChild(HT.el("p.empty", { text: t("Geen bestellingen gevonden.") })); return; }
-          rows.forEach(function (o) {
-            var first = items(o)[0] || {}, p = HT.payInfo(o);
-            var name = (first.name || first.title || first.product_name || "") + (items(o).length > 1 ? " +" + (items(o).length - 1) : "");
-            var r = HT.el("button.ow-row" + (String(state.sel) === String(o.id) ? ".on" : ""), { type: "button", "data-id": o.id, onclick: function () { select(o.id); } });
-            r.innerHTML = '<span class="no">' + esc(HT.orderNo(o.id)) + "</span>" +
-              '<span class="who"><strong>' + esc(o.name || "—") + "</strong><small>" + esc([name, HT.date(o.created_at)].filter(Boolean).join(" · ")) + "</small></span>" +
-              '<span class="amt">' + HT.money(o.total) + "</span>" +
-              '<span class="st">' + pillHtml(o.status || "Nieuw", HT.statusTone(o.status)) + (p[0] === "Betaald" ? "" : pillHtml(p[0], p[1])) + "</span>";
-            rowsBox.appendChild(r);
-          });
-        }
-        function paintBoard() {
-          boardBox.textContent = "";
-          var bar = HT.el("div.board-bar");
-          if (!kind) {
-            var seg = HT.el("div.seg");
-            [["", "Alle types"], ["phone", "Telefoons"], ["shop", "Shop"]].forEach(function (d) {
-              seg.appendChild(HT.el("button" + (state.type === d[0] ? ".on" : ""), { type: "button", text: t(d[1]), onclick: function () { state.type = d[0]; paint(); } }));
-            });
-            bar.appendChild(seg);
-          }
-          var bs = HT.el("input.input", { type: "search", placeholder: t("Zoeken…"), "aria-label": t("Zoeken"), value: state.q });
-          bs.addEventListener("input", function () { state.q = bs.value.trim().toLowerCase(); search.value = bs.value; paintColumns(); });
-          bar.appendChild(bs);
-          bar.appendChild(HT.el("button.btn.btn-sm", { type: "button", title: t("Vernieuwen"), "aria-label": t("Vernieuwen"), html: HT.icon("refresh", 15), onclick: function () { reload(); } }));
-          var cols = HT.el("div.board");
-          boardBox.append(bar, cols, HT.el("p.hint", { text: t("Sleep een kaart naar een andere kolom om de status te wijzigen. Klik op een kaart om de bestelling te openen."), style: "margin:10px 0 0" }));
-          function paintColumns() {
-            cols.textContent = "";
-            var rows = mine().filter(function (o) {
-              if (!state.q) return true;
-              return [o.id, HT.orderNo(o.id), o.name, o.email, o.phone, items(o).map(function (i) { return i.name || ""; }).join(" ")].join(" ").toLowerCase().indexOf(state.q) > -1;
-            });
-            STATUSES.forEach(function (st) {
-              var list = rows.filter(function (o) { return (o.status || "Nieuw") === st; });
-              var body = HT.el("div.board-cards", { "data-status": st });
-              var col = HT.el("section.board-col.tone-" + HT.statusTone(st), null, [
-                HT.el("header", null, [HT.el("span.dot"), HT.el("strong", { text: t(HT.statusLabel(st)) }), HT.el("b", { text: String(list.length) })]),
-                body
-              ]);
-              body.addEventListener("dragover", function (e) { e.preventDefault(); col.classList.add("drop"); });
-              body.addEventListener("dragleave", function () { col.classList.remove("drop"); });
-              body.addEventListener("drop", function (e) {
-                e.preventDefault(); col.classList.remove("drop");
-                var id = e.dataTransfer.getData("text/plain"), o = state.all.filter(function (x) { return String(x.id) === id; })[0];
-                if (!o || o.status === st) return;
-                if (!HT.can("webshop_orders.update")) { HT.toast(t("Je mag de status niet wijzigen."), "bad"); return; }
-                var before = o.status; o.status = st; paintColumns();
-                HT.api("/api/admin/webshop-orders/" + o.id + "/status", { method: "PUT", body: { status: st } })
-                  .then(function () { HT.toast(t("Status bijgewerkt:") + " " + t(HT.statusLabel(st)), "ok"); HT.stats.refresh(); })
-                  .catch(function (er) { o.status = before; paintColumns(); HT.toast(er.message, "bad"); });
-              });
-              if (!list.length) body.appendChild(HT.el("p.board-empty", { text: t("Geen bestellingen") }));
-              list.forEach(function (o) {
-                var first = items(o)[0] || {}, p = HT.payInfo(o), im = img(first);
-                var c = HT.el("button.board-card", { type: "button", draggable: "true", "data-id": o.id, onclick: function () { state.mode = "list"; try { localStorage.setItem("homsOrdersView", "list"); } catch (e) {} paintMode(); paint(); select(o.id); } });
-                c.innerHTML = '<div class="bc-top"><span class="bc-no">' + esc(HT.orderNo(o.id)) + '</span><span class="bc-amt">' + HT.money(o.total) + "</span></div>" +
-                  '<div class="bc-who">' + (im ? '<img src="' + esc(im) + '" alt="" loading="lazy">' : '<span class="bc-ph">' + (HT.isShopOrder(o) ? "📦" : "📱") + "</span>") +
-                  "<div><strong>" + esc(o.name || "—") + "</strong><small>" + esc((first.name || first.title || "") + (items(o).length > 1 ? " +" + (items(o).length - 1) : "")) + "</small></div></div>" +
-                  '<div class="bc-foot"><small>' + esc(HT.date(o.created_at, false)) + "</small>" + pillHtml(p[0], p[1]) + "</div>";
-                c.addEventListener("dragstart", function (e) { e.dataTransfer.setData("text/plain", String(o.id)); c.classList.add("dragging"); });
-                c.addEventListener("dragend", function () { c.classList.remove("dragging"); });
-                body.appendChild(c);
-              });
-              cols.appendChild(col);
-            });
-          }
-          paintColumns();
-        }
-        function select(id) {
-          state.sel = id; paint();
-          if (wide()) loadPane(id); else openOrder(id, reload);
-        }
-        function loadPane(id) {
-          return HT.api("/api/admin/webshop-orders/" + encodeURIComponent(id)).then(function (r) {
-            if (String(state.sel) !== String(id)) return;
-            pane.textContent = "";
-            pane.appendChild(detail(r.order, {
-              reload: function () { return loadPane(id).then(function () { return refreshList(); }); },
-              close: function () { state.sel = null; placeholder(); reload(); }
-            }));
-          }).catch(function (e) { pane.textContent = ""; pane.appendChild(HT.el("p.empty", { text: e.message })); });
-        }
-        function refreshList() { HT.stats.refresh(); return HT.api("/api/admin/webshop-orders").then(function (r) { state.all = r.orders || []; paint(); }); }
-        function load() {
-          rowsBox.textContent = "";
-          rowsBox.appendChild(HT.el("p.empty", { text: t("Laden…") }));
-          return HT.api("/api/admin/webshop-orders").then(function (r) {
-            state.all = r.orders || []; paint();
-            if (state.first) {
-              /* Open the order from a dashboard link (#/orders?id=12); otherwise the newest one on wide screens. */
-              var want = HT.hashParam("id"), hit = want && state.all.filter(function (o) { return String(o.id) === want; })[0];
-              if (hit) { state.first = false; state.type = ""; select(hit.id); }
-              else if (wide()) { var v = visible(); if (v.length) { state.first = false; select(v[0].id); } }
-            }
-          }).catch(function (e) { rowsBox.textContent = ""; rowsBox.appendChild(HT.el("p.empty", { text: e.message })); });
-        }
-        function reload() { HT.stats.refresh(); return load(); }
-        load();
+        var id = HT.hashParam("id");
+        if (id) { orderPage(view, kind, id); return; }
+        overview(view, kind);
       }
     };
   }
 
-  /* ---------------- Detail drawer ---------------- */
-  function openOrder(id, onChange) {
-    var dr = HT.drawer(t("Bestelling") + " " + HT.orderNo(id), null);
-    dr.body.appendChild(HT.el("p.empty", { text: t("Laden…") }));
+  /* Full-width overview: one straight row per order with everything you need at a glance. */
+  function overview(view, kind) {
+    var st = { all: [], status: "", q: "", type: kind || "", mode: "list" };
+    try { if (localStorage.getItem("homsOrdersView") === "board") st.mode = "board"; } catch (e) {}
+    try { var saved = JSON.parse(sessionStorage.getItem("homsOrdersFilter") || "{}"); st.status = saved.status || ""; st.q = saved.q || ""; if (!kind) st.type = saved.type || ""; } catch (e) {}
+    function remember() { try { sessionStorage.setItem("homsOrdersFilter", JSON.stringify({ status: st.status, q: st.q, type: st.type })); } catch (e) {} }
+
+    var modeSeg = HT.el("div.seg.mode-seg");
+    var slot = document.getElementById("topExtra");
+    if (slot) slot.appendChild(modeSeg);
+    var types = HT.el("div.seg"), tabs = HT.el("div.tabs.compact", { role: "tablist" });
+    var search = HT.el("input.input", { type: "search", placeholder: t("Zoek op nummer, klant, telefoon, product of track & trace…"), "aria-label": t("Zoeken"), value: st.q });
+    var refresh = HT.el("button.btn.btn-sm", { type: "button", title: t("Vernieuwen"), "aria-label": t("Vernieuwen"), html: HT.icon("refresh", 15), onclick: function () { load(); } });
+    var toolbar = HT.el("div.ol-toolbar", null, [kind ? null : types, HT.el("div.ol-search", null, [search]), refresh]);
+    var body = HT.el("div");
+    view.append(toolbar, tabs, body);
+    search.addEventListener("input", function () { st.q = search.value.trim().toLowerCase(); remember(); paintBody(); });
+
+    function mine() { return st.all.filter(function (o) { return !st.type || (st.type === "shop" ? HT.isShopOrder(o) : !HT.isShopOrder(o)); }); }
+    function paintMode() {
+      modeSeg.textContent = "";
+      [["list", "Lijst", "list"], ["board", "Bord", "dash"]].forEach(function (m) {
+        modeSeg.appendChild(HT.el("button" + (st.mode === m[0] ? ".on" : ""), { type: "button", html: HT.icon(m[2], 15) + "<span>" + esc(t(m[1])) + "</span>", onclick: function () {
+          st.mode = m[0]; try { localStorage.setItem("homsOrdersView", m[0]); } catch (e) {}
+          paint();
+        } }));
+      });
+    }
+    function paint() {
+      paintMode();
+      if (!kind) {
+        types.textContent = "";
+        [["", "Alle types"], ["phone", "Telefoons"], ["shop", "Shop"]].forEach(function (d) {
+          types.appendChild(HT.el("button" + (st.type === d[0] ? ".on" : ""), { type: "button", text: t(d[1]), onclick: function () { st.type = d[0]; remember(); paint(); } }));
+        });
+      }
+      tabs.hidden = st.mode === "board";
+      tabs.textContent = "";
+      var list = mine();
+      [["", "Alle"]].concat(STATUSES.map(function (s) { return [s, s]; })).forEach(function (d) {
+        var n = d[0] ? list.filter(function (o) { return (o.status || "Nieuw") === d[0]; }).length : list.length;
+        tabs.appendChild(HT.el("button.tab" + (st.status === d[0] ? ".on" : ""), { type: "button", role: "tab", "aria-selected": st.status === d[0] ? "true" : "false", onclick: function () { st.status = d[0]; remember(); paint(); }, html: esc(t(HT.statusLabel(d[1]))) + " <b>" + n + "</b>" }));
+      });
+      paintBody();
+    }
+    function paintBody() {
+      body.textContent = "";
+      if (st.mode === "board") { body.appendChild(board()); return; }
+      var rows = mine().filter(function (o) { return (!st.status || (o.status || "Nieuw") === st.status) && (!st.q || searchHay(o).indexOf(st.q) > -1); })
+        .sort(function (a, b) { return new Date(b.created_at) - new Date(a.created_at); });
+      if (!rows.length) { body.appendChild(HT.el("div.card", null, [HT.el("p.empty", { text: t("Geen bestellingen gevonden.") })])); return; }
+      var heads = ["Bestelling", "Klant", "Product", "Bedrag", "Betaling", "Status", "Verzending"];
+      var tb = HT.el("tbody");
+      rows.forEach(function (o) {
+        var p = HT.payInfo(o), its = items(o), first = its[0] || {}, im = img(first);
+        var prodName = (first.name || first.title || first.product_name || "—") + (its.length > 1 ? " +" + (its.length - 1) : "");
+        var optsLine = [opt(first, "storage"), opt(first, "color") || opt(first, "colour"), opt(first, "condition")].filter(Boolean).join(" · ");
+        var tr = HT.el("tr.row.ol-row", { tabindex: "0", onclick: function () { location.hash = openUrl(kind, o.id); }, onkeydown: function (e) { if (e.key === "Enter") location.hash = openUrl(kind, o.id); } });
+        tr.innerHTML =
+          '<td data-l="' + esc(t("Bestelling")) + '"><b class="ol-no">' + esc(HT.orderNo(o.id)) + '</b><small><bdi>' + esc(HT.date(o.created_at)) + "</bdi></small></td>" +
+          '<td data-l="' + esc(t("Klant")) + '"><b>' + esc(o.name || "—") + '</b><small><bdi>' + esc(o.phone || o.email || "") + "</bdi>" + (o.city ? " · " + esc(o.city) : "") + "</small></td>" +
+          '<td data-l="' + esc(t("Product")) + '"><div class="ol-prod">' + (im ? '<img src="' + esc(im) + '" alt="" loading="lazy">' : '<span class="ol-ph">' + (HT.isShopOrder(o) ? "📦" : "📱") + "</span>") +
+            '<div><b>' + esc(prodName) + "</b><small>" + esc(optsLine) + "</small></div></div></td>" +
+          '<td data-l="' + esc(t("Bedrag")) + '"><b>' + HT.money(o.total) + "</b></td>" +
+          '<td data-l="' + esc(t("Betaling")) + '"><div class="ol-stack"><span class="ox-badge ' + p[1] + '">' + esc(t(p[0])) + "</span>" + HT.payChip(o.payment_method) + "</div></td>" +
+          '<td data-l="' + esc(t("Status")) + '">' + pillHtml(o.status || "Nieuw", HT.statusTone(o.status)) + "</td>" +
+          '<td data-l="' + esc(t("Verzending")) + '"><b>' + esc(o.shipping_method || "—") + "</b><small><bdi>" + esc(o.tracking_number || t("Geen track & trace")) + "</bdi></small></td>";
+        tb.appendChild(tr);
+      });
+      var table = HT.el("table.table.cards.ol-table", null, [HT.el("thead", null, [HT.el("tr", null, heads.map(function (h) { return HT.el("th", { text: t(h) }); }))]), tb]);
+      body.appendChild(HT.el("section.card.ol-card", null, [HT.el("div.ol-count", { text: rows.length + " " + t(rows.length === 1 ? "bestelling" : "bestellingen") }), HT.el("div", { style: "overflow-x:auto" }, [table])]));
+    }
+    function board() {
+      var cols = HT.el("div.board");
+      var rows = mine().filter(function (o) { return !st.q || searchHay(o).indexOf(st.q) > -1; });
+      STATUSES.forEach(function (status) {
+        var list = rows.filter(function (o) { return (o.status || "Nieuw") === status; });
+        var cards = HT.el("div.board-cards", { "data-status": status });
+        var col = HT.el("section.board-col.tone-" + HT.statusTone(status), null, [
+          HT.el("header", null, [HT.el("span.dot"), HT.el("strong", { text: t(HT.statusLabel(status)) }), HT.el("b", { text: String(list.length) })]), cards
+        ]);
+        cards.addEventListener("dragover", function (e) { e.preventDefault(); col.classList.add("drop"); });
+        cards.addEventListener("dragleave", function () { col.classList.remove("drop"); });
+        cards.addEventListener("drop", function (e) {
+          e.preventDefault(); col.classList.remove("drop");
+          var oid = e.dataTransfer.getData("text/plain"), o = st.all.filter(function (x) { return String(x.id) === oid; })[0];
+          if (!o || o.status === status) return;
+          if (!HT.can("webshop_orders.update")) { HT.toast(t("Je mag de status niet wijzigen."), "bad"); return; }
+          var before = o.status; o.status = status; paintBody();
+          HT.api("/api/admin/webshop-orders/" + o.id + "/status", { method: "PUT", body: { status: status } })
+            .then(function () { HT.toast(t("Status bijgewerkt:") + " " + t(HT.statusLabel(status)), "ok"); HT.stats.refresh(); })
+            .catch(function (er) { o.status = before; paintBody(); HT.toast(er.message, "bad"); });
+        });
+        if (!list.length) cards.appendChild(HT.el("p.board-empty", { text: t("Geen bestellingen") }));
+        list.forEach(function (o) {
+          var first = items(o)[0] || {}, p = HT.payInfo(o), im = img(first);
+          var c = HT.el("button.board-card", { type: "button", draggable: "true", "data-id": o.id, onclick: function () { location.hash = openUrl(kind, o.id); } });
+          c.innerHTML = '<div class="bc-top"><span class="bc-no">' + esc(HT.orderNo(o.id)) + '</span><span class="bc-amt">' + HT.money(o.total) + "</span></div>" +
+            '<div class="bc-who">' + (im ? '<img src="' + esc(im) + '" alt="" loading="lazy">' : '<span class="bc-ph">' + (HT.isShopOrder(o) ? "📦" : "📱") + "</span>") +
+            "<div><strong>" + esc(o.name || "—") + "</strong><small>" + esc((first.name || first.title || "") + (items(o).length > 1 ? " +" + (items(o).length - 1) : "")) + "</small></div></div>" +
+            '<div class="bc-foot"><small><bdi>' + esc(HT.date(o.created_at, false)) + "</bdi></small>" + pillHtml(p[0], p[1]) + "</div>";
+          c.addEventListener("dragstart", function (e) { e.dataTransfer.setData("text/plain", String(o.id)); c.classList.add("dragging"); });
+          c.addEventListener("dragend", function () { c.classList.remove("dragging"); });
+          cards.appendChild(c);
+        });
+        cols.appendChild(col);
+      });
+      return HT.el("div", null, [cols, HT.el("p.hint", { text: t("Sleep een kaart naar een andere kolom om de status te wijzigen. Klik op een kaart om de bestelling te openen."), style: "margin:10px 0 0" })]);
+    }
+    function load() {
+      HT.stats.refresh();
+      body.textContent = ""; body.appendChild(HT.el("div.card", null, [HT.el("p.empty", { text: t("Laden…") })]));
+      return HT.api("/api/admin/webshop-orders").then(function (r) { st.all = r.orders || []; paint(); })
+        .catch(function (e) { body.textContent = ""; body.appendChild(HT.el("div.card", null, [HT.el("p.empty", { text: e.message })])); });
+    }
+    paint();
+    load();
+  }
+
+  /* The order page: back to the overview, previous/next order, then the order details. */
+  function orderPage(view, kind, id) {
+    var nav = HT.el("div.op-nav");
+    var holder = HT.el("div", null, [HT.el("div.card", null, [HT.el("p.empty", { text: t("Laden…") })])]);
+    view.append(nav, holder);
+    var back = HT.el("a.btn", { href: "#/" + routeOf(kind), html: '<span class="op-arrow">←</span><span>' + esc(t("Alle bestellingen")) + "</span>" });
+    nav.appendChild(back);
+    HT.api("/api/admin/webshop-orders").then(function (r) {
+      var list = (r.orders || []).filter(function (o) { return !kind || (kind === "shop" ? HT.isShopOrder(o) : !HT.isShopOrder(o)); })
+        .sort(function (a, b) { return new Date(b.created_at) - new Date(a.created_at); });
+      var i = list.map(function (o) { return String(o.id); }).indexOf(String(id));
+      if (i < 0) return;
+      var newer = list[i - 1], older = list[i + 1];
+      nav.appendChild(HT.el("span.op-pos", { text: (i + 1) + " / " + list.length }));
+      nav.appendChild(HT.el("a.btn.btn-sm" + (newer ? "" : ".disabled"), { href: newer ? openUrl(kind, newer.id) : null, title: t("Nieuwere bestelling"), "aria-label": t("Nieuwere bestelling"), html: '<span class="op-arrow">‹</span>' }));
+      nav.appendChild(HT.el("a.btn.btn-sm" + (older ? "" : ".disabled"), { href: older ? openUrl(kind, older.id) : null, title: t("Oudere bestelling"), "aria-label": t("Oudere bestelling"), html: '<span class="op-arrow">›</span>' }));
+    }).catch(function () {});
     function load() {
       return HT.api("/api/admin/webshop-orders/" + encodeURIComponent(id)).then(function (r) {
-        dr.body.textContent = "";
-        dr.body.appendChild(detail(r.order, { reload: function () { return load().then(function () { if (onChange) onChange(); }); }, close: function () { dr.close(); if (onChange) onChange(); } }));
-      }).catch(function (e) { dr.body.textContent = ""; dr.body.appendChild(HT.el("p.empty", { text: e.message })); });
+        holder.textContent = "";
+        holder.appendChild(detail(r.order, {
+          reload: function () { HT.stats.refresh(); return load(); },
+          close: function () { location.hash = "#/" + routeOf(kind); }
+        }));
+      }).catch(function (e) { holder.textContent = ""; holder.appendChild(HT.el("div.card", null, [HT.el("p.empty", { text: e.message })])); });
     }
     load();
   }
