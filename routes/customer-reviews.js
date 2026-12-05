@@ -1,5 +1,7 @@
 "use strict";
 
+const { customerReplyTo } = require("../utils/reply-to");
+
 const crypto = require("node:crypto");
 
 const ORDER_TYPES = new Set(["repair", "buy", "sell"]);
@@ -636,6 +638,8 @@ function registerCustomerReviewRoutes(
             body: JSON.stringify({
               from,
               to: [invite.customer_email],
+
+              reply_to: customerReplyTo(),
               subject: "Deel uw ervaring met HOMS TECH",
               html,
             }),

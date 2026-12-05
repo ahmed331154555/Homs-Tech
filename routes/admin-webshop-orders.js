@@ -1,5 +1,7 @@
 "use strict";
 
+const { customerReplyTo } = require("../utils/reply-to");
+
 const crypto = require("node:crypto");
 
 const { calculateTradeInAdjustment } = require("../utils/trade-in");
@@ -135,6 +137,8 @@ function registerAdminWebshopOrderRoutes(
     const mail = {
       from,
       to: [order.email],
+
+      reply_to: customerReplyTo(),
       subject: "Uw inruilbedrag is overgemaakt – HOMS TECH",
       html: `<div style="font-family:Arial,sans-serif;max-width:620px;margin:auto;color:#172b43;line-height:1.6">
         <div style="background:#071d2d;padding:22px;border-radius:14px 14px 0 0;color:#fff;font-size:22px;font-weight:800">HOMS <span style="color:#60a5fa">TECH</span></div>
@@ -255,6 +259,8 @@ function registerAdminWebshopOrderRoutes(
     const mail = {
       from,
       to: [order.email],
+
+      reply_to: customerReplyTo(),
       subject: "Bevestig de definitieve inruilwaarde van uw iPhone – HOMS TECH",
       html: `<div style="font-family:Arial,sans-serif;max-width:620px;margin:auto;color:#172b43;line-height:1.6">
         <div style="background:#071d2d;padding:22px;border-radius:14px 14px 0 0;color:#fff;font-size:22px;font-weight:800">HOMS <span style="color:#60a5fa">TECH</span></div>

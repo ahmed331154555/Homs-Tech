@@ -1,5 +1,7 @@
 "use strict";
 
+const { customerReplyTo } = require("../utils/reply-to");
+
 const crypto = require("crypto");
 
 function offerResponsePage(res, title, message, options = {}) {
@@ -686,9 +688,7 @@ function registerAdminOrderRoutes(
               to: [customerEmail],
               subject: `HOMS TECH reparatieofferte #${id} — € ${formattedPrice}`,
               html,
-              ...(env.REPAIR_REQUEST_EMAIL
-                ? { reply_to: env.REPAIR_REQUEST_EMAIL }
-                : {}),
+              reply_to: env.REPAIR_REQUEST_EMAIL || customerReplyTo(),
             }),
           });
           const emailResult = await response.json().catch(() => ({}));
