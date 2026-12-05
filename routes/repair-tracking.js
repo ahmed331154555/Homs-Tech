@@ -1,5 +1,7 @@
 "use strict";
 
+const { customerReplyTo } = require("../utils/reply-to");
+
 // Repair tracking: a status history for every repair request, internal notes,
 // customer-visible messages, a public "track my repair" lookup and a manual
 // "send status update" email. The history is written by a database trigger so
@@ -301,6 +303,8 @@ function registerRepairTrackingRoutes(
           body: JSON.stringify({
             from: env.RESEND_FROM_EMAIL,
             to: [order.email],
+
+            reply_to: customerReplyTo(),
             subject: message
               ? `HOMS TECH — bericht over uw reparatie #${order.id}`
               : `HOMS TECH — status van uw reparatie #${order.id}: ${label}`,

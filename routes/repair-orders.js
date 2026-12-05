@@ -1,4 +1,6 @@
 "use strict";
+
+const { customerReplyTo } = require("../utils/reply-to");
 const {
   normalizeDutchPostcode,
   isPostcodeCovered,
@@ -430,6 +432,8 @@ function registerRepairOrderRoutes(
               body: JSON.stringify({
                 from: getEnv().RESEND_FROM_EMAIL,
                 to: [clean.email],
+
+                reply_to: customerReplyTo(),
                 subject: `HOMS TECH — ontvangstbevestiging reparatie #${result.rows[0].id}`,
                 html: `<div style="font-family:Arial,sans-serif;max-width:620px;margin:auto;padding:24px;color:#203449">
               <h2>Bedankt voor uw reparatieaanvraag</h2>

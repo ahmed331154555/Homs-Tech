@@ -1,5 +1,7 @@
 "use strict";
 
+const { customerReplyTo } = require("../utils/reply-to");
+
 const { findProductDiscount, applyDiscount } = require("../utils/discounts");
 
 const {
@@ -304,6 +306,8 @@ function registerWebshopCheckoutRoutes(
               body: JSON.stringify({
                 from: orderFromEmail,
                 to: [email],
+
+                reply_to: customerReplyTo(),
                 subject: `HOMS TECH — bevestiging van bestelling #${order.id}`,
                 html: `<div style="font-family:Arial,sans-serif;max-width:640px;margin:auto;padding:24px;color:#203449;line-height:1.6">
               <h1 style="color:#0f2740">Bedankt voor je bestelling!</h1>

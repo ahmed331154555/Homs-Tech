@@ -1,5 +1,7 @@
 "use strict";
 
+const { customerReplyTo } = require("../utils/reply-to");
+
 function registerBuybackRoutes(
   app,
   {
@@ -260,6 +262,8 @@ function registerBuybackRoutes(
         const customerEmail = {
           from,
           to: [email],
+
+          reply_to: customerReplyTo(),
           subject: "We hebben uw verkoopaanvraag ontvangen – HOMS TECH",
           html: `<div style="font-family:Arial,sans-serif;max-width:600px;margin:auto;padding:24px;color:#1f2937;line-height:1.6">
           <h2 style="color:#0f2740">Bedankt voor uw aanvraag!</h2>

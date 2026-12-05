@@ -284,6 +284,7 @@ test("notify with a personal message: escaped, linked, logged for the customer",
   );
   assert.equal(out.statusCode, 200);
   assert.match(sent.subject, /bericht over uw reparatie #7/);
+  assert.equal(sent.reply_to, "mail@inbound.homs-tech.nl");
   assert.match(sent.html, /<a href="https:\/\/homs-tech\.nl\/repair\.html"/);
   assert.match(sent.html, /&lt;b&gt;x&lt;\/b&gt;/);
   assert.doesNotMatch(sent.html, /De status van uw reparatie/);
