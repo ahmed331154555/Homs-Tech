@@ -281,7 +281,7 @@
     ]);
     var acts = HT.el("div.ox-actions", null, [
       statusBtn,
-      HT.el("button.btn", { type: "button", title: t("Kies in het printvenster: Opslaan als PDF"), html: HT.icon("print", 16) + "<span>" + esc(t("Factuur printen")) + "</span>", onclick: function () { window.print(); } }),
+      HT.el("button.btn", { type: "button", title: t("Opent de factuur; kies in het printvenster ook Opslaan als PDF"), html: HT.icon("print", 16) + "<span>" + esc(t("Factuur printen")) + "</span>", onclick: function () { HT.printOrderInvoice(o); } }),
       canEdit ? HT.el("button.btn", { type: "button", html: HT.icon("gear", 16) + "<span>" + esc(t("Bewerken")) + "</span>", onclick: function () {
         if (tools.selectTab) tools.selectTab("v2-payment");
         tools.scrollIntoView({ behavior: "smooth", block: "start" });
