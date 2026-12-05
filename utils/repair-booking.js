@@ -439,6 +439,36 @@ function normalizeAgenda(input) {
   };
 }
 
+/* Where customers send their device ("Opsturen"). Shared only after a
+ * booking (page + e-mail), never in the public catalog. */
+const DEFAULT_SHIP_STEPS = [
+  "Maak een back-up en zet ‘Zoek mijn iPhone’ / ‘Find My Device’ uit.",
+  "Verwijder je simkaart, geheugenkaart en hoesje.",
+  "Verpak je toestel in een stevige doos met vulmateriaal.",
+  "Leg een briefje met je ordernummer in de doos.",
+  "Verstuur het pakket met track & trace (verzendkosten zijn voor eigen rekening) en bewaar het verzendbewijs.",
+];
+
+function normalizeShipping(input) {
+  const src = input && typeof input === "object" ? input : {};
+  const steps = (Array.isArray(src.steps) ? src.steps : DEFAULT_SHIP_STEPS)
+    .map((x) => text(x, 200))
+    .filter(Boolean)
+    .slice(0, 8);
+  return {
+    name: text(src.name, 80),
+    street: text(src.street, 120),
+    postcode: text(src.postcode, 10).toUpperCase(),
+    city: text(src.city, 80),
+    steps,
+    note: text(src.note, 300),
+  };
+}
+
+function shippingComplete(ship) {
+  return !!(ship.name && ship.street && ship.postcode && ship.city);
+}
+
 /* ---------- public views ---------- */
 
 /* Only what the wizard needs: active prices, no internal flags. */
@@ -651,6 +681,9 @@ module.exports = {
   normalizeQualities,
   normalizeRepairPrices,
   normalizeAgenda,
+  normalizeShipping,
+  shippingComplete,
+  DEFAULT_SHIP_STEPS,
   publicCatalog,
   slotsForDate,
   buildSchedule,

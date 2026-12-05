@@ -12,17 +12,44 @@ const {
   quoteSelection,
   amsterdamNow,
   addDays,
+  normalizeShipping,
+  shippingComplete,
 } = require("../utils/repair-booking");
 
 async function loadBookingSettings(pool) {
   const result = await pool.query(
     `SELECT data->'repairPrices' AS prices,
             data->'repairAgenda' AS agenda,
-            data->'repairCoverage' AS areas
+            data->'repairCoverage' AS areas,
+            data->'repairShipping' AS shipping
        FROM site_settings WHERE id = 1`,
   );
   const row = result.rows[0] || {};
-  return { prices: row.prices, agenda: row.agenda, areas: row.areas };
+  return {
+    prices: row.prices,
+    agenda: row.agenda,
+    areas: row.areas,
+    shipping: row.shipping,
+  };
+}
+
+/* Send-in instructions for the confirmation e-mail. */
+function shippingEmailHtml(ship, orderNo, escapeHtml) {
+  if (!shippingComplete(ship)) {
+    return `<p>We sturen je zo snel mogelijk het adres waar je je toestel naartoe kunt sturen.</p>`;
+  }
+  const steps = ship.steps
+    .map((s) => `<li style="margin:0 0 6px">${escapeHtml(s)}</li>`)
+    .join("");
+  return `<h3 style="margin:22px 0 8px">Zo stuur je je toestel op</h3>
+    <div style="background:#f4f8fc;border:1px solid #dce7f2;border-radius:10px;padding:14px 16px;margin:0 0 12px">
+      <b>${escapeHtml(ship.name)}</b><br>
+      ${escapeHtml(ship.street)}<br>
+      ${escapeHtml(ship.postcode)} ${escapeHtml(ship.city)}<br>
+      <span style="color:#5e6f86">o.v.v. ${escapeHtml(orderNo)}</span>
+    </div>
+    ${steps ? `<ol style="padding-left:20px;margin:0 0 10px">${steps}</ol>` : ""}
+    ${ship.note ? `<p>${escapeHtml(ship.note)}</p>` : ""}`;
 }
 
 function text(value, max) {
@@ -410,6 +437,7 @@ function registerRepairOrderRoutes(
               <p>We hebben uw aanvraag voor <b>${escapeHtml(clean.serviceName)}</b> goed ontvangen.</p>
               ${isHomeRepair ? `<p><b>Afspraak aan huis:</b> ${escapeHtml(clean.appointmentDate)} · ${escapeHtml(clean.appointmentTime)}</p>` : ""}
               ${clean.price ? `<p><b>Prijsindicatie:</b> € ${escapeHtml(clean.price.replace(".", ","))}</p>` : ""}
+              ${isRepair && !isHomeRepair ? shippingEmailHtml(normalizeShipping(settings.shipping), "HT-" + String(result.rows[0].id).padStart(5, "0"), escapeHtml) : ""}
               <p>Uw ordernummer is <b>HT-${String(result.rows[0].id).padStart(5, "0")}</b>. Hiermee kunt u de status volgen op <a href="https://homs-tech.nl/reparatie-volgen.html?no=${result.rows[0].id}">homs-tech.nl/reparatie-volgen</a>.</p>
               <p>We bekijken uw aanvraag en nemen zo snel mogelijk contact met u op.</p>
               <p>De definitieve reparatieprijs is pas bevestigd nadat we uw aanvraag hebben beoordeeld.</p>
@@ -439,9 +467,13 @@ function registerRepairOrderRoutes(
         }
       }
 
+      const ship =
+        isRepair && !isHomeRepair ? normalizeShipping(settings.shipping) : null;
       res.status(201).json({
         success: true,
         order: result.rows[0],
+        // Send-in address and steps, only for the customer who just booked.
+        shipping: ship && shippingComplete(ship) ? ship : null,
       });
     } catch (error) {
       console.error("Create service order error:", error);

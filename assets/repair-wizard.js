@@ -251,7 +251,7 @@
       '<label class="rw-field"><span>Plaats</span><input type="text" data-field="city" autocomplete="address-level2" maxlength="80" value="' + esc(S.city) + '"></label></div>' +
       '<div class="rw-address-state" data-address-state aria-live="polite"></div>';
     if (S.method === "home") html += '<div class="rw-slots" data-slots></div>';
-    else html += '<ol class="rw-send-steps"><li><b>Bevestiging</b> Je krijgt per e-mail het verzendadres en een instructie.</li><li><b>Reparatie</b> Wij laten weten wanneer je toestel binnen is en klaar is.</li><li><b>Terug naar jou</b> We sturen je toestel terug naar dit adres.</li></ol>';
+    else html += '<ol class="rw-send-steps"><li><b>Verzendadres</b> Na je aanmelding zie je direct waar je je toestel naartoe stuurt. Je krijgt het ook per e-mail.</li><li><b>Opsturen</b> Je verstuurt het pakket zelf met track & trace. De verzendkosten zijn voor eigen rekening.</li><li><b>Reparatie</b> We laten weten wanneer je toestel binnen is en wanneer het klaar is.</li><li><b>Terug naar jou</b> We sturen je toestel terug naar dit adres.</li></ol>';
     html += actions(3);
     var sum = S.method === "home" ? (S.date ? "Aan huis · " + dayLabel(S.date) + ", " + S.time.slice(0, 5) : "Aan huis") : "Opsturen";
     return card(3, "Waar en wanneer", esc(sum), html);
@@ -377,9 +377,22 @@
       '<div class="rw-done-card"><div class="rw-sum-row"><span>Toestel</span><b>' + esc(m.name) + "</b></div>" +
       q.items.map(function (i) { return '<div class="rw-sum-row"><span>' + esc(i.name) + "</span><b>" + (i.price === null ? (i.name === "Diagnose" ? "na diagnose" : "op aanvraag") : euro(i.price)) + "</b></div>"; }).join("") +
       (d.method === "home" ? '<div class="rw-sum-row"><span>Afspraak</span><b>' + esc(dayLabel(d.date, true) + ", " + d.time.replace(" - ", " – ")) + "</b></div>" : '<div class="rw-sum-row"><span>Methode</span><b>Opsturen</b></div>') +
-      "</div>" +
+      "</div>" + (d.method === "send" ? shipView(d) : "") +
       '<div class="rw-done-actions"><a class="rw-primary" href="reparatie-volgen.html?no=' + encodeURIComponent(d.id) + '">Status volgen' + icon("arrow", 18) + "</a>" +
       '<button type="button" class="rw-back" data-restart>Nieuwe reparatie</button></div></div>';
+  }
+
+  /* Send-in instructions after an "Opsturen" booking. */
+  function shipView(d) {
+    var sh = d.shipping;
+    if (!sh) return '<p class="rw-note">We sturen je zo snel mogelijk per e-mail het adres waar je je toestel naartoe kunt sturen.</p>';
+    var lines = [sh.name, sh.street, sh.postcode + " " + sh.city, "o.v.v. " + d.orderNo];
+    return '<div class="rw-ship"><h4>Zo stuur je je toestel op</h4>' +
+      '<div class="rw-ship-addr"><address>' + lines.map(esc).join("<br>") + "</address>" +
+      '<button type="button" class="rw-back rw-copy" data-copy="' + esc(lines.join("\n")) + '">' + icon("box", 16) + "Kopieer adres</button></div>" +
+      (sh.steps.length ? '<ol class="rw-ship-steps">' + sh.steps.map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") + "</ol>" : "") +
+      (sh.note ? '<p class="rw-hint">' + esc(sh.note) + "</p>" : "") +
+      '<p class="rw-hint">Dit adres en deze stappen staan ook in je bevestigingsmail.</p></div>';
   }
 
   /* ---------- actions ---------- */
@@ -438,6 +451,10 @@
     if (t.hasAttribute("data-back")) { go(S.step - 1); return; }
     if (t.hasAttribute("data-submit")) { submit(); return; }
     if (t.hasAttribute("data-restart")) { reset(); return; }
+    if (d.copy) {
+      var done = function () { t.lastChild.textContent = "Gekopieerd"; setTimeout(function () { t.lastChild.textContent = "Kopieer adres"; }, 1800); };
+      if (navigator.clipboard) navigator.clipboard.writeText(d.copy).then(done, function () {}); return;
+    }
   });
 
   var addressTimer = null;
@@ -515,7 +532,7 @@
       });
     }).then(function (data) {
       var id = data.order && data.order.id;
-      S.done = { id: id, orderNo: "HT-" + String(id).padStart(5, "0"), email: email, method: S.method, date: S.date, time: S.time, model: m, quote: q };
+      S.done = { id: id, orderNo: "HT-" + String(id).padStart(5, "0"), email: email, method: S.method, date: S.date, time: S.time, model: m, quote: q, shipping: data.shipping || null };
       S.sending = false; render();
       var done = mount.querySelector("[data-wizard]");
       window.scrollTo({ top: done.getBoundingClientRect().top + window.pageYOffset - 90, behavior: "smooth" });
