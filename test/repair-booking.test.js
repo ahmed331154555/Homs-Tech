@@ -410,10 +410,31 @@ test("send-in address is normalized, saved via admin and never in the catalog", 
   );
 });
 
-test("prices page keeps the quote request form and no internal admin text", () => {
+test("prices page: three-step quote form posting to /api/repair-requests", () => {
   const html = read("prices.html");
   assert.match(html, /id="repairQuoteForm"/);
-  assert.match(html, /id="prices-polish"/);
+  for (const n of ["1", "2", "3"])
+    assert.match(html, new RegExp('data-step="' + n + '"'));
+  for (const f of [
+    "brand",
+    "model",
+    "issue",
+    "name",
+    "email",
+    "phone",
+    "consent",
+    "website",
+  ]) {
+    assert.match(html, new RegExp('name="' + f + '"'), f);
+  }
+  assert.match(html, /fetch\("\/api\/repair-requests"/);
+  assert.match(html, /id="repairQuoteDone"/);
+  assert.match(html, /class="pq-card pq-faq"/);
+  assert.match(html, /id="pqBar"/);
   assert.doesNotMatch(html, /beheerd via onze Admin/);
-  assert.doesNotMatch(html, /prices-page\.js/);
+  assert.doesNotMatch(
+    html,
+    /form\.(name|email)\./,
+    "use form.elements for named inputs",
+  );
 });
