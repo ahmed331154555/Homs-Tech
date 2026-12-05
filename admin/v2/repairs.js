@@ -29,6 +29,59 @@
   function card(title, inner) { var c = HT.el("section.card"); c.appendChild(HT.el("h3", { text: t(title), style: "margin-bottom:12px" })); [].concat(inner || []).forEach(function (n) { if (n) c.appendChild(n); }); return c; }
   function when(v) { return v ? HT.date(v) : ""; }
 
+  /* Ready-made messages; {placeholders} are filled in before sending. */
+  var MESSAGE_TEMPLATES = [
+    ["Opsturen of aan huis", "Wij kunnen uw {toestel} op twee manieren repareren:\n\n• Aan huis: onze monteur komt bij u langs. Kies een moment via {afspraaklink}\n• Opsturen: u stuurt uw toestel naar ons op. Kies bij het aanmelden voor ‘Opsturen’ via {afspraaklink}\n\nLaat ons gerust weten wat u het liefst heeft."],
+    ["Prijsvoorstel", "De reparatie van uw {toestel} kost € … (inclusief onderdeel).\n\nWilt u dat wij de reparatie uitvoeren? Reageer op deze e-mail of stuur ons een WhatsApp-bericht."],
+    ["Meer info nodig", "Om uw reparatie goed te kunnen beoordelen hebben we wat meer informatie nodig: …\n\nKunt u ook een foto van de schade sturen? Dat kan als antwoord op deze e-mail of via WhatsApp."],
+    ["Toestel ontvangen", "We hebben uw {toestel} in goede orde ontvangen. We gaan ermee aan de slag en houden u op de hoogte."],
+    ["Klaar", "Goed nieuws: uw {toestel} is gerepareerd en klaar. We nemen contact met u op om het terugbezorgen of ophalen af te spreken."]
+  ];
+  function fillMessage(text, o) {
+    var origin = location.origin || "https://homs-tech.nl";
+    var map = {
+      naam: o.name || "",
+      toestel: device(o) || o.service_name || "toestel",
+      ordernummer: HT.orderNo(o.id),
+      volglink: origin + "/reparatie-volgen.html?no=" + o.id,
+      afspraaklink: origin + "/repair.html#reparatie-boeken"
+    };
+    return String(text || "").replace(/\{(\w+)\}/g, function (all, k) { return Object.prototype.hasOwnProperty.call(map, k) ? map[k] : all; });
+  }
+  function notifyCard(o, canEdit, phoneDigits, ctx) {
+    var msg = HT.el("textarea.input.rp-msg", { rows: "6", maxlength: "2000", disabled: !canEdit, placeholder: t("Persoonlijk bericht (optioneel). Leeg = alleen de status.") });
+    var withStatus = HT.el("input", { type: "checkbox", checked: true });
+    var chips = HT.el("div.rp-tpls");
+    MESSAGE_TEMPLATES.forEach(function (tp) {
+      chips.appendChild(HT.el("button.rp-tpl", { type: "button", disabled: !canEdit, text: t(tp[0]), onclick: function () {
+        msg.value = fillMessage(tp[1], o); msg.focus();
+        var dots = msg.value.indexOf("…"); if (dots > -1) msg.setSelectionRange(dots, dots + 1);
+      } }));
+    });
+    function finalText() { return fillMessage(msg.value.trim(), o); }
+    var sendMail = HT.el("button.btn.btn-primary", { type: "button", disabled: !canEdit || !o.email, html: HT.icon("mail", 16) + "<span>" + esc(t("Per e-mail versturen")) + "</span>", onclick: function (e) {
+      var text = finalText();
+      if (text.indexOf("…") > -1) { HT.toast(t("Vul eerst de puntjes (…) in."), "bad"); msg.focus(); return; }
+      save(e.currentTarget, function () { return HT.api("/api/admin/orders/" + o.id + "/notify", { method: "POST", body: { message: text, includeStatus: withStatus.checked } }); }, text ? "Bericht verstuurd en zichtbaar op de volgpagina." : "E-mail verstuurd.", ctx);
+    } });
+    var wa = HT.el("button.btn", { type: "button", disabled: !phoneDigits, html: HT.icon("chat", 16) + "<span>WhatsApp</span>", onclick: function () {
+      var text = finalText() || ("Update over uw reparatie " + (HT.orderNo(o.id)) + ".");
+      if (text.indexOf("…") > -1) { HT.toast(t("Vul eerst de puntjes (…) in."), "bad"); msg.focus(); return; }
+      var greet = o.name ? "Hallo " + String(o.name).split(" ")[0] + ",\n\n" : "";
+      var link = "\n\n" + "Volg uw reparatie: " + fillMessage("{volglink}", o);
+      var digits = phoneDigits.replace(/^\+/, "").replace(/^0(?=6)/, "31");
+      window.open("https://wa.me/" + digits + "?text=" + encodeURIComponent(greet + text + link), "_blank", "noopener");
+    } });
+    return card("Klant informeren", [
+      HT.el("p.hint", { text: t("Kies een standaardbericht of schrijf zelf iets. De volglink gaat altijd mee."), style: "margin:0 0 10px" }),
+      chips, msg,
+      HT.el("label.rp-check", null, [withStatus, HT.el("span", { text: t("Huidige status meesturen") })]),
+      HT.el("p.hint.rp-ph", { text: t("Tip: {toestel}, {naam}, {volglink} en {afspraaklink} worden automatisch ingevuld.") }),
+      HT.el("div.rp-send", null, [sendMail, wa]),
+      !o.email ? HT.el("p.hint", { text: t("Geen e-mailadres bekend: gebruik WhatsApp."), style: "margin:8px 0 0" }) : null
+    ]);
+  }
+
   function save(btn, fn, okMsg, ctx) {
     var label = btn.textContent;
     btn.disabled = true;
@@ -88,13 +141,8 @@
       } })
     ]));
 
-    /* side: customer update by e-mail */
-    side.appendChild(card("Klant informeren", [
-      HT.el("p.hint", { text: t("Stuur de klant een e-mail met de huidige status en de volglink."), style: "margin:0 0 10px" }),
-      HT.el("button.btn", { type: "button", disabled: !canEdit || !o.email, text: t("E-mail met status sturen"), onclick: function (e) {
-        save(e.currentTarget, function () { return HT.api("/api/admin/orders/" + o.id + "/notify", { method: "POST", body: {} }); }, "E-mail verstuurd.", ctx);
-      } })
-    ]));
+    /* side: customer update — personal message by e-mail or WhatsApp */
+    side.appendChild(notifyCard(o, canEdit, phoneDigits, ctx));
 
     /* side: note */
     var note = HT.el("textarea.input", { rows: "3", maxlength: "1000", placeholder: t("Schrijf een notitie…"), disabled: !canEdit });

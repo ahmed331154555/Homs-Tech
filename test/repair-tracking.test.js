@@ -240,6 +240,61 @@ test("notify needs email configuration and sends the status label", async () => 
   assert.match(sent.subject, /Voltooid/);
 });
 
+test("notify with a personal message: escaped, linked, logged for the customer", async () => {
+  let sent;
+  const { routes, queries } = harness(
+    async (sql) =>
+      sql.includes("FROM service_orders")
+        ? {
+            rows: [
+              {
+                id: 7,
+                name: "Sara",
+                email: "s@b.nl",
+                service_name: "iPhone 13",
+                status: "Nieuw",
+              },
+            ],
+          }
+        : { rows: [] },
+    {
+      escapeHtml: (v) =>
+        String(v)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;"),
+      getEnv: () => ({ RESEND_API_KEY: "k", RESEND_FROM_EMAIL: "f@x.nl" }),
+      fetchImpl: async (_u, opts) => {
+        sent = JSON.parse(opts.body);
+        return { ok: true, status: 200 };
+      },
+    },
+  );
+  const out = res();
+  await routes.get("POST /api/admin/orders/:id/notify")(
+    {
+      params: { id: "7" },
+      body: {
+        message:
+          "Kies aan huis of opsturen: https://homs-tech.nl/repair.html <b>x</b>",
+        includeStatus: false,
+      },
+    },
+    out,
+  );
+  assert.equal(out.statusCode, 200);
+  assert.match(sent.subject, /bericht over uw reparatie #7/);
+  assert.match(sent.html, /<a href="https:\/\/homs-tech\.nl\/repair\.html"/);
+  assert.match(sent.html, /&lt;b&gt;x&lt;\/b&gt;/);
+  assert.doesNotMatch(sent.html, /De status van uw reparatie/);
+  assert.match(sent.html, /reparatie-volgen\.html\?no=7/);
+  const insert = queries.find((q) =>
+    q.sql.includes("INSERT INTO repair_order_events"),
+  );
+  assert.equal(insert.params[1], "message");
+  assert.equal(insert.params[3], true);
+});
+
 test("schema creation survives a trigger failure", async () => {
   const seen = [];
   const pool = {

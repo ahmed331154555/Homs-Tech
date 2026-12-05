@@ -269,7 +269,29 @@ function registerRepairTrackingRoutes(
         if (!order)
           return res.status(404).json({ error: "Aanvraag niet gevonden." });
         const label = publicLabel(order.status);
-        const trackUrl = `${SITE_URL}/reparatie-volgen.html`;
+        const trackUrl = `${SITE_URL}/reparatie-volgen.html?no=${order.id}`;
+        // Optional personal message from the admin (plain text, links allowed).
+        const message = String(req.body?.message || "")
+          .replace(/\r\n?/g, "\n")
+          .trim()
+          .slice(0, 2000);
+        const includeStatus = req.body?.includeStatus !== false || !message;
+        const messageHtml = message
+          ? message
+              .split(/\n{2,}/)
+              .map(
+                (para) =>
+                  `<p style="margin:0 0 12px;line-height:1.55">${escapeHtml(
+                    para,
+                  )
+                    .replace(
+                      /(https?:\/\/[^\s<]+)/g,
+                      '<a href="$1" style="color:#1278c8">$1</a>',
+                    )
+                    .replace(/\n/g, "<br>")}</p>`,
+              )
+              .join("")
+          : "";
         const response = await fetchImpl("https://api.resend.com/emails", {
           method: "POST",
           headers: {
@@ -279,12 +301,19 @@ function registerRepairTrackingRoutes(
           body: JSON.stringify({
             from: env.RESEND_FROM_EMAIL,
             to: [order.email],
-            subject: `HOMS TECH — status van uw reparatie #${order.id}: ${label}`,
+            subject: message
+              ? `HOMS TECH — bericht over uw reparatie #${order.id}`
+              : `HOMS TECH — status van uw reparatie #${order.id}: ${label}`,
             html: `<div style="font-family:Arial,sans-serif;max-width:620px;margin:auto;padding:24px;color:#203449">
-            <h2>Update over uw reparatie</h2>
+            <h2>${message ? "Bericht over uw reparatie" : "Update over uw reparatie"}</h2>
             <p>Beste ${escapeHtml(order.name)},</p>
-            <p>De status van uw reparatie van <b>${escapeHtml(order.service_name)}</b> (aanvraag #${order.id}) is nu:</p>
-            <p style="font-size:18px"><b>${escapeHtml(label)}</b></p>
+            ${messageHtml}
+            ${
+              includeStatus
+                ? `<p>De status van uw reparatie van <b>${escapeHtml(order.service_name)}</b> (aanvraag #${order.id}) is nu:</p>
+            <p style="font-size:18px"><b>${escapeHtml(label)}</b></p>`
+                : ""
+            }
             <p>U kunt de voortgang altijd volgen met uw aanvraagnummer en e-mailadres via
             <a href="${trackUrl}">${trackUrl}</a>.</p>
             <p>Met vriendelijke groet,<br><b>HOMS TECH</b></p></div>`,
@@ -295,10 +324,18 @@ function registerRepairTrackingRoutes(
             error: `De e-mail kon niet worden verzonden (HTTP ${response.status}).`,
           });
         }
+        // A personal message is also shown on the tracking page.
         await pool.query(
           `INSERT INTO repair_order_events (order_id, kind, note, visible, actor)
-         VALUES ($1, 'email', $2, FALSE, 'admin')`,
-          [id, `Statusupdate per e-mail verzonden: ${label}`],
+         VALUES ($1, $2, $3, $4, 'admin')`,
+          message
+            ? [id, "message", message, true]
+            : [
+                id,
+                "email",
+                `Statusupdate per e-mail verzonden: ${label}`,
+                false,
+              ],
         );
         return res.json({ ok: true });
       } catch (error) {
