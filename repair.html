@@ -734,6 +734,20 @@
     <link rel="stylesheet" href="assets/tactile-ui.css?v=20261125-logo" />
   <style>.btn-whatsapp{display:inline-flex;align-items:center;justify-content:center;gap:8px}.btn-whatsapp .wa-logo{flex:0 0 20px}</style>
 <script>window.__repairReq=fetch("/api/site?view=repair",{headers:{Accept:"application/json"},credentials:"same-origin"}).catch(function(){return null});</script>
+    <style id="repair-polish-2026-12">
+      /* Headings: no squeezed letters, words stay apart (also on phones). */
+      html body h1,html body h2,html body h3,html body .hero-title{letter-spacing:-.01em!important;word-spacing:.04em}
+      .rp-ico{display:block}
+      .service-card .ico,.option-icon,.step-icon,.ficon{color:#1673d4}
+      .ficon{color:#58c7ff}
+      /* Services: rows of four (three on tablets), the last row centred, no empty slot. */
+      .services-grid{display:flex!important;flex-wrap:wrap;justify-content:center}
+      .services-grid>.service-card{flex:0 1 calc(25% - 12px);min-width:0;display:flex;flex-direction:column}
+      .services-grid>.service-card p{flex:1;margin:6px 0 14px;color:#5b6b7c;font-size:14px;line-height:1.5}
+      @media(max-width:1100px){.services-grid>.service-card{flex-basis:calc(33.333% - 11px)}}
+      @media(max-width:760px){.services-grid>.service-card{flex-basis:calc(50% - 8px)}}
+      @media(max-width:480px){.services-grid>.service-card{flex-basis:100%}}
+    </style>
 </head>
 
   <body>
@@ -887,7 +901,7 @@
                 <div class="tick"><b>✓</b>Snelle reparatie</div>
                 <div class="tick"><b>✓</b>U ontvangt uw toestel terug</div>
                 <div class="tick">
-                  <b>✓</b>Status wordt in het systeem opgeslagen
+                  <b>✓</b>U kunt de status van uw reparatie volgen
                 </div>
               </div>
               <button
@@ -927,8 +941,7 @@
             </div>
             <h2 id="repairServicesTitle">Wat kunnen wij repareren?</h2>
             <p id="repairServicesSubtitle">
-              Deze services worden rechtstreeks uit de HOMS TECH
-              website-instellingen geladen.
+              Kies uw reparatie en vraag direct een afspraak aan.
             </p>
           </div>
           <div id="servicesGrid" class="services-grid"></div>
@@ -1300,7 +1313,7 @@
               hero:{eyebrow:"Snel / Betrouwbaar / Professioneel",title:"Uw telefoon kapot?",accent:"voor u op.",subtitle:"Kies de reparatieservice die bij u past. Aan huis of stuur uw toestel veilig naar HOMS TECH.",checks:["Originele en hoogwaardige onderdelen","Ervaren monteurs","Snelle en betrouwbare service","Door heel Nederland"],image:"assets/repair-van-hero.webp"},
               options:[
                 {icon:"⌂",title:"Reparatie aan huis",description:"Onze monteur komt bij u thuis of op locatie om uw telefoon te repareren. Snel, makkelijk en zonder dat u de deur uit hoeft.",ticks:["Bij u thuis of op werk","Vaak dezelfde dag nog","Geen verzendkosten","Veilig en betrouwbaar"],button:"Afspraak aan huis maken →",method:"home",image:""},
-                {icon:"▣",title:"Stuur uw toestel naar ons",description:"Liever uw telefoon opsturen? Geen probleem. U meldt uw reparatie online aan en wij houden u op de hoogte.",ticks:["Eenvoudig en veilig aanmelden","Snelle reparatie","U ontvangt uw toestel terug","Status wordt in het systeem opgeslagen"],button:"Reparatie aanmelden →",method:"send",image:""}
+                {icon:"▣",title:"Stuur uw toestel naar ons",description:"Liever uw telefoon opsturen? Geen probleem. U meldt uw reparatie online aan en wij houden u op de hoogte.",ticks:["Eenvoudig en veilig aanmelden","Snelle reparatie","U ontvangt uw toestel terug","U kunt de status van uw reparatie volgen"],button:"Reparatie aanmelden →",method:"send",image:""}
               ],
               steps:{
                 kicker:"Hoe het werkt",title:"Repareren in 3 eenvoudige stappen",subtitle:"Snel, duidelijk en zonder gedoe.",
@@ -1310,7 +1323,7 @@
                   {icon:"🔧",title:"Wij repareren uw toestel",description:"Uw aanvraag komt in het HOMS TECH systeem en kan vanuit Admin worden opgevolgd."}
                 ]
               },
-              servicesSection:{kicker:"Onze services",title:"Wat kunnen wij repareren?",subtitle:"Deze services worden rechtstreeks uit de HOMS TECH website-instellingen geladen."},
+              servicesSection:{kicker:"Onze services",title:"Wat kunnen wij repareren?",subtitle:"Kies uw reparatie en vraag direct een afspraak aan."},
               features:[
                 {icon:"⚡",title:"Snelle service",text:"Vaak dezelfde dag gerepareerd"},
                 {icon:"♢",title:"Betrouwbaar",text:"Originele en hoogwaardige onderdelen"},
@@ -1353,7 +1366,7 @@
                 const media=o.image?`<img class="custom-option-image" src="${esc(o.image)}" alt="" loading="eager" fetchpriority="high" decoding="async">`:fallback;
                 return `<article class="option-card${sendClass}">
                   <div>
-                    <div class="option-icon">${esc(o.icon)}</div>
+                    <div class="option-icon">${rpIcon(o.method==="send"?"box":"home",24)}</div>
                     <h2>${esc(o.title)}</h2>
                     <p>${esc(o.description)}</p>
                     <div class="ticks">${o.ticks.map(x=>`<div class="tick"><b>✓</b>${esc(x)}</div>`).join("")}</div>
@@ -1366,14 +1379,63 @@
               document.getElementById("repairStepsKicker").textContent=p.steps.kicker;
               document.getElementById("repairStepsTitle").textContent=p.steps.title;
               document.getElementById("repairStepsSubtitle").textContent=p.steps.subtitle;
-              document.getElementById("repairStepsList").innerHTML=p.steps.items.map((s,i)=>`<div class="step"><div class="step-icon">${esc(s.icon)}<span class="step-num">${i+1}</span></div><h3>${esc(s.title)}</h3><p>${esc(s.description)}</p></div>`).join("");
+              document.getElementById("repairStepsList").innerHTML=p.steps.items.map((s,i)=>`<div class="step"><div class="step-icon">${rpIcon(["pointer","calendar","wrench","shield","bolt","pin"][i]||"wrench",30)}<span class="step-num">${i+1}</span></div><h3>${esc(s.title)}</h3><p>${esc(s.description)}</p></div>`).join("");
 
               document.getElementById("repairServicesKicker").textContent=p.servicesSection.kicker;
               document.getElementById("repairServicesTitle").textContent=p.servicesSection.title;
               document.getElementById("repairServicesSubtitle").textContent=p.servicesSection.subtitle;
 
-              document.getElementById("repairFeaturesList").innerHTML=p.features.map(f=>`<div class="feature"><div class="ficon">${esc(f.icon)}</div><div><strong>${esc(f.title)}</strong><small>${esc(f.text)}</small></div></div>`).join("");
+              document.getElementById("repairFeaturesList").innerHTML=p.features.map((f,i)=>`<div class="feature"><div class="ficon">${rpIcon(["bolt","shield","award","pin"][i]||"shield",24)}</div><div><strong>${esc(f.title)}</strong><small>${esc(f.text)}</small></div></div>`).join("");
             }
+
+            /* One consistent line-icon set instead of mixed emoji from the settings. */
+            const RP_ICON_PATHS={
+              screen:'<rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="m9 8 3 3-2 2 4 3"/>',
+              battery:'<rect x="3" y="7" width="16" height="10" rx="2"/><path d="M21 10.5v3M7 10v4M10.5 10v4"/>',
+              charge:'<path d="M9 3v4M15 3v4M7 7h10v4a5 5 0 0 1-10 0z"/><path d="M12 16v5"/>',
+              camera:'<path d="M4 8h3l1.5-2.5h7L17 8h3v11H4z"/><circle cx="12" cy="13.5" r="3.5"/>',
+              software:'<rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M12 8.5v4l2.5 1.5"/><path d="M9.5 18h5"/>',
+              back:'<rect x="6" y="2.5" width="12" height="19" rx="2.5"/><rect x="8.5" y="5" width="4" height="5" rx="1.2"/><path d="m11 14 4 3"/>',
+              glass:'<rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M8.5 6h7v9h-7z"/><path d="m10 9 3-1.5M10 12l4-2"/>',
+              wrench:'<path d="M14.5 6.5a4 4 0 0 0 5 5L12 19a2.1 2.1 0 0 1-3-3l7.5-7.5a4 4 0 0 0-2-2z"/>',
+              pointer:'<path d="M9 11V5a1.5 1.5 0 0 1 3 0v5"/><path d="M12 9.5a1.5 1.5 0 0 1 3 0V11M15 10a1.5 1.5 0 0 1 3 0v4.5A6.5 6.5 0 0 1 11.5 21h-.6a5 5 0 0 1-3.9-1.9L4.6 16a1.6 1.6 0 0 1 2.3-2.2L9 15.5V11"/>',
+              calendar:'<rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path d="m9 15 2 2 4-4"/>',
+              home:'<path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9.5h13V10"/><path d="M10 19.5v-5h4v5"/>',
+              box:'<path d="m3.5 7.5 8.5-4 8.5 4-8.5 4z"/><path d="M3.5 7.5v9l8.5 4 8.5-4v-9M12 11.5v9"/>',
+              bolt:'<path d="M13 2.5 5 13.5h6l-1 8 8-11h-6z"/>',
+              shield:'<path d="M12 3 5 6v5.5c0 4.3 3 7.9 7 9.5 4-1.6 7-5.2 7-9.5V6z"/><path d="m9 12 2 2 4-4"/>',
+              award:'<circle cx="12" cy="9" r="5.5"/><path d="m8.5 13.5-1.5 7 5-2.5 5 2.5-1.5-7"/>',
+              pin:'<path d="M12 21s7-6.2 7-11.5a7 7 0 0 0-14 0C5 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>'
+            };
+            function rpIcon(name,size){
+              return `<svg class="rp-ico" width="${size||26}" height="${size||26}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${RP_ICON_PATHS[name]||RP_ICON_PATHS.wrench}</svg>`;
+            }
+            function serviceIconName(title){
+              const t=String(title||"").toLowerCase();
+              if(/batter|accu/.test(t)) return "battery";
+              if(/laad|charg|poort|port/.test(t)) return "charge";
+              if(/camera|lens/.test(t)) return "camera";
+              if(/software|update|data/.test(t)) return "software";
+              if(/achter|back/.test(t)) return "back";
+              if(/oca|glas/.test(t)) return "glass";
+              if(/scherm|screen|display|lcd|oled/.test(t)) return "screen";
+              return "wrench";
+            }
+            /* Short customer text for services that have no description in the settings. */
+            function serviceText(title){
+              return ({
+                screen:"Gebarsten scherm of geen beeld? Wij vervangen uw scherm vakkundig.",
+                battery:"Loopt uw toestel snel leeg? U krijgt een nieuwe batterij.",
+                charge:"Laadt uw toestel slecht of niet op? Wij reinigen of vervangen de laadpoort.",
+                camera:"Wazige foto's of een kapotte lens? Wij herstellen uw camera.",
+                software:"Vastgelopen of start uw toestel niet goed op? Wij lossen het op.",
+                back:"Gebarsten achterkant? Wij vervangen het glas netjes.",
+                glass:"Alleen het glas kapot en werkt het beeld nog? Wij vervangen alleen het glas.",
+                wrench:"Vertel ons wat er mis is, wij kijken met u mee."
+              })[serviceIconName(title)];
+            }
+            /* "Refurbished" is something we sell, not a repair: keep it out of the repair list. */
+            function isRepairService(s){ return !/^\s*refurbished\s*$/i.test(String(s[1]||"")); }
 
             function normalizeServices(input){
               if(!Array.isArray(input) || !input.length) return defaultServices;
@@ -1389,16 +1451,16 @@
               const grid = document.getElementById("servicesGrid");
               const select = document.getElementById("service");
 
-              grid.innerHTML = services.map((s,i)=>`
+              grid.innerHTML = services.map((s,i)=>!isRepairService(s)?"":`
                 <article class="service-card">
-                  <div class="ico">${esc(s[0])}</div>
-                  <h3>${esc(s[1])}</h3>
-                  <p>${esc(s[2])}</p>
+                  <div class="ico">${rpIcon(serviceIconName(s[1]))}</div>
+                  <h3>${esc(String(s[1]).trim())}</h3>
+                  <p>${esc(s[2]||serviceText(s[1]))}</p>
                   <button type="button" onclick="openRepair('home',${i})">Deze reparatie kiezen →</button>
                 </article>
               `).join("");
 
-              select.innerHTML = services.map((s,i)=>`<option value="${i}">${esc(s[1])}</option>`).join("");
+              select.innerHTML = services.map((s,i)=>isRepairService(s)?`<option value="${i}">${esc(String(s[1]).trim())}</option>`:"").join("");
             }
 
             async function loadSite(){
