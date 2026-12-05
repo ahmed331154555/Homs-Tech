@@ -62,6 +62,7 @@
       (phoneDigits ? '<a class="btn btn-sm" target="_blank" rel="noopener noreferrer" href="https://wa.me/' + esc(phoneDigits.replace(/^\+/, "")) + '">WhatsApp</a>' : "");
     c2.innerHTML = "<h3 style='margin-bottom:6px'>" + esc(t("Reparatiegegevens")) + "</h3>" +
       kv("Toestel", esc(device(o) || "—")) + kv("Reparatie", esc(o.service_name || "—")) + (o.service_group ? kv("Groep", esc(o.service_group)) : "") +
+      (o.appointment_date ? kv("Afspraak", esc(HT.day(o.appointment_date) + (o.appointment_time ? " · " + o.appointment_time : ""))) : "") +
       (o.imei ? kv("IMEI", esc(o.imei)) : "") + (o.price != null && o.price !== "" ? kv("Prijs", HT.money(o.price)) : "") + kv("Status", pillHtml(o.status || "Nieuw", HT.statusTone(o.status)));
     main.appendChild(HT.el("div.grid2", null, [c1, c2]));
 

@@ -1,5 +1,23 @@
 "use strict";
 
+const { normalizeRepairPrices, normalizeAgenda } = require("./repair-booking");
+const { normalizeCoverageAreas } = require("./repair-coverage");
+
+/* Repair booking: always hand out and store the normalized shape. */
+function shapeRepairBooking(data) {
+  const out = {};
+  if ("repairPrices" in data)
+    out.repairPrices = {
+      ...normalizeRepairPrices(data.repairPrices),
+      updatedAt: new Date().toISOString(),
+    };
+  if ("repairAgenda" in data)
+    out.repairAgenda = normalizeAgenda(data.repairAgenda);
+  if ("repairCoverage" in data)
+    out.repairCoverage = normalizeCoverageAreas(data.repairCoverage);
+  return out;
+}
+
 const ADMIN_SITE_SECTIONS = Object.freeze({
   general: Object.freeze({
     permission: "general.view",
@@ -18,6 +36,22 @@ const ADMIN_SITE_SECTIONS = Object.freeze({
     writePermission: "site.save",
     fields: Object.freeze(["repairPage", "repairCoverage"]),
     writeFields: Object.freeze(["repairPage", "repairCoverage"]),
+  }),
+  repairbooking: Object.freeze({
+    permission: "site.save",
+    writePermission: "site.save",
+    fields: Object.freeze(["repairPrices", "repairAgenda", "repairCoverage"]),
+    writeFields: Object.freeze([
+      "repairPrices",
+      "repairAgenda",
+      "repairCoverage",
+    ]),
+    present: (row) => ({
+      repairPrices: normalizeRepairPrices(row.repairPrices),
+      repairAgenda: normalizeAgenda(row.repairAgenda),
+      repairCoverage: normalizeCoverageAreas(row.repairCoverage),
+    }),
+    sanitize: shapeRepairBooking,
   }),
   phones: Object.freeze({
     permission: "phones.view",

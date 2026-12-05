@@ -47,6 +47,12 @@
     var s = d.toLocaleDateString("nl-NL", { day: "numeric", month: "short", year: "numeric" });
     return withTime === false ? s : s + ", " + d.toLocaleTimeString("nl-NL", { hour: "2-digit", minute: "2-digit" });
   };
+  /* Calendar day ("2026-12-07") as "ma 7 dec 2026", without timezone shifts. */
+  HT.day = function (iso) {
+    var d = new Date(String(iso).slice(0, 10) + "T12:00:00Z");
+    if (isNaN(d)) return "";
+    return d.toLocaleDateString("nl-NL", { weekday: "short", day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
+  };
   /* Read a value from the hash query, e.g. #/orders?id=12 -> "12". */
   HT.hashParam = function (name) {
     var q = String(location.hash || "").split("?")[1] || "";
@@ -84,6 +90,9 @@
     chart: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>', copy: '<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a1 1 0 0 1 1-1h10"/>', check: '<path d="m5 12 5 5 9-10"/>', search: '<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',
     truck: '<path d="M2 6h11v10H2zM13 9h4l4 4v3h-8z"/><circle cx="6.5" cy="18" r="1.8"/><circle cx="17.5" cy="18" r="1.8"/>',
     chev: '<path d="m6 9 6 6 6-6"/>',
+    plus: '<path d="M12 5v14M5 12h14"/>',
+    trash: '<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>',
+    calendar: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
     user: '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/>'
   };
   HT.icon = function (name, size) {

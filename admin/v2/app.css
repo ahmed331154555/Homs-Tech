@@ -412,3 +412,103 @@ html[dir=rtl] .op-arrow{display:inline-block;transform:scaleX(-1)}
 }
 @media(max-width:430px){#siteBtn{display:none}}
 @media(max-width:700px){.ol-table.cards td:nth-child(4){justify-self:end}}
+
+/* ---- Reparatieprijzen & Agenda (repair-booking.js) ---- */
+label.field>span:first-child{font-size:13px;font-weight:650;color:#334155}
+.rb-head-actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.rb-save{display:flex;align-items:center;gap:10px;padding-left:6px}
+.rb-state{font-size:13px;color:var(--mut);white-space:nowrap}
+.rb-state.warn{color:var(--warn);font-weight:650}
+.rb-layout{display:grid;grid-template-columns:300px minmax(0,1fr);gap:16px;align-items:start;margin-bottom:16px}
+.rb-models{position:sticky;top:78px;display:flex;flex-direction:column;gap:10px;max-height:calc(100vh - 100px)}
+.rb-chips{display:flex;flex-wrap:wrap;gap:6px}
+.rb-chip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 12px;font:inherit;font-size:13px;font-weight:650;color:#334155;cursor:pointer}
+.rb-chip.on{background:#0f1b3d;border-color:#0f1b3d;color:#fff}
+.rb-list{flex:1;min-height:120px;overflow:auto;display:flex;flex-direction:column;gap:2px;margin:0 -6px;padding:0 6px}
+.rb-item{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;border:0;background:none;text-align:start;padding:9px 10px;border-radius:9px;font:inherit;font-size:14px;color:var(--ink);cursor:pointer}
+.rb-item:hover{background:var(--soft)}
+.rb-item.on{background:var(--brand-soft);color:var(--brand-2);font-weight:700}
+.rb-count{font-size:12px;font-weight:700;padding:2px 8px;border-radius:999px}
+.rb-count.ok{background:var(--ok-soft);color:#166534}.rb-count.warn{background:var(--warn-soft);color:#92400e}.rb-count.bad{background:var(--soft);color:var(--mut)}
+.rb-add{width:100%;border-style:dashed;color:var(--brand)}
+.rb-matrix{padding:0;overflow:hidden}
+.rb-empty{display:flex;flex-direction:column;align-items:center;gap:8px;padding:60px 24px;text-align:center;color:var(--mut)}
+.rb-empty strong{color:var(--ink);font-size:17px}.rb-empty p{margin:0;max-width:380px}
+.rb-mhead{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 18px 0}
+.rb-mtitle{display:flex;align-items:center;gap:10px;flex:1;min-width:0}
+.rb-title{font-size:20px;font-weight:800;border-color:transparent;padding:0 8px;margin-left:-8px;max-width:360px}
+.rb-title:hover{border-color:var(--line)}
+.rb-meta{display:grid;grid-template-columns:200px minmax(0,1fr);gap:12px;padding:12px 18px 0}
+.rb-meta .field{margin:0}
+.rb-bulk{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:14px 18px;padding:10px 12px;background:#f7f9fd;border:1px solid var(--line);border-radius:12px;font-size:14px}
+.rb-bulk select.input{width:auto;min-height:36px;font-size:14px}
+.rb-pct{display:flex;align-items:center;gap:4px}
+.rb-pct .input{width:76px;min-height:36px;font-size:14px}
+.rb-round{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--mut)}
+.rb-table-wrap{overflow-x:auto}
+.rb-table td,.rb-table th{padding:10px 18px}
+.rb-table tr.off td{opacity:.5}
+.rb-table tr.off td:last-child{opacity:1}
+.rb-rep{display:flex;align-items:center;gap:10px}
+.rb-ico{width:30px;height:30px;border-radius:9px;background:var(--brand-soft);color:var(--brand);display:grid;place-items:center;flex:0 0 auto}
+.rb-euro{position:relative;width:118px}
+.rb-euro span{position:absolute;left:11px;top:50%;transform:translateY(-50%);color:var(--mut);font-size:14px}
+.rb-money{min-height:40px;padding-left:26px;font-size:15px;text-align:right;font-variant-numeric:tabular-nums}
+.rb-money.empty{background:#fffaf0;border-color:#f5c77e}
+.rb-money.bad{border-color:var(--bad);background:var(--bad-soft)}
+.rb-dur{display:flex;align-items:center;gap:6px}
+.rb-min{width:78px;min-height:40px;font-size:15px}
+.rb-dur small{color:var(--mut)}
+.rb-matrix>.hint{margin:0;padding:12px 18px 16px;background:#f7f9fd;border-top:1px solid var(--line)}
+.rb-switch{position:relative;display:inline-flex;width:42px;height:24px;flex:0 0 auto;cursor:pointer}
+.rb-switch input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer}
+.rb-switch i{pointer-events:none;position:absolute;inset:0;border-radius:12px;background:#cbd5e1;transition:background .15s}
+.rb-switch i::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 1px 3px #0003;transition:transform .15s}
+.rb-switch input:checked+i{background:var(--ok)}
+.rb-switch input:checked+i::after{transform:translateX(18px)}
+.rb-switch input:focus-visible+i{outline:3px solid #2563eb55;outline-offset:2px}
+.rb-repairs .card-head{align-items:center}
+.rb-repairs .card-head .hint{margin:4px 0 0}
+.rb-rlist{display:flex;flex-direction:column;gap:8px}
+.rb-rrow{display:grid;grid-template-columns:220px 150px minmax(0,1fr) auto;gap:8px;align-items:center}
+.rb-rrow .input{min-height:40px;font-size:14px}
+.rb-racts{display:flex;gap:4px}
+.rb-racts .icon-btn{width:38px;min-height:38px}
+.rb-agenda{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:16px;align-items:start}
+.rb-col{display:flex;flex-direction:column;gap:16px;min-width:0}
+.rb-day{display:grid;grid-template-columns:auto 110px minmax(0,1fr) 80px;align-items:center;gap:12px;padding:9px 0;border-top:1px solid #f0f3f8}
+.rb-day.off strong{color:var(--mut)}
+.rb-range{display:flex;align-items:center;gap:8px;color:var(--mut);font-size:13px}
+.rb-time{width:110px;min-height:38px;font-size:15px}
+.rb-time.bad{border-color:var(--bad)}
+.rb-slotcount{text-align:right;color:var(--mut);font-size:13px}
+.rb-three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.rb-three .field{margin:0}
+.rb-three .input{font-size:15px}
+.rb-addrow{display:grid;grid-template-columns:160px minmax(0,1fr) auto;gap:8px;margin-bottom:12px}
+.rb-addrow .input{min-height:42px;font-size:15px}
+.rb-closed{display:flex;flex-direction:column;gap:6px}
+.rb-closed-item{display:grid;grid-template-columns:auto 130px minmax(0,1fr) auto;align-items:center;gap:10px;padding:6px 6px 6px 12px;border:1px solid var(--line);border-radius:10px;font-size:14px}
+.rb-closed-item>span:first-child{color:var(--brand)}
+.rb-muted{color:var(--mut)}
+.rb-closed-item .icon-btn,.rb-area .icon-btn{width:36px;min-height:36px}
+.rb-areas{display:flex;flex-direction:column;gap:8px}
+.rb-area{display:grid;grid-template-columns:auto minmax(0,1fr) minmax(0,1.3fr) auto;align-items:center;gap:8px}
+.rb-area .input{min-height:40px;font-size:14px}
+.rb-appts{display:flex;flex-direction:column}
+.rb-appt{display:grid;grid-template-columns:110px minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 4px;border-top:1px solid #f0f3f8;color:inherit;text-decoration:none;font-size:14px}
+.rb-appt:hover{background:#f7f9fd}
+.rb-appt small{display:block;color:var(--mut);font-size:12.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media (max-width:1100px){.rb-layout,.rb-agenda{grid-template-columns:1fr}.rb-models{position:static;max-height:none}.rb-list{max-height:320px}}
+@media (max-width:700px){
+  .rb-meta,.rb-three,.rb-addrow{grid-template-columns:1fr}
+  .rb-rrow{grid-template-columns:1fr 1fr}
+  .rb-rrow>input:nth-child(3){grid-column:1/-1}
+  .rb-day{grid-template-columns:auto minmax(0,1fr);row-gap:6px}
+  .rb-range{grid-column:1/-1}
+  .rb-slotcount{display:none}
+  .rb-area{grid-template-columns:auto minmax(0,1fr) auto}
+  .rb-area>input:nth-child(3){grid-column:2/3}
+  .rb-table td,.rb-table th{padding:8px 10px}
+  .rb-save{padding-left:0}
+}
