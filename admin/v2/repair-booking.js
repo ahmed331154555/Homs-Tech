@@ -411,13 +411,13 @@
   HT.pages.repairAgenda = {
     render: function (view) {
       var data = null;
-      var save = saver(view, function () { return { repairAgenda: data.repairAgenda, repairCoverage: data.repairCoverage }; }, paintUpcoming);
+      var save = saver(view, function () { return { repairAgenda: data.repairAgenda, repairCoverage: data.repairCoverage, repairShipping: data.repairShipping }; }, paintUpcoming);
       var preview = HT.el("a.btn", { href: "/repair.html#reparatie-boeken", target: "_blank", rel: "noopener", html: HT.icon("ext", 16) + "<span>" + esc(t("Bekijk op de site")) + "</span>" });
       head(view, "Agenda en werkgebied", "Bepaalt welke dagen en tijden klanten kunnen kiezen voor reparatie aan huis, en waar we komen.", [preview, save.el]);
       var grid = HT.el("div.rb-agenda"), colA = HT.el("div.rb-col"), colB = HT.el("div.rb-col");
       grid.append(colA, colB); view.appendChild(grid);
-      var hours = HT.el("section.card"), slots = HT.el("section.card"), closed = HT.el("section.card"), area = HT.el("section.card"), upcoming = HT.el("section.card");
-      colA.append(hours, slots, upcoming); colB.append(closed, area);
+      var hours = HT.el("section.card"), slots = HT.el("section.card"), closed = HT.el("section.card"), area = HT.el("section.card"), upcoming = HT.el("section.card"), ship = HT.el("section.card");
+      colA.append(hours, slots, upcoming); colB.append(ship, closed, area);
 
       /* Half-hour steps, shown in 24h format whatever the browser locale is. */
       function timeSelect(value, label, disabled) {
@@ -525,6 +525,38 @@
         area.appendChild(list);
       }
 
+      /* Address and steps a customer gets after choosing "Opsturen". */
+      function paintShipping() {
+        var sh = data.repairShipping;
+        ship.textContent = "";
+        var pill = HT.el("span");
+        function paintPill() {
+          var ok = ["name", "street", "postcode", "city"].every(function (k) { return String(sh[k] || "").trim(); });
+          pill.innerHTML = HT.pill(ok ? "Ingesteld" : "Nog invullen", ok ? "ok" : "warn");
+        }
+        paintPill();
+        ship.appendChild(HT.el("div.card-head", null, [HT.el("div", null, [HT.el("h3", { text: t("Opsturen: verzendadres") }),
+          HT.el("p.hint", { text: t("De klant ziet dit direct na een aanmelding met ‘Opsturen’ en krijgt het in de bevestigingsmail. Het staat niet openbaar op de site.") })]),
+          pill]));
+        function inp(key, label, ph, max) {
+          var i = HT.el("input.input", { value: sh[key] || "", placeholder: ph, maxlength: max });
+          i.addEventListener("input", function () { sh[key] = i.value; save.mark(); paintPill(); });
+          return HT.el("label.field", null, [HT.el("span", { text: t(label) }), i]);
+        }
+        var steps = HT.el("textarea.input.rb-steps", { rows: 6, placeholder: t("Eén stap per regel") });
+        steps.value = (sh.steps || []).join("\n");
+        steps.addEventListener("input", function () { sh.steps = steps.value.split("\n").map(function (x) { return x.trim(); }).filter(Boolean).slice(0, 8); save.mark(); });
+        var note = HT.el("textarea.input.rb-steps", { rows: 2, maxlength: 300, placeholder: t("Bijv. openingstijden of ‘niet aangetekend versturen’ (optioneel)") });
+        note.value = sh.note || "";
+        note.addEventListener("input", function () { sh.note = note.value; save.mark(); });
+        ship.append(
+          HT.el("div.rb-ship", null, [inp("name", "Naam op het pakket", "HOMS TECH Reparaties", 80), inp("street", "Straat en huisnummer", "Voorbeeldstraat 1", 120),
+            inp("postcode", "Postcode", "1234 AB", 10), inp("city", "Plaats", "Rotterdam", 80)]),
+          HT.el("label.field", null, [HT.el("span", { text: t("Stappen voor de klant") }), steps]),
+          HT.el("label.field", null, [HT.el("span", { text: t("Extra opmerking") }), note])
+        );
+      }
+
       function paintUpcoming() {
         upcoming.textContent = "";
         upcoming.appendChild(HT.el("div.card-head", null, [HT.el("h3", { text: t("Komende afspraken aan huis") }), HT.el("a.btn.btn-sm", { href: "#/repairs", text: t("Alle reparaties") })]));
@@ -549,7 +581,7 @@
 
       HT.api(API).then(function (r) {
         data = r;
-        paintHours(); paintSlots(); paintClosed(); paintArea(); paintUpcoming();
+        paintHours(); paintSlots(); paintClosed(); paintArea(); paintShipping(); paintUpcoming();
       }).catch(function (e) { loadError(view, e); });
     }
   };

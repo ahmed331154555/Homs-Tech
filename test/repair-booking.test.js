@@ -204,7 +204,7 @@ test("admin section repairbooking is allowlisted and sanitized on save", () => {
   assert.ok(config);
   assert.deepEqual(
     [...config.writeFields],
-    ["repairPrices", "repairAgenda", "repairCoverage"],
+    ["repairPrices", "repairAgenda", "repairCoverage", "repairShipping"],
   );
   const out = config.sanitize({
     repairAgenda: { slotMinutes: 999 },
@@ -374,4 +374,38 @@ test("each repair has its own options; old renamed qualities become the default"
     { repair: "scherm", quality: "x" },
   ]);
   assert.equal(fallback.items[0].quality, "origineel");
+});
+
+test("send-in address is normalized, saved via admin and never in the catalog", () => {
+  const ship = booking.normalizeShipping({
+    name: " HOMS TECH ",
+    street: "Teststraat 1",
+    postcode: "3011ad",
+    city: "Rotterdam",
+    steps: ["Inpakken", "", "Versturen"],
+  });
+  assert.equal(ship.postcode, "3011AD");
+  assert.deepEqual(ship.steps, ["Inpakken", "Versturen"]);
+  assert.equal(booking.shippingComplete(ship), true);
+  const empty = booking.normalizeShipping(undefined);
+  assert.equal(booking.shippingComplete(empty), false);
+  assert.ok(empty.steps.length >= 3, "default steps for the customer");
+
+  const config = getAdminSiteSection("repairbooking");
+  assert.ok(config.writeFields.includes("repairShipping"));
+  assert.equal(
+    config.sanitize({ repairShipping: { city: "Delft" } }).repairShipping.city,
+    "Delft",
+  );
+  assert.equal(config.present({}).repairShipping.name, "");
+
+  assert.equal(
+    JSON.stringify(booking.publicCatalog(undefined)).includes("street"),
+    false,
+  );
+  const route = read("routes/repair-orders.js");
+  assert.match(
+    route,
+    /shipping: ship && shippingComplete\(ship\) \? ship : null/,
+  );
 });

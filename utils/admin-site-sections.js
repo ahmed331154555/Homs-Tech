@@ -1,6 +1,10 @@
 "use strict";
 
-const { normalizeRepairPrices, normalizeAgenda } = require("./repair-booking");
+const {
+  normalizeRepairPrices,
+  normalizeAgenda,
+  normalizeShipping,
+} = require("./repair-booking");
 const { normalizeCoverageAreas } = require("./repair-coverage");
 
 /* Repair booking: always hand out and store the normalized shape. */
@@ -15,6 +19,8 @@ function shapeRepairBooking(data) {
     out.repairAgenda = normalizeAgenda(data.repairAgenda);
   if ("repairCoverage" in data)
     out.repairCoverage = normalizeCoverageAreas(data.repairCoverage);
+  if ("repairShipping" in data)
+    out.repairShipping = normalizeShipping(data.repairShipping);
   return out;
 }
 
@@ -40,16 +46,23 @@ const ADMIN_SITE_SECTIONS = Object.freeze({
   repairbooking: Object.freeze({
     permission: "site.save",
     writePermission: "site.save",
-    fields: Object.freeze(["repairPrices", "repairAgenda", "repairCoverage"]),
+    fields: Object.freeze([
+      "repairPrices",
+      "repairAgenda",
+      "repairCoverage",
+      "repairShipping",
+    ]),
     writeFields: Object.freeze([
       "repairPrices",
       "repairAgenda",
       "repairCoverage",
+      "repairShipping",
     ]),
     present: (row) => ({
       repairPrices: normalizeRepairPrices(row.repairPrices),
       repairAgenda: normalizeAgenda(row.repairAgenda),
       repairCoverage: normalizeCoverageAreas(row.repairCoverage),
+      repairShipping: normalizeShipping(row.repairShipping),
     }),
     sanitize: shapeRepairBooking,
   }),
