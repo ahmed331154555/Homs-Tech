@@ -410,19 +410,10 @@ test("send-in address is normalized, saved via admin and never in the catalog", 
   );
 });
 
-test("price page lists live prices and deep-links into the booking wizard", () => {
+test("prices page keeps the quote request form and no internal admin text", () => {
   const html = read("prices.html");
-  assert.match(html, /id="priceList"/);
-  assert.match(html, /assets\/prices-page\.js\?v=/);
-  assert.match(
-    html,
-    /id="repairQuoteForm"/,
-    "quote form for unlisted devices stays",
-  );
+  assert.match(html, /id="repairQuoteForm"/);
+  assert.match(html, /id="prices-polish"/);
   assert.doesNotMatch(html, /beheerd via onze Admin/);
-  const js = read("assets/prices-page.js");
-  assert.match(js, /fetch\("\/api\/repair\/catalog"/);
-  assert.match(js, /repair\.html\?/);
-  const wizard = read("assets/repair-wizard.js");
-  assert.match(wizard, /params\.get\("model"\)/);
+  assert.doesNotMatch(html, /prices-page\.js/);
 });
