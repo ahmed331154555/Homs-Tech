@@ -24,7 +24,6 @@ const QUALITIES = Object.freeze([
     note: "Hoogwaardig onderdeel, voordeliger",
   }),
 ]);
-const QUALITY_IDS = QUALITIES.map((q) => q.id);
 const DEVICE_TYPES = Object.freeze(["telefoon", "tablet"]);
 const DAY_KEYS = Object.freeze([
   "sun",
@@ -293,7 +292,27 @@ function amsterdamNow(now) {
 
 /* ---------- normalizers ---------- */
 
-function normalizeRepairs(input) {
+const RESERVED_OPTION_IDS = new Set(["minutes", "active"]);
+const MAX_OPTIONS = 4;
+
+/* Choices for one repair (e.g. three screen types). Ids stay fixed when the
+ * name changes, so prices keep pointing at the right option. */
+function normalizeOptions(input, fallback) {
+  const source = Array.isArray(input) && input.length ? input : fallback;
+  const seen = new Set();
+  const out = [];
+  source.slice(0, MAX_OPTIONS).forEach((o) => {
+    const name = text(o?.name, 30);
+    let id = slugify(o?.id || name).slice(0, 40);
+    if (!id || !name || RESERVED_OPTION_IDS.has(id)) return;
+    if (seen.has(id)) return;
+    seen.add(id);
+    out.push({ id, name, note: text(o?.note, 80) });
+  });
+  return out.length ? out : fallback.map((o) => ({ ...o }));
+}
+
+function normalizeRepairs(input, defaultOptions) {
   const source = Array.isArray(input) && input.length ? input : DEFAULT_REPAIRS;
   const seen = new Set();
   const out = [];
@@ -310,31 +329,32 @@ function normalizeRepairs(input) {
         .map((k) => text(k, 40).toLowerCase())
         .filter(Boolean)
         .slice(0, 30),
+      options: normalizeOptions(r?.options, defaultOptions),
     });
   });
   return out;
 }
 
-function normalizeModelPrices(prices, repairIds) {
+function normalizeModelPrices(prices, repairs) {
   const out = {};
   if (!prices || typeof prices !== "object") return out;
-  repairIds.forEach((rid) => {
-    const p = prices[rid];
+  repairs.forEach((r) => {
+    const p = prices[r.id];
     if (!p || typeof p !== "object") return;
     const entry = {
       minutes: minutesOf(p.minutes, 60),
       active: p.active !== false,
     };
-    QUALITY_IDS.forEach((q) => {
-      entry[q] = priceOrNull(p[q]);
+    r.options.forEach((o) => {
+      entry[o.id] = priceOrNull(p[o.id]);
     });
-    out[rid] = entry;
+    out[r.id] = entry;
   });
   return out;
 }
 
-/* The two price levels keep fixed ids; their names and descriptions are the
- * shop's own (set in Admin › Reparatieprijzen). */
+/* Default choices for repairs that have no options of their own. Older
+ * data stored renamed defaults in repairPrices.qualities. */
 function normalizeQualities(input) {
   const list = Array.isArray(input) ? input : [];
   return QUALITIES.map((base) => {
@@ -349,8 +369,10 @@ function normalizeQualities(input) {
 
 function normalizeRepairPrices(input) {
   const src = input && typeof input === "object" ? input : {};
-  const repairs = normalizeRepairs(src.repairs);
-  const repairIds = repairs.map((r) => r.id);
+  const repairs = normalizeRepairs(
+    src.repairs,
+    normalizeQualities(src.qualities),
+  );
   const models = [];
   const seen = new Set();
   const modelSource = Array.isArray(src.models) ? src.models : defaultModels();
@@ -369,11 +391,10 @@ function normalizeRepairPrices(input) {
         .map((a) => text(a, 60))
         .filter(Boolean)
         .slice(0, 10),
-      prices: normalizeModelPrices(m?.prices, repairIds),
+      prices: normalizeModelPrices(m?.prices, repairs),
     });
   });
   return {
-    qualities: normalizeQualities(src.qualities),
     repairs,
     models,
     updatedAt: text(src.updatedAt, 40) || null,
@@ -424,7 +445,6 @@ function normalizeAgenda(input) {
 function publicCatalog(repairPrices) {
   const data = normalizeRepairPrices(repairPrices);
   return {
-    qualities: data.qualities,
     repairs: data.repairs,
     models: data.models.map((m) => {
       const prices = {};
@@ -432,8 +452,9 @@ function publicCatalog(repairPrices) {
         const p = m.prices[rid];
         if (!p.active) return;
         const entry = { minutes: p.minutes };
-        QUALITY_IDS.forEach((q) => {
-          if (p[q] !== null) entry[q] = p[q];
+        const repair = data.repairs.find((r) => r.id === rid);
+        repair.options.forEach((o) => {
+          if (p[o.id] !== null) entry[o.id] = p[o.id];
         });
         prices[rid] = entry;
       });
@@ -572,13 +593,12 @@ function quoteSelection(repairPrices, modelId, selection, customDevice) {
     if (!repair) return { error: "Onbekende reparatie gekozen." };
     if (items.some((i) => i.repair === repair.id)) continue;
     const entry = model.prices[repair.id];
-    // Use the requested quality, or the other one when only that is priced.
-    const wanted = QUALITY_IDS.includes(pick?.quality)
-      ? pick.quality
-      : "origineel";
+    // Use the requested option, or the first one that has a price.
+    const ids = repair.options.map((o) => o.id);
+    const wanted = ids.includes(pick?.quality) ? pick.quality : ids[0];
     const quality =
       entry && typeof entry[wanted] !== "number"
-        ? QUALITY_IDS.find((q) => typeof entry[q] === "number") || wanted
+        ? ids.find((q) => typeof entry[q] === "number") || wanted
         : wanted;
     const price =
       entry && typeof entry[quality] === "number" ? entry[quality] : null;
@@ -607,8 +627,9 @@ function quoteSelection(repairPrices, modelId, selection, customDevice) {
             i.name +
             (i.quality
               ? " (" +
-                (catalog.qualities.find((q) => q.id === i.quality)?.name ||
-                  "") +
+                (catalog.repairs
+                  .find((r) => r.id === i.repair)
+                  ?.options.find((o) => o.id === i.quality)?.name || "") +
                 ")"
               : ""),
         )

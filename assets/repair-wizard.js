@@ -67,20 +67,23 @@
     var p = m && m.prices[rid];
     return p && typeof p[quality] === "number" ? p[quality] : null;
   }
+  /* Each repair has its own choices (e.g. three screen types); only the
+   * ones with a price for this model are offered. */
+  function optionsOf(rid) { var r = repairById(rid); return r ? r.options || [] : []; }
+  function pricedOptions(m, rid) {
+    return optionsOf(rid).filter(function (o) { return priceOf(m, rid, o.id) !== null; });
+  }
   function defaultQuality(m, rid) {
-    if (priceOf(m, rid, "origineel") !== null) return "origineel";
-    if (priceOf(m, rid, "premium") !== null) return "premium";
-    return "origineel";
+    var priced = pricedOptions(m, rid), all = optionsOf(rid);
+    return priced.length ? priced[0].id : all.length ? all[0].id : "";
   }
   function fromPrice(m, rid) {
-    var a = priceOf(m, rid, "origineel"), b = priceOf(m, rid, "premium");
-    if (a === null) return b;
-    if (b === null) return a;
-    return Math.min(a, b);
+    var list = pricedOptions(m, rid).map(function (o) { return priceOf(m, rid, o.id); });
+    return list.length ? Math.min.apply(null, list) : null;
   }
-  function qualityName(id) {
-    var q = catalog && catalog.qualities.filter(function (x) { return x.id === id; })[0];
-    return q ? q.name : id;
+  function optionName(rid, id) {
+    var o = optionsOf(rid).filter(function (x) { return x.id === id; })[0];
+    return o ? o.name : "";
   }
   function picked() { return Object.keys(S.selection); }
   function quote() {
@@ -214,7 +217,7 @@
     if (S.modelId === "overig") html += '<p class="rw-hint">Prijzen voor ' + esc(m.name) + " volgen na de diagnose.</p>";
     html += '<div class="rw-repairs">' + catalog.repairs.map(function (r) {
       var on = !!S.selection[r.id], p = m && m.prices[r.id], from = fromPrice(m, r.id);
-      var both = priceOf(m, r.id, "origineel") !== null && priceOf(m, r.id, "premium") !== null;
+      var choices = pricedOptions(m, r.id), both = choices.length > 1;
       var q = S.selection[r.id] || defaultQuality(m, r.id);
       var price = on ? priceOf(m, r.id, q) : from;
       return '<div class="rw-repair' + (on ? " on" : "") + '">' +
@@ -223,8 +226,8 @@
         '<span class="rw-repair-text"><b>' + esc(r.name) + "</b><small>" + (p && p.minutes ? icon("clock", 13) + " ca. " + minutesLabel(p.minutes) : "Duur na diagnose") + "</small></span>" +
         '<span class="rw-price">' + (price === null ? '<small>Prijs op aanvraag</small>' : (!on && both ? "<small>vanaf</small>" : "") + euro(price)) + "</span>" +
         '<span class="rw-check">' + icon("check", 16) + "</span></button>" +
-        (on && both ? '<div class="rw-quality" role="radiogroup" aria-label="Kwaliteit onderdeel">' + catalog.qualities.map(function (ql) {
-          return '<button type="button" role="radio" aria-checked="' + (q === ql.id) + '" class="' + (q === ql.id ? "on" : "") + '" data-quality="' + ql.id + '" data-for="' + r.id + '"><b>' + esc(ql.name) + " · " + euro(priceOf(m, r.id, ql.id)) + "</b>" + (ql.note ? "<small>" + esc(ql.note) + "</small>" : "") + "</button>";
+        (on && both ? '<div class="rw-quality n' + choices.length + '" role="radiogroup" aria-label="Kies een optie">' + choices.map(function (ql) {
+          return '<button type="button" role="radio" aria-checked="' + (q === ql.id) + '" class="' + (q === ql.id ? "on" : "") + '" data-quality="' + ql.id + '" data-for="' + r.id + '"><b>' + esc(ql.name) + '</b><span class="rw-q-price">' + euro(priceOf(m, r.id, ql.id)) + "</span>" + (ql.note ? "<small>" + esc(ql.note) + "</small>" : "") + "</button>";
         }).join("") + "</div>" : "") +
         "</div>";
     }).join("") + "</div>";
@@ -284,7 +287,7 @@
     var m = model(), q = quote();
     var rows = '<div class="rw-sum-row"><span>Toestel</span><b>' + (m ? esc(m.name) : "—") + "</b></div>";
     rows += q.items.length ? q.items.map(function (i) {
-      return '<div class="rw-sum-row"><span>' + esc(i.name) + (i.quality ? " <em>" + esc(qualityName(i.quality)) + "</em>" : "") + "</span><b>" + (i.price === null ? (i.name === "Diagnose" ? "na diagnose" : "op aanvraag") : euro(i.price)) + "</b></div>";
+      return '<div class="rw-sum-row"><span>' + esc(i.name) + (i.quality ? " <em>" + esc(optionName(i.id, i.quality)) + "</em>" : "") + "</span><b>" + (i.price === null ? (i.name === "Diagnose" ? "na diagnose" : "op aanvraag") : euro(i.price)) + "</b></div>";
     }).join("") : '<div class="rw-sum-row"><span>Reparatie</span><b>—</b></div>';
     if (S.step >= 3 || S.date) rows += '<div class="rw-sum-row"><span>' + (S.method === "home" ? "Afspraak" : "Methode") + "</span><b>" + (S.method === "home" ? (S.date ? esc(dayLabel(S.date) + ", " + S.time.slice(0, 5)) : "Aan huis") : "Opsturen") + "</b></div>";
     var total = q.diagnose ? "Na diagnose" : q.items.length ? (q.complete ? euro(q.total) : q.total ? "vanaf " + euro(q.total) : "Op aanvraag") : "—";
@@ -481,7 +484,7 @@
     var notes = [
       "Methode: " + (S.method === "home" ? "Reparatie aan huis" : "Toestel opsturen"),
       "Toestel: " + m.name,
-      "Reparatie: " + q.items.map(function (i) { return i.name + (i.quality ? " (" + qualityName(i.quality) + ")" : ""); }).join(", "),
+      "Reparatie: " + q.items.map(function (i) { return i.name + (i.quality ? " (" + optionName(i.id, i.quality) + ")" : ""); }).join(", "),
       "Adres: " + address,
       S.notes.trim() ? "Opmerking: " + S.notes.trim() : ""
     ].filter(Boolean).join("\n");
@@ -570,7 +573,7 @@
     } else {
       var m = r.model, rows = (r.repairs.length ? r.repairs : catalog.repairs.map(function (x) { return x.id; })).map(function (rid) {
         var rep = repairById(rid), from = fromPrice(m, rid), p = m.prices[rid];
-        return '<li><span class="rw-ico sm">' + icon(rep.icon, 18) + "</span><span><b>" + esc(rep.name) + "</b>" + (p && p.minutes ? "<small>ca. " + minutesLabel(p.minutes) + "</small>" : "") + "</span><b class=\"rw-price\">" + (from === null ? "<small>Prijs op aanvraag</small>" : (priceOf(m, rid, "origineel") !== null && priceOf(m, rid, "premium") !== null ? "<small>vanaf</small>" : "") + euro(from)) + "</b></li>";
+        return '<li><span class="rw-ico sm">' + icon(rep.icon, 18) + "</span><span><b>" + esc(rep.name) + "</b>" + (p && p.minutes ? "<small>ca. " + minutesLabel(p.minutes) + "</small>" : "") + "</span><b class=\"rw-price\">" + (from === null ? "<small>Prijs op aanvraag</small>" : (pricedOptions(m, rid).length > 1 ? "<small>vanaf</small>" : "") + euro(from)) + "</b></li>";
       }).join("");
       html = '<div class="rw-result-head">' + icon(m.type === "tablet" ? "tablet" : "phone", 22) + "<div><b>" + esc(m.name) + "</b><small>" + (r.repairs.length ? "Gevonden voor jouw zoekopdracht" : "Alle reparaties voor dit toestel") + "</small></div></div>" +
         '<ul class="rw-result-list">' + rows + "</ul>" +

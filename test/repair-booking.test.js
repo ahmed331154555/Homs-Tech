@@ -239,22 +239,29 @@ test("admin price page: CSV round trip, bulk change and coverage count", () => {
   const data = plain(pricedCatalog());
 
   const csv = rb.toCsv(data);
-  assert.match(
+  assert.equal(
     csv.split("\r\n")[0],
-    /^merk;soort;model;reparatie;origineel;premium;minuten;actief$/,
+    "merk;soort;model;reparatie;optie;prijs;minuten;actief",
   );
   assert.ok(
-    csv.includes("Apple;telefoon;iPhone 13;Scherm vervangen;189,5;99;45;ja"),
+    csv.includes(
+      "Apple;telefoon;iPhone 13;Scherm vervangen;Origineel;189,5;45;ja",
+    ),
+  );
+  assert.ok(
+    csv.includes("Apple;telefoon;iPhone 13;Scherm vervangen;Premium;99;45;ja"),
   );
 
   const fresh = plain(booking.normalizeRepairPrices(undefined));
   const res = rb.applyCsv(
     fresh,
     csv +
-      '\r\nNokia;telefoon;"Nokia G42";Scherm vervangen;"89,95";;50;ja\r\nApple;telefoon;iPhone 13;Onbekend;1;;;ja',
+      '\r\nNokia;telefoon;"Nokia G42";Scherm vervangen;Origineel;"89,95";50;ja' +
+      "\r\nApple;telefoon;iPhone 13;Onbekend;Origineel;1;;ja" +
+      "\r\nApple;telefoon;iPhone 13;Scherm vervangen;OLED;1;;ja",
   );
   assert.equal(res.models, 1);
-  assert.equal(res.skipped.length, 1);
+  assert.equal(res.skipped.length, 2, "unknown repair and unknown option");
   const m = fresh.models.find((x) => x.name === "iPhone 13");
   assert.equal(m.prices.scherm.origineel, 189.5);
   assert.equal(m.prices.camera.active, false);
@@ -263,15 +270,32 @@ test("admin price page: CSV round trip, bulk change and coverage count", () => {
     89.95,
   );
 
-  const one = [{ prices: { scherm: { origineel: 199, premium: 99 } } }];
+  // Older files with one column per option still import.
+  const legacy = plain(booking.normalizeRepairPrices(undefined));
+  const r2 = rb.applyCsv(
+    legacy,
+    "merk;soort;model;reparatie;origineel;premium;minuten;actief\r\nApple;telefoon;iPhone 13;Batterij vervangen;79;59;30;ja",
+  );
+  assert.equal(r2.prices, 2);
+  const b = legacy.models.find((x) => x.name === "iPhone 13").prices.batterij;
+  assert.deepEqual([b.origineel, b.premium, b.minutes], [79, 59, 30]);
+
+  const one = [
+    { prices: { scherm: { origineel: 199, oled: 99, minutes: 45 } } },
+  ];
   assert.equal(rb.bump(one, 10, true), 2);
   assert.deepEqual(plain(one[0].prices.scherm), {
     origineel: 219,
-    premium: 109,
+    oled: 109,
+    minutes: 45,
   });
 
   const cov = rb.coverage(m, data.repairs);
   assert.deepEqual(plain(cov), { filled: 2, total: 6 });
+
+  const rep = { options: [{ id: "origineel" }, { id: "oled" }] };
+  assert.equal(rb.optionId(rep, "OLED"), "oled-2");
+  assert.equal(rb.optionId(rep, "minutes"), "minutes-2");
 });
 
 test("repair page mounts the booking wizard and no longer ships the old modal", () => {
@@ -287,28 +311,67 @@ test("repair page mounts the booking wizard and no longer ships the old modal", 
   assert.match(wizard, /wizard: true/);
 });
 
-test("quality names are the shop's own and flow into quotes", () => {
+test("each repair has its own options; old renamed qualities become the default", () => {
   const data = booking.normalizeRepairPrices({
-    qualities: [
-      { id: "premium", name: "Apple origineel", note: "" },
-      { id: "hack", name: "x" },
+    qualities: [{ id: "premium", name: "Apple origineel", note: "" }],
+    repairs: [
+      {
+        id: "scherm",
+        name: "Scherm vervangen",
+        options: [
+          { id: "origineel", name: "Origineel" },
+          { name: "OLED", note: "Goede kopie" },
+          { name: "LCD" },
+          { name: "minutes" },
+        ],
+      },
+      { id: "batterij", name: "Batterij vervangen" },
+      {
+        id: "speaker",
+        name: "Speaker",
+        options: [{ name: "Origineel" }, { name: "Kopie" }],
+      },
     ],
     models: [
       {
         name: "iPhone 13",
-        prices: { scherm: { origineel: 150, premium: 250 } },
+        prices: {
+          scherm: { origineel: 200, oled: 150, lcd: 90, premium: 5 },
+          batterij: { origineel: 80, premium: 95 },
+        },
       },
     ],
   });
+  const ids = (rid) =>
+    data.repairs.find((r) => r.id === rid).options.map((o) => o.id);
   assert.deepEqual(
-    data.qualities.map((q) => q.name),
+    ids("scherm"),
+    ["origineel", "oled", "lcd"],
+    "reserved ids are dropped",
+  );
+  assert.deepEqual(ids("speaker"), ["origineel", "kopie"]);
+  assert.deepEqual(
+    data.repairs.find((r) => r.id === "batterij").options.map((o) => o.name),
     ["Origineel", "Apple origineel"],
   );
-  assert.equal(data.qualities[1].note, "");
-  const cat = booking.publicCatalog(data);
-  assert.equal(cat.qualities[1].name, "Apple origineel");
+  assert.deepEqual(plain(data.models[0].prices.scherm), {
+    minutes: 60,
+    active: true,
+    origineel: 200,
+    oled: 150,
+    lcd: 90,
+  });
   const q = booking.quoteSelection(data, "iphone-13", [
-    { repair: "scherm", quality: "premium" },
+    { repair: "scherm", quality: "lcd" },
+    { repair: "batterij", quality: "premium" },
   ]);
-  assert.match(q.serviceName, /Scherm vervangen \(Apple origineel\)/);
+  assert.equal(q.total, 90 + 95);
+  assert.match(
+    q.serviceName,
+    /Scherm vervangen \(LCD\), Batterij vervangen \(Apple origineel\)/,
+  );
+  const fallback = booking.quoteSelection(data, "iphone-13", [
+    { repair: "scherm", quality: "x" },
+  ]);
+  assert.equal(fallback.items[0].quality, "origineel");
 });
