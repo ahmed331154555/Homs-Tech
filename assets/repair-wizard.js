@@ -226,8 +226,8 @@
         '<span class="rw-repair-text"><b>' + esc(r.name) + "</b><small>" + (p && p.minutes ? icon("clock", 13) + " ca. " + minutesLabel(p.minutes) : "Duur na diagnose") + "</small></span>" +
         '<span class="rw-price">' + (price === null ? '<small>Prijs op aanvraag</small>' : (!on && both ? "<small>vanaf</small>" : "") + euro(price)) + "</span>" +
         '<span class="rw-check">' + icon("check", 16) + "</span></button>" +
-        (on && both ? '<div class="rw-quality n' + choices.length + '" role="radiogroup" aria-label="Kies een optie">' + choices.map(function (ql) {
-          return '<button type="button" role="radio" aria-checked="' + (q === ql.id) + '" class="' + (q === ql.id ? "on" : "") + '" data-quality="' + ql.id + '" data-for="' + r.id + '"><b>' + esc(ql.name) + '</b><span class="rw-q-price">' + euro(priceOf(m, r.id, ql.id)) + "</span>" + (ql.note ? "<small>" + esc(ql.note) + "</small>" : "") + "</button>";
+        (on && both ? '<div class="rw-quality" role="radiogroup" aria-label="Kies een optie voor ' + esc(r.name) + '"><p class="rw-quality-label">Kies een optie</p>' + choices.map(function (ql) {
+          return '<button type="button" role="radio" aria-checked="' + (q === ql.id) + '" class="' + (q === ql.id ? "on" : "") + '" data-quality="' + ql.id + '" data-for="' + r.id + '"><span class="rw-radio" aria-hidden="true"></span><span class="rw-q-text"><b>' + esc(ql.name) + "</b>" + (ql.note ? "<small>" + esc(ql.note) + "</small>" : "") + '</span><span class="rw-q-price">' + euro(priceOf(m, r.id, ql.id)) + "</span></button>";
         }).join("") + "</div>" : "") +
         "</div>";
     }).join("") + "</div>";
