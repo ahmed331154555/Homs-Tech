@@ -286,3 +286,29 @@ test("repair page mounts the booking wizard and no longer ships the old modal", 
   assert.match(wizard, /\/api\/repair\/slots\?days=14/);
   assert.match(wizard, /wizard: true/);
 });
+
+test("quality names are the shop's own and flow into quotes", () => {
+  const data = booking.normalizeRepairPrices({
+    qualities: [
+      { id: "premium", name: "Apple origineel", note: "" },
+      { id: "hack", name: "x" },
+    ],
+    models: [
+      {
+        name: "iPhone 13",
+        prices: { scherm: { origineel: 150, premium: 250 } },
+      },
+    ],
+  });
+  assert.deepEqual(
+    data.qualities.map((q) => q.name),
+    ["Origineel", "Apple origineel"],
+  );
+  assert.equal(data.qualities[1].note, "");
+  const cat = booking.publicCatalog(data);
+  assert.equal(cat.qualities[1].name, "Apple origineel");
+  const q = booking.quoteSelection(data, "iphone-13", [
+    { repair: "scherm", quality: "premium" },
+  ]);
+  assert.match(q.serviceName, /Scherm vervangen \(Apple origineel\)/);
+});

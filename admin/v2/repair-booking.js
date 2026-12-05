@@ -161,9 +161,9 @@
       head(view, "Reparatieprijzen", "De prijzen die klanten direct zien in de zoekbalk en stap 2 van de reparatiepagina.", [preview, importBtn, exportBtn, fileIn, save.el]);
 
       var kpis = HT.el("div.kpis"), layout = HT.el("div.rb-layout"), side = HT.el("section.card.rb-models"), main = HT.el("section.card.rb-matrix");
-      var repairsCard = HT.el("section.card.rb-repairs");
+      var repairsCard = HT.el("section.card.rb-repairs"), qualCard = HT.el("section.card.rb-quals");
       layout.append(side, main);
-      view.append(kpis, layout, repairsCard);
+      view.append(kpis, layout, qualCard, repairsCard);
 
       fileIn.addEventListener("change", function () {
         var f = fileIn.files && fileIn.files[0]; if (!f) return;
@@ -285,7 +285,7 @@
           HT.el("label.rb-round", null, [round, HT.el("span", { text: t("afronden op ,99 → hele euro’s eindigend op 9") })]), apply]));
 
         var table = HT.el("table.table.rb-table");
-        table.innerHTML = "<thead><tr><th>" + esc(t("Reparatie")) + "</th><th>" + esc(t("Origineel")) + "</th><th>" + esc(t("Premium")) + "</th><th>" + esc(t("Duur")) + "</th><th>" + esc(t("Online")) + "</th></tr></thead>";
+        table.innerHTML = "<thead><tr><th>" + esc(t("Reparatie")) + "</th><th>" + esc(data.qualities[0].name) + "</th><th>" + esc(data.qualities[1].name) + "</th><th>" + esc(t("Duur")) + "</th><th>" + esc(t("Online")) + "</th></tr></thead>";
         var tb = HT.el("tbody"); table.appendChild(tb);
         data.repairs.forEach(function (r) {
           var p = m.prices[r.id] || { origineel: null, premium: null, minutes: 60, active: true };
@@ -313,7 +313,7 @@
           tb.appendChild(tr);
         });
         main.appendChild(HT.el("div.rb-table-wrap", null, [table]));
-        main.appendChild(HT.el("p.hint", { text: t("Leeg = ‘Prijs op aanvraag’. Uit = deze reparatie wordt voor dit model niet getoond. Premium leeg laten als je die kwaliteit niet aanbiedt.") }));
+        main.appendChild(HT.el("p.hint", { text: t("Leeg = ‘Prijs op aanvraag’. Uit = deze reparatie wordt voor dit model niet getoond. Laat een kolom leeg als je die kwaliteit voor deze reparatie niet aanbiedt.") }));
       }
       function paintSideCounts() {
         side.querySelectorAll(".rb-item").forEach(function (b, i) {
@@ -354,7 +354,27 @@
         repairsCard.appendChild(rows);
       }
 
-      function paintAll() { paintKpis(); paintSide(); paintMain(); paintRepairs(); }
+      /* Names of the two price columns, as the customer sees them. */
+      function paintQualities() {
+        qualCard.textContent = "";
+        qualCard.appendChild(HT.el("div.card-head", null, [HT.el("div", null, [HT.el("h3", { text: t("Kwaliteiten") }),
+          HT.el("p.hint", { text: t("De namen van de twee prijskolommen, zoals de klant ze ziet bij het kiezen van een reparatie.") })])]));
+        var rows = HT.el("div.rb-qlist");
+        data.qualities.forEach(function (q, i) {
+          var name = HT.el("input.input", { value: q.name, maxlength: 30, placeholder: i ? "Premium" : "Origineel", "aria-label": t("Naam") + " " + (i + 1) });
+          name.addEventListener("input", function () {
+            var v = name.value.trim(); if (!v) return;
+            q.name = v; save.mark();
+            var th = main.querySelectorAll(".rb-table thead th")[i + 1]; if (th) th.textContent = v;
+          });
+          name.addEventListener("change", function () { if (!name.value.trim()) name.value = q.name; });
+          var note = HT.el("input.input", { value: q.note, maxlength: 80, placeholder: t("Korte uitleg (optioneel)"), "aria-label": t("Uitleg") + " " + (i + 1) });
+          note.addEventListener("input", function () { q.note = note.value.trim(); save.mark(); });
+          rows.appendChild(HT.el("div.rb-qrow", null, [HT.el("span.rb-qnum", { text: t("Kolom") + " " + (i + 1) }), name, note]));
+        });
+        qualCard.appendChild(rows);
+      }
+      function paintAll() { paintKpis(); paintSide(); paintMain(); paintQualities(); paintRepairs(); }
 
       HT.api(API).then(function (r) {
         data = r.repairPrices;

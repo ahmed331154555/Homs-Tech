@@ -333,6 +333,20 @@ function normalizeModelPrices(prices, repairIds) {
   return out;
 }
 
+/* The two price levels keep fixed ids; their names and descriptions are the
+ * shop's own (set in Admin › Reparatieprijzen). */
+function normalizeQualities(input) {
+  const list = Array.isArray(input) ? input : [];
+  return QUALITIES.map((base) => {
+    const own = list.find((q) => q && q.id === base.id) || {};
+    return {
+      id: base.id,
+      name: text(own.name, 30) || base.name,
+      note: own.note === undefined ? base.note : text(own.note, 80),
+    };
+  });
+}
+
 function normalizeRepairPrices(input) {
   const src = input && typeof input === "object" ? input : {};
   const repairs = normalizeRepairs(src.repairs);
@@ -358,7 +372,12 @@ function normalizeRepairPrices(input) {
       prices: normalizeModelPrices(m?.prices, repairIds),
     });
   });
-  return { repairs, models, updatedAt: text(src.updatedAt, 40) || null };
+  return {
+    qualities: normalizeQualities(src.qualities),
+    repairs,
+    models,
+    updatedAt: text(src.updatedAt, 40) || null,
+  };
 }
 
 function normalizeAgenda(input) {
@@ -405,7 +424,7 @@ function normalizeAgenda(input) {
 function publicCatalog(repairPrices) {
   const data = normalizeRepairPrices(repairPrices);
   return {
-    qualities: QUALITIES,
+    qualities: data.qualities,
     repairs: data.repairs,
     models: data.models.map((m) => {
       const prices = {};
@@ -588,7 +607,8 @@ function quoteSelection(repairPrices, modelId, selection, customDevice) {
             i.name +
             (i.quality
               ? " (" +
-                (QUALITIES.find((q) => q.id === i.quality)?.name || "") +
+                (catalog.qualities.find((q) => q.id === i.quality)?.name ||
+                  "") +
                 ")"
               : ""),
         )
@@ -607,6 +627,7 @@ module.exports = {
   slugify,
   amsterdamNow,
   addDays,
+  normalizeQualities,
   normalizeRepairPrices,
   normalizeAgenda,
   publicCatalog,
