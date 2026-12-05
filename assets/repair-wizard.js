@@ -694,6 +694,24 @@
   box.innerHTML = '<div class="rw-loading">Reparaties laden…</div>';
   loadCatalog().then(function () {
     var b = brands(); if (b.indexOf(S.brand) === -1) S.brand = b[0] || "";
+    /* Deep link from the price page: ?model=…&repair=…&option=… */
+    var params = new URLSearchParams(location.search);
+    var linked = catalog.models.filter(function (x) { return x.id === params.get("model"); })[0];
+    if (linked) {
+      S.type = linked.type; S.brand = linked.brand; S.modelId = linked.id;
+      var rid = params.get("repair");
+      if (rid && repairById(rid)) {
+        var opt = params.get("option");
+        S.selection[rid] = optionsOf(rid).some(function (o) { return o.id === opt && priceOf(linked, rid, o.id) !== null; }) ? opt : defaultQuality(linked, rid);
+      }
+      S.step = 2;
+      render();
+      setTimeout(function () {
+        var top = mount.querySelector("[data-wizard]").getBoundingClientRect().top + window.pageYOffset - 90;
+        window.scrollTo({ top: top, behavior: "smooth" });
+      }, 300);
+      return;
+    }
     render();
     if (location.hash === "#reparatie-boeken" && searchInput) searchInput.focus({ preventScroll: true });
   }).catch(function () {
