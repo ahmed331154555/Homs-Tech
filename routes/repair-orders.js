@@ -4,6 +4,32 @@ const {
   isPostcodeCovered,
   isLocationCovered,
 } = require("../utils/repair-coverage");
+const {
+  normalizeAgenda,
+  publicCatalog,
+  buildSchedule,
+  isSlotOffered,
+  quoteSelection,
+  amsterdamNow,
+  addDays,
+} = require("../utils/repair-booking");
+
+async function loadBookingSettings(pool) {
+  const result = await pool.query(
+    `SELECT data->'repairPrices' AS prices,
+            data->'repairAgenda' AS agenda,
+            data->'repairCoverage' AS areas
+       FROM site_settings WHERE id = 1`,
+  );
+  const row = result.rows[0] || {};
+  return { prices: row.prices, agenda: row.agenda, areas: row.areas };
+}
+
+function text(value, max) {
+  return String(value == null ? "" : value)
+    .trim()
+    .slice(0, max);
+}
 
 function registerRepairOrderRoutes(
   app,
@@ -36,6 +62,57 @@ function registerRepairOrderRoutes(
         error: "Werkgebied kon niet worden gecontroleerd.",
         covered: false,
       });
+    }
+  });
+
+  // Price list for the repair wizard (only active prices are exposed).
+  app.get("/api/repair/catalog", async (req, res) => {
+    try {
+      const { prices } = await loadBookingSettings(pool);
+      res.set("Cache-Control", "public, max-age=60");
+      return res.json({ success: true, ...publicCatalog(prices) });
+    } catch (error) {
+      console.error("Repair catalog error:", error);
+      return res
+        .status(503)
+        .json({ error: "Reparatieprijzen konden niet worden geladen." });
+    }
+  });
+
+  // Bookable days and time slots for home repairs.
+  app.get("/api/repair/slots", async (req, res) => {
+    try {
+      const from = String(req.query.from || "").trim();
+      const days = Math.max(1, Math.min(Number(req.query.days) || 7, 21));
+      const { agenda } = await loadBookingSettings(pool);
+      const today = amsterdamNow().date;
+      const start =
+        /^\d{4}-\d{2}-\d{2}$/.test(from) && from > today ? from : today;
+      const end = addDays(start, days - 1);
+      const result = await pool.query(
+        `SELECT to_char(appointment_date, 'YYYY-MM-DD') AS date, appointment_time AS time
+           FROM service_orders
+          WHERE service_category = 'Reparatie'
+            AND service_group = 'Aan huis'
+            AND appointment_date BETWEEN $1::date AND $2::date
+            AND appointment_time IS NOT NULL
+            AND status <> 'Geannuleerd'`,
+        [start, end],
+      );
+      res.set("Cache-Control", "no-store");
+      return res.json({
+        success: true,
+        ...buildSchedule(agenda, {
+          fromDate: start,
+          count: days,
+          booked: result.rows,
+        }),
+      });
+    } catch (error) {
+      console.error("Repair slots error:", error);
+      return res
+        .status(503)
+        .json({ error: "Beschikbare tijden konden niet worden geladen." });
     }
   });
 
@@ -116,9 +193,37 @@ function registerRepairOrderRoutes(
           extraFields && typeof extraFields === "object" ? extraFields : {},
       };
 
+      const isRepair = clean.serviceCategory.toLowerCase() === "reparatie";
       const isHomeRepair =
-        clean.serviceCategory.toLowerCase() === "reparatie" &&
-        clean.serviceGroup.toLowerCase() === "aan huis";
+        isRepair && clean.serviceGroup.toLowerCase() === "aan huis";
+      const settings = isRepair ? await loadBookingSettings(pool) : {};
+
+      // Wizard bookings: price and service name are computed on the server.
+      if (isRepair && clean.extraFields.wizard) {
+        const quote = quoteSelection(
+          settings.prices,
+          clean.extraFields.modelId,
+          clean.extraFields.selection,
+          clean.extraFields.customDevice,
+        );
+        if (quote.error) return res.status(400).json({ error: quote.error });
+        clean.serviceName = quote.serviceName;
+        clean.price = quote.total === null ? "" : quote.total.toFixed(2);
+        clean.priceCurrency = "EUR";
+        clean.extraFields = {
+          wizard: true,
+          modelId: quote.model.id,
+          model: quote.model.name,
+          brand: quote.model.id === "overig" ? "" : quote.model.brand,
+          deviceType: quote.model.type,
+          selection: quote.items,
+          estimatedMinutes: quote.minutes,
+          postcode: text(clean.extraFields.postcode, 10),
+          houseNumber: text(clean.extraFields.houseNumber, 12),
+          street: text(clean.extraFields.street, 120),
+          location: text(clean.extraFields.location, 120),
+        };
+      }
 
       if (isHomeRepair) {
         const postcode = normalizeDutchPostcode(
@@ -130,10 +235,7 @@ function registerRepairOrderRoutes(
             clean.notes ||
             "",
         ).trim();
-        const coverage = await pool.query(
-          "SELECT data->'repairCoverage' AS areas FROM site_settings WHERE id = 1",
-        );
-        const areas = coverage.rows[0]?.areas;
+        const areas = settings.areas;
         if (
           !isLocationCovered(location, areas) &&
           !isPostcodeCovered(postcode, areas)
@@ -153,23 +255,18 @@ function registerRepairOrderRoutes(
             .status(400)
             .json({ error: "Kies een beschikbaar tijdstip." });
         }
-
-        // Prevent direct API submissions for times outside the public schedule.
-        const allowedTimes = new Set([
-          "09:00 - 10:00",
-          "10:00 - 11:00",
-          "11:00 - 12:00",
-          "12:00 - 13:00",
-          "13:00 - 14:00",
-          "14:00 - 15:00",
-          "15:00 - 16:00",
-          "16:00 - 17:00",
-          "17:00 - 18:00",
-          "18:00 - 19:00",
-        ]);
-
-        if (!allowedTimes.has(clean.appointmentTime)) {
-          return res.status(400).json({ error: "Ongeldig tijdstip." });
+        // Only times the agenda offers (opening hours, closed days, lead time).
+        if (
+          !isSlotOffered(
+            normalizeAgenda(settings.agenda),
+            clean.appointmentDate,
+            clean.appointmentTime,
+          )
+        ) {
+          return res.status(400).json({
+            error:
+              "Dit tijdstip is niet (meer) beschikbaar. Kies een ander tijdstip.",
+          });
         }
       }
 
@@ -311,6 +408,9 @@ function registerRepairOrderRoutes(
               <h2>Bedankt voor uw reparatieaanvraag</h2>
               <p>Beste ${escapeHtml(clean.name)},</p>
               <p>We hebben uw aanvraag voor <b>${escapeHtml(clean.serviceName)}</b> goed ontvangen.</p>
+              ${isHomeRepair ? `<p><b>Afspraak aan huis:</b> ${escapeHtml(clean.appointmentDate)} · ${escapeHtml(clean.appointmentTime)}</p>` : ""}
+              ${clean.price ? `<p><b>Prijsindicatie:</b> € ${escapeHtml(clean.price.replace(".", ","))}</p>` : ""}
+              <p>Uw ordernummer is <b>HT-${String(result.rows[0].id).padStart(5, "0")}</b>. Hiermee kunt u de status volgen op <a href="https://homs-tech.nl/reparatie-volgen.html?no=${result.rows[0].id}">homs-tech.nl/reparatie-volgen</a>.</p>
               <p>We bekijken uw aanvraag en nemen zo snel mogelijk contact met u op.</p>
               <p>De definitieve reparatieprijs is pas bevestigd nadat we uw aanvraag hebben beoordeeld.</p>
               <p>Met vriendelijke groet,<br>

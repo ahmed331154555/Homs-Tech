@@ -364,7 +364,9 @@ function registerAdminOrderRoutes(
                   )
                   ELSE extra_fields
                 END AS extra_fields,
-                name, email, phone, username, imei, notes, status, created_at
+                name, email, phone, username, imei, notes, status, created_at,
+                to_char(appointment_date, 'YYYY-MM-DD') AS appointment_date,
+                appointment_time
          FROM service_orders
          WHERE LOWER(service_category) IN ('reparatie','repair')
          ORDER BY created_at DESC`,

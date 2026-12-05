@@ -29,9 +29,10 @@ function normalizeCoverageAreas(input) {
 function normalizeAreaText(value) {
   return String(value || "")
     .normalize("NFD")
-    .replace(/[\\u0300-\\u036f]/g, "")
+    .replace(/[\u0300-\u036f]/g, "")
     .toLowerCase()
-    .replace(/[^a-z0-9]+/g, "");
+    .replace(/[^a-z0-9]+/g, "")
+    .replace(/sgravenhage/g, "denhaag");
 }
 function isLocationCovered(location, areas) {
   const normalizedLocation = normalizeAreaText(location);

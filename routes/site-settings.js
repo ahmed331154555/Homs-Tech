@@ -57,7 +57,11 @@ function registerSiteSettingsRoutes(app, deps) {
               .json({ error: "Website-instellingen niet gevonden." });
           }
           res.set("Cache-Control", "no-store");
-          return res.json(result.rows[0]);
+          return res.json(
+            typeof config.present === "function"
+              ? config.present(result.rows[0])
+              : result.rows[0],
+          );
         } catch (error) {
           console.error("[ADMIN SITE DATA] Load failed:", error);
           return res
@@ -104,9 +108,13 @@ function registerSiteSettingsRoutes(app, deps) {
             });
           }
 
+          const payload =
+            typeof config.sanitize === "function"
+              ? config.sanitize(body)
+              : body;
           const result = await queryWithConnectionRetry(
             "UPDATE site_settings SET data = data || $1::jsonb WHERE id = 1 RETURNING id",
-            [JSON.stringify(body)],
+            [JSON.stringify(payload)],
             4,
           );
           if (!result.rows.length) {
