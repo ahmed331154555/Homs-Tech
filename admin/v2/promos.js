@@ -28,6 +28,7 @@
       img.src = url;
     });
   }
+  HT.compressImage = compress;
   function today() { return new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Amsterdam" }).format(new Date()); }
   function state(b) {
     var d = today();
