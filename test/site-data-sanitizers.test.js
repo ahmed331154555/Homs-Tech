@@ -104,6 +104,7 @@ test("sanitizeHomepageSiteData compacts variants and drops inactive rows", () =>
             price: 100,
             active: true,
             internalCost: 50,
+            stock: 3,
           },
           {
             storage: "256GB",
@@ -119,7 +120,7 @@ test("sanitizeHomepageSiteData compacts variants and drops inactive rows", () =>
     ],
   });
   assert.deepEqual(output.phones[0].variantPrices, [
-    { storage: "128GB", color: "Black", price: 100, active: true },
+    { storage: "128GB", color: "Black", price: 100, active: true, stock: 3 },
   ]);
   assert.deepEqual(output.phones[0].colorOptions, [
     { label: "Black", image: "black.webp" },

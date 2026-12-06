@@ -417,7 +417,7 @@
     <script src="assets/homs-analytics-consent.js" defer></script>
     <link rel="stylesheet" href="/assets/customer-reviews-widget.css?v=20261206-g" />
 
-    <link rel="stylesheet" href="assets/tactile-ui.css?v=20261125-logo" />
+    <link rel="stylesheet" href="assets/tactile-ui.css?v=20261206-nofonts" />
   <style>.btn-whatsapp{display:inline-flex;align-items:center;justify-content:center;gap:8px}.btn-whatsapp .wa-logo{flex:0 0 20px}</style>
 <script>window.__repairReq=fetch("/api/site?view=repair",{headers:{Accept:"application/json"},credentials:"same-origin"}).catch(function(){return null});</script>
     <style id="repair-polish-2026-12">
@@ -629,7 +629,7 @@
       >
         <p class="ht-review-widget-empty">Klantbeoordelingen laden…</p>
       </section>
-      <script src="/assets/customer-reviews-widget.js?v=20261206-g" defer></script>
+      <script src="/assets/customer-reviews-widget.js?v=20261206-h" defer></script>
     </footer>
 
     <script>
@@ -643,7 +643,7 @@
             }
 
             const defaultRepairPage = {
-              hero:{eyebrow:"Snel / Betrouwbaar / Professioneel",title:"Uw telefoon kapot?",accent:"voor u op.",subtitle:"Kies de reparatieservice die bij u past. Aan huis of stuur uw toestel veilig naar HOMS TECH.",checks:["Originele en hoogwaardige onderdelen","Ervaren monteurs","Snelle en betrouwbare service","Door heel Nederland"],image:"assets/repair-van-hero.webp"},
+              hero:{eyebrow:"Snel / Betrouwbaar / Professioneel",title:"Uw telefoon kapot?",accent:"voor u op.",subtitle:"Kies de reparatieservice die bij u past. Aan huis of stuur uw toestel veilig naar HOMS TECH.",checks:["Originele en hoogwaardige onderdelen","Ervaren monteurs","Snelle en betrouwbare service","Aan huis of opsturen"],image:"assets/repair-van-hero.webp"},
               options:[
                 {icon:"⌂",title:"Reparatie aan huis",description:"Onze monteur komt bij u thuis of op locatie om uw telefoon te repareren. Snel, makkelijk en zonder dat u de deur uit hoeft.",ticks:["Bij u thuis of op werk","Vaak dezelfde dag nog","Geen verzendkosten","Veilig en betrouwbaar"],button:"Afspraak aan huis maken →",method:"home",image:""},
                 {icon:"▣",title:"Stuur uw toestel naar ons",description:"Liever uw telefoon opsturen? Geen probleem. U meldt uw reparatie online aan en wij houden u op de hoogte.",ticks:["Eenvoudig en veilig aanmelden","Snelle reparatie","U ontvangt uw toestel terug","U kunt de status van uw reparatie volgen"],button:"Reparatie aanmelden →",method:"send",image:""}
@@ -653,7 +653,7 @@
                 items:[
                   {icon:"☝️",title:"Kies uw service",description:"Kies voor reparatie aan huis of stuur uw toestel naar ons."},
                   {icon:"▣",title:"Maak een afspraak",description:"Vul uw gegevens in. Uw aanvraag wordt direct naar HOMS TECH gestuurd."},
-                  {icon:"🔧",title:"Wij repareren uw toestel",description:"Uw aanvraag komt in het HOMS TECH systeem en kan vanuit Admin worden opgevolgd."}
+                  {icon:"🔧",title:"Wij repareren uw toestel",description:"Wij repareren uw toestel en houden u op de hoogte."}
                 ]
               },
               servicesSection:{kicker:"Onze services",title:"Wat kunnen wij repareren?",subtitle:"Kies uw reparatie en vraag direct een afspraak aan."},
@@ -661,7 +661,7 @@
                 {icon:"⚡",title:"Snelle service",text:"Vaak dezelfde dag gerepareerd"},
                 {icon:"♢",title:"Betrouwbaar",text:"Originele en hoogwaardige onderdelen"},
                 {icon:"⚙",title:"Ervaren monteurs",text:"Jarenlange ervaring"},
-                {icon:"⌖",title:"Door heel Nederland",text:"Reparatie aan huis of opsturen"}
+                {icon:"⌖",title:"Aan huis of opsturen",text:"Aan huis in Rotterdam e.o., opsturen vanuit heel Nederland"}
               ]
             };
 
@@ -678,6 +678,10 @@
               steps.items=Array.isArray(steps.items)&&steps.items.length?steps.items.slice(0,6).map((x,i)=>({...d.steps.items[i%3],...x})):d.steps.items.map(x=>({...x}));
               const servicesSection={...d.servicesSection,...(p.servicesSection||{})};
               const features=Array.isArray(p.features)&&p.features.length?p.features.slice(0,8).map((x,i)=>({...d.features[i%4],...x})):d.features.map(x=>({...x}));
+              // Older saved texts promised home visits across the whole country.
+              hero.checks=hero.checks.map(x=>/^door heel nederland$/i.test(x.trim())?"Aan huis of opsturen":x);
+              features.forEach(f=>{if(/^door heel nederland$/i.test(String(f.title||"").trim())){f.title="Aan huis of opsturen";f.text="Aan huis in Rotterdam e.o., opsturen vanuit heel Nederland";}});
+              if(steps&&Array.isArray(steps.items))steps.items.forEach(it=>{if(/admin/i.test(String(it.description||"")))it.description="Wij repareren uw toestel en houden u op de hoogte.";});
               return {hero,options,steps,servicesSection,features};
             }
 

@@ -147,6 +147,7 @@ function sanitizeHomepageSiteData(input) {
         "salePrice",
         "sellPrice",
         "verkoopprijs",
+        "stock",
       ]) {
         if (Object.prototype.hasOwnProperty.call(phone, key))
           compact[key] = phone[key];
@@ -161,6 +162,9 @@ function sanitizeHomepageSiteData(input) {
             color: row.color,
             price: row.price,
             active: row.active,
+            ...(row.stock !== undefined && row.stock !== null
+              ? { stock: row.stock }
+              : {}),
           }));
       }
       if (

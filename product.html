@@ -376,7 +376,7 @@
       href="assets/homs-layout-system.css?v=20261122-premium-light-v2"
     />
     <script src="assets/homs-analytics-consent.js" defer></script>
-    <link rel="stylesheet" href="assets/tactile-ui.css?v=20261125-logo" />
+    <link rel="stylesheet" href="assets/tactile-ui.css?v=20261206-nofonts" />
   <style id="ht-product-order">
 body #productArea .product .info{border:0!important;background:none!important;box-shadow:none!important;border-radius:0!important;padding:0!important}
 body .ht-order{margin-top:22px;background:#fff;border:1px solid #e3e9f2;border-radius:16px;padding:18px;box-shadow:0 6px 18px rgba(15,23,42,.06);color:#111827}
@@ -1455,7 +1455,7 @@ body .ht-order .cart-added{margin-top:10px}
         const unit=priced.price;
         const disc=priced.discount?`<div class="ht-order-discount">${priced.discount.type==="percent"?Number(priced.discount.value)+"% korting":"€ "+Number(priced.discount.value).toFixed(2).replace(".",",")+" korting"} · <s>${money(priced.original)}</s></div>`:"";
         const stock=available
-          ?`<div class="ht-order-stock ok"><i></i>Op voorraad${count?` · nog ${esc(count)} stuks`:""}</div>`
+          ?`<div class="ht-order-stock ok"><i></i>Op voorraad${count?` · nog ${esc(count)} ${Number(count)===1?"stuk":"stuks"}`:""}</div>`
           :`<div class="ht-order-stock no"><i></i>Niet op voorraad</div>`;
         const canBuy=available&&unit>0;
         const qty=canBuy?`<div class="ht-qty" role="group" aria-label="Aantal"><button type="button" id="orderQtyMinus" aria-label="Minder" onclick="setOrderQty(orderQty-1)"${orderQty<=1?" disabled":""}>−</button><input id="orderQtyInput" type="number" inputmode="numeric" min="1" max="${orderMaxQty()}" value="${orderQty}" aria-label="Aantal" onchange="setOrderQty(this.value)"><button type="button" id="orderQtyPlus" aria-label="Meer" onclick="setOrderQty(orderQty+1)"${orderQty>=orderMaxQty()?" disabled":""}>+</button></div>`:"";
@@ -1480,7 +1480,7 @@ body .ht-order .cart-added{margin-top:10px}
         const status=inventoryAvailability(product);
         if(status.available){
           const currentCount=status.stock?.known&&status.stock.count>0
-            ? ' <span class="inventory-current-count">('+esc(status.stock.count)+' stuks op voorraad)</span>' : "";
+            ? ' <span class="inventory-current-count">('+esc(status.stock.count)+(Number(status.stock.count)===1?' stuk':' stuks')+' op voorraad)</span>' : "";
           return '<div class="inventory-notice in-stock"><strong>✓ Op voorraad</strong>'+currentCount+'</div>';
         }
         return '<div class="inventory-notice sold-out"><strong>✕ Niet op voorraad</strong></div>';

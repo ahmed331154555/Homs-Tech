@@ -657,7 +657,7 @@
       rel="stylesheet"
       href="assets/homs-commerce-premium.css?v=20261122-commerce-premium-v1"
     />
-    <link rel="stylesheet" href="assets/tactile-ui.css?v=20261125-logo" />
+    <link rel="stylesheet" href="assets/tactile-ui.css?v=20261206-nofonts" />
       <style id="ht-checkout-mobile-pro">
       /* Mobile polish for checkout (loaded last) */
       body .checkout-layout .total,body .checkout-layout .total span,body .checkout-layout .item-price{font-family:Inter,Arial,Helvetica,sans-serif!important}
@@ -810,7 +810,7 @@
       </div>
       <div id="checkoutContent" class="layout checkout-layout">
         <section class="card">
-          <h2>📦 Uw gegevens</h2>
+          <h2>Uw gegevens</h2>
           <div id="accountNote" class="account-note hidden"></div>
           <form id="checkoutForm">
             <div class="grid">
@@ -1052,7 +1052,7 @@
           </div>
         </section>
         <section class="card">
-          <h2>🛒 Uw bestelling</h2>
+          <h2>Uw bestelling</h2>
           <div id="items"></div>
           <div class="total"><span>Totaal</span><span id="total">€0</span></div>
           <a class="btn gray submit" href="cart.html"
@@ -1390,20 +1390,19 @@
             cashOption.hidden = !paymentAvailability.cashOnDelivery;
             mollieInput.disabled = !paymentAvailability.mollie;
             paypalInput.disabled = !paymentAvailability.paypal;
+            // Only show payment methods the customer can actually use.
+            const optionOf = input => input && (input.closest("label") || input.parentElement);
+            const mollieOption = optionOf(mollieInput), paypalOption = optionOf(paypalInput);
+            if(mollieOption) mollieOption.hidden = !paymentAvailability.mollie;
+            if(paypalOption) paypalOption.hidden = !paymentAvailability.paypal;
             if(paymentAvailability.mollie) mollieInput.checked = true;
             else if(paymentAvailability.paypal) paypalInput.checked = true;
             else if(paymentAvailability.cashOnDelivery) cashInput.checked = true;
             setSubmitButtonState("Doorgaan naar betaling", false);
             if(note){
-              note.textContent = paymentAvailability.mollie && paymentAvailability.paypal
-                ? "Mollie en PayPal zijn beschikbaar."
-                : paymentAvailability.mollie
-                  ? "Mollie is beschikbaar. Kies iDEAL / Wero of een andere methode op de Mollie-betaalpagina."
-                  : paymentAvailability.paypal
-                    ? "Mollie is nog niet ingesteld; PayPal is beschikbaar."
-                    : paymentAvailability.cashOnDelivery
-                      ? "Betalen bij ontvangst is beschikbaar. U betaalt wanneer uw bestelling wordt geleverd."
-                      : "Online betalen is nog niet geconfigureerd. De beheerder moet eerst een betaalmethode inschakelen.";
+              const anyMethod = paymentAvailability.mollie || paymentAvailability.paypal || paymentAvailability.cashOnDelivery;
+              note.textContent = anyMethod ? "" : "Online betalen is op dit moment niet beschikbaar. Neem contact met ons op om uw bestelling af te ronden.";
+              note.hidden = anyMethod;
             }
           } catch(error) {
             paymentAvailability = { mollie:false, paypal:false, cashOnDelivery:false };
