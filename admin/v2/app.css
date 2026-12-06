@@ -543,3 +543,22 @@ textarea.rb-steps{min-height:0;padding:10px 14px;font-size:14px;line-height:1.5;
 .rp-ph{font-size:12px;margin:6px 0 12px}
 .rp-send{display:flex;flex-wrap:wrap;gap:8px}
 .rp-send .btn{flex:1 1 auto;justify-content:center}
+
+/* Instellingen › Prijzenpagina */
+.pp-admin{display:flex;flex-direction:column;gap:16px}
+.pp-two{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:20px}
+.pp-two-inner{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
+.pp-photo{display:grid;place-items:center;min-height:230px;border-radius:14px;background:radial-gradient(400px 220px at 80% 0%,rgba(56,176,255,.35),transparent 60%),linear-gradient(160deg,#061826,#0b2a44);overflow:hidden;padding:14px}
+.pp-photo img{max-width:100%;max-height:260px;object-fit:contain}
+.pp-photo span{color:#c7d6e6;font-size:13px;text-align:center;max-width:240px}
+.pp-photo-btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.pp-trust,.pp-list{display:flex;flex-direction:column;gap:8px}
+.pp-row{display:grid;grid-template-columns:24px minmax(0,1fr) auto;gap:8px;align-items:center}
+.pp-list .pp-row{grid-template-columns:24px minmax(0,.7fr) minmax(0,1.3fr)}
+.pp-row .input{min-height:40px;font-size:14px}
+.pp-row .icon-btn{width:36px;min-height:36px}
+.pp-tick{color:var(--ok);font-weight:900;text-align:center}
+.pp-faq{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:start;border:1px solid var(--line);border-radius:12px;padding:10px}
+.pp-faq-main{display:flex;flex-direction:column;gap:6px}
+.pp-faq .input{min-height:40px;font-size:14px}
+@media (max-width:900px){.pp-two{grid-template-columns:1fr}.pp-list .pp-row{grid-template-columns:24px 1fr}.pp-list .pp-row>input:last-child{grid-column:2/3}}
