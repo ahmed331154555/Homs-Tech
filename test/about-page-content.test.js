@@ -63,11 +63,11 @@ test("about page is an admin section and a native admin page", () => {
   assert.match(read("admin/index.html"), /v2\/about-page\.js/);
 });
 
-test("about page renders the bento from /api/site?view=about", () => {
+test("about page renders strip and cards from /api/site?view=about", () => {
   const html = read("about.html");
-  assert.match(html, /class="ab-grid" id="abGrid"/);
+  assert.match(html, /class="ab-strip" id="abStrip"/);
+  assert.match(html, /class="ab-cards" id="abTiles"/);
   assert.match(html, /fetch\("\/api\/site\?view=about"/);
-  assert.match(html, /aboutPage: normalizeAboutPage|ab-oddlast/);
   assert.match(
     read("routes/site-settings.js"),
     /aboutPage: normalizeAboutPage\(row\.about_page\)/,
