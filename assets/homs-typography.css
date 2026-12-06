@@ -21,3 +21,8 @@ html:root body h1{letter-spacing:-.015em!important}
 html:root body :is(h1,h2,h3) :is(span,em,b,strong){letter-spacing:inherit!important}
 /* Buttons, links-as-buttons and form fields: normal spacing */
 html:root body :is(button,input,select,textarea,.btn,[class*="btn"],[class*="-cta"],[role="button"]){letter-spacing:normal!important}
+
+/* Search fields inside a pill/box: no inner focus ring, highlight the whole box instead */
+html:root body :is(.dx-search,.ht-search,.searchbox,.rw-search-box,.homs-header-search,.homs-search,.homs-search-form) :is(input,input:focus,input:focus-visible){outline:0!important;box-shadow:none!important;border-color:transparent!important;background:transparent!important}
+html:root body :is(.ht-search,.searchbox,.rw-search-box,.homs-header-search,.homs-search,.homs-search-form):focus-within{border-color:#1683f8!important;box-shadow:0 0 0 3px rgba(22,131,248,.18)!important}
+html:root body .dx-search:focus-within{box-shadow:0 0 0 3px rgba(59,155,255,.55),0 16px 36px rgba(0,0,0,.25)!important}
