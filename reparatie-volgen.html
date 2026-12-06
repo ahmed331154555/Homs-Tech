@@ -114,9 +114,9 @@
           return isNaN(d) ? "" : d.toLocaleString("nl-NL", { dateStyle: "medium", timeStyle: "short" });
         }
         function pillClass(status) {
-          if (status === "Voltooid") return "pill done";
+          if (status === "Voltooid" || status === "Gerepareerd" || status === "Verzonden") return "pill done";
           if (status === "Mislukt" || status === "Geannuleerd") return "pill bad";
-          if (status === "Wacht op klant") return "pill wait";
+          if (status === "Wacht op klant" || status === "Wacht op toestel" || status === "Wacht op leverancier") return "pill wait";
           return "pill";
         }
         function render(d) {

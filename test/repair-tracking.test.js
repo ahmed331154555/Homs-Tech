@@ -237,7 +237,7 @@ test("notify needs email configuration and sends the status label", async () => 
   );
   assert.equal(on.statusCode, 200);
   assert.deepEqual(sent.to, ["a@b.nl"]);
-  assert.match(sent.subject, /Voltooid/);
+  assert.match(sent.subject, /Afgerond/);
 });
 
 test("notify with a personal message: escaped, linked, logged for the customer", async () => {
