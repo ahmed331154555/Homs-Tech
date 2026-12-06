@@ -349,7 +349,7 @@
           var row = HT.el("div.rb-prow" + (p.active === false ? ".off" : ""), null, [
             HT.el("div.rb-rep", null, [HT.el("span.rb-ico", { html: HT.icon("wrench", 16) }), HT.el("strong", { text: r.name })]),
             opts,
-            HT.el("div.rb-dur", null, [mins, HT.el("small", { text: "min" })]),
+            HT.el("div.rb-dur", null, [mins, HT.el("small", { text: t("min") })]),
             HT.el("label.rb-switch", null, [on, HT.el("i")])
           ]);
           markEmpty();

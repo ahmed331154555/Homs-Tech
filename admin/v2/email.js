@@ -148,8 +148,8 @@
       function paintTabs() {
         var unread = list.filter(function (m) { return m.direction === "inbound" && !m.is_read; }).length;
         tabs.textContent = "";
-        [["inbox", "Inbox", unread], ["sent", "Verzonden", 0], ["all", "Alles", 0]].forEach(function (f) {
-          tabs.appendChild(HT.el("button" + (filter === f[0] ? ".on" : ""), { type: "button", onclick: function () { filter = f[0]; paintTabs(); paintList(); } }, [t(f[1]), f[2] ? HT.el("b", { text: f[2] }) : null]));
+        [["inbox", "Inbox", unread], ["sent", "Verzonden e-mails", 0], ["all", "Alles", 0]].forEach(function (f) {
+          tabs.appendChild(HT.el("button" + (filter === f[0] ? ".on" : ""), { type: "button", onclick: function () { filter = f[0]; paintTabs(); paintList(); } }, [(f[0] === "sent" && HT.lang !== "ar" ? "Verzonden" : t(f[1])), f[2] ? HT.el("b", { text: f[2] }) : null]));
         });
       }
       function paintList() {
@@ -167,7 +167,7 @@
             HT.el("span.em-av" + (m.direction === "outbound" ? ".out" : ""), { text: initial(addr(m)) }),
             HT.el("span.em-mid", null, [
               HT.el("span.em-row", null, [HT.el("span.em-who", { text: who(m) }), HT.el("span.em-time", { text: shortTime(m.created_at) })]),
-              HT.el("span.em-row", null, [HT.el("span.em-subj", { text: m.subject || t("(geen onderwerp)") }), files ? HT.el("span.em-tag", { html: "📎 " + files }) : null, filter === "all" && m.direction === "outbound" ? HT.el("span.em-tag", { text: t("Verzonden") }) : null]),
+              HT.el("span.em-row", null, [HT.el("span.em-subj", { text: m.subject || t("(geen onderwerp)") }), files ? HT.el("span.em-tag", { html: "📎 " + files }) : null, filter === "all" && m.direction === "outbound" ? HT.el("span.em-tag", { text: t("Verzonden e-mails") }) : null]),
               HT.el("span.em-prev", { text: String(m.preview || "").replace(/\s+/g, " ").split(/\s(?:>|(?:Op|On) .{4,120}?(?:schreef|wrote))/i)[0] })
             ])
           ]));
