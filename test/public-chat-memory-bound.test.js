@@ -12,11 +12,8 @@ const chat = fs.readFileSync(
 
 test("customer live chat bounds rendered messages and deduplication IDs", () => {
   assert.match(chat, /const MAX_RENDERED_MESSAGES = 300;/);
-  assert.match(
-    chat,
-    /while \(messages\.children\.length > MAX_RENDERED_MESSAGES\)/,
-  );
-  assert.match(chat, /if \(id\) element\.dataset\.messageId = id;/);
+  assert.match(chat, /while \(bubbles\.length > MAX_RENDERED_MESSAGES\)/);
+  assert.match(chat, /if \(id\) bubble\.dataset\.messageId = id;/);
   assert.match(
     chat,
     /const oldestId = oldest\.dataset\.messageId;\s*if \(oldestId\) seen\.delete\(oldestId\);/,
@@ -35,7 +32,7 @@ test("customer live chat keeps polling disabled when hidden or closed", () => {
 });
 
 test("customer live chat evicts the ID belonging to the removed DOM message", () => {
-  assert.match(chat, /const oldest = messages\.firstElementChild;/);
+  assert.match(chat, /const oldest = bubbles\[0\];/);
   assert.match(chat, /const oldestId = oldest\.dataset\.messageId;/);
   assert.match(chat, /if \(oldestId\) seen\.delete\(oldestId\);/);
   assert.doesNotMatch(chat, /renderedMessageIds/);

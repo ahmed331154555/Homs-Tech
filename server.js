@@ -66,7 +66,11 @@ const {
   getPayPalBaseUrl,
 } = require("./utils/payment-secrets");
 const { cancelPaypalOrder } = require("./utils/paypal-payment");
-const { allowLiveChat, liveChatFirstReply } = require("./utils/live-chat");
+const {
+  allowLiveChat,
+  liveChatFirstReply,
+  createChatReplyNotifier,
+} = require("./utils/live-chat");
 const {
   checkRepairRequestRateLimit,
 } = require("./utils/repair-request-rate-limit");
@@ -649,6 +653,7 @@ registerLiveChatRoutes(app, {
   requirePermission,
   allowLiveChat,
   liveChatFirstReply,
+  notifyChatReply: createChatReplyNotifier(),
 });
 
 registerAdminUserRoutes(app, {
