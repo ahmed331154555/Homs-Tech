@@ -183,8 +183,27 @@
 
       var kpis = HT.el("div.kpis"), layout = HT.el("div.rb-layout"), side = HT.el("section.card.rb-models"), main = HT.el("section.card.rb-matrix");
       var repairsCard = HT.el("section.card.rb-repairs");
+      var adjustCard = HT.el("section.card.rb-adjust");
       layout.append(side, main);
-      view.append(kpis, layout, repairsCard);
+      view.append(kpis, adjustCard, layout, repairsCard);
+      /* Shop-wide percentage on top of all repair prices (stored prices stay unchanged). */
+      function paintAdjust() {
+        adjustCard.textContent = "";
+        var pctIn = HT.el("input.input", { type: "number", step: "1", min: "-50", max: "100", value: String(data.adjustPercent || 0), "aria-label": t("Prijsaanpassing in procent") });
+        var example = HT.el("small.rb-adjust-ex");
+        function sync() {
+          var v = Number(String(pctIn.value).replace(",", "."));
+          v = isFinite(v) ? Math.max(-50, Math.min(100, Math.round(v * 10) / 10)) : 0;
+          data.adjustPercent = v;
+          example.textContent = v ? t("Voorbeeld") + ": € 100 → € " + Math.round(100 * (1 + v / 100)) + " " + t("voor de klant") : t("Klanten zien precies de ingevulde prijzen.");
+        }
+        pctIn.addEventListener("input", function () { sync(); save.mark(); });
+        sync();
+        adjustCard.append(
+          HT.el("div.rb-adjust-text", null, [HT.el("h3", { text: t("Prijsaanpassing voor alle reparaties") }), HT.el("p.hint", { text: t("Verhoog of verlaag alle reparatieprijzen tegelijk. De prijzen hieronder blijven zoals ingevuld; klanten zien de aangepaste prijs (afgerond op hele euro’s).") })]),
+          HT.el("div.rb-adjust-ctl", null, [HT.el("div.rb-pct", null, [pctIn, HT.el("b", { text: "%" })]), example])
+        );
+      }
 
       fileIn.addEventListener("change", function () {
         var f = fileIn.files && fileIn.files[0]; if (!f) return;
@@ -395,7 +414,7 @@
         repairsCard.appendChild(rows);
       }
 
-      function paintAll() { paintKpis(); paintSide(); paintMain(); paintRepairs(); }
+      function paintAll() { paintKpis(); paintAdjust(); paintSide(); paintMain(); paintRepairs(); }
 
       HT.api(API).then(function (r) {
         data = r.repairPrices;

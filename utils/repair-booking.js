@@ -397,8 +397,23 @@ function normalizeRepairPrices(input) {
   return {
     repairs,
     models,
+    adjustPercent: adjustPercentOf(src.adjustPercent),
     updatedAt: text(src.updatedAt, 40) || null,
   };
+}
+
+/* Shop-wide repair price adjustment in percent (-50 … +100). The stored
+ * prices stay as entered; customers see the adjusted, whole-euro price. */
+function adjustPercentOf(value) {
+  const n = Number(String(value ?? "").replace(",", "."));
+  if (!Number.isFinite(n)) return 0;
+  return Math.max(-50, Math.min(100, Math.round(n * 10) / 10));
+}
+
+function adjustedPrice(price, percent) {
+  if (typeof price !== "number") return price;
+  if (!percent) return price;
+  return Math.max(0, Math.round(price * (1 + percent / 100)));
 }
 
 function normalizeAgenda(input) {
@@ -484,7 +499,8 @@ function publicCatalog(repairPrices) {
         const entry = { minutes: p.minutes };
         const repair = data.repairs.find((r) => r.id === rid);
         repair.options.forEach((o) => {
-          if (p[o.id] !== null) entry[o.id] = p[o.id];
+          if (p[o.id] !== null)
+            entry[o.id] = adjustedPrice(p[o.id], data.adjustPercent);
         });
         prices[rid] = entry;
       });
@@ -680,6 +696,7 @@ module.exports = {
   addDays,
   normalizeQualities,
   normalizeRepairPrices,
+  adjustedPrice,
   normalizeAgenda,
   normalizeShipping,
   shippingComplete,
