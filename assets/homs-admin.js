@@ -1083,6 +1083,7 @@ function renderHomepageSettings(){
       <div class="field"><label>Adres (optioneel)</label><input value="${esc(f.address)}" placeholder="Laat leeg als u alleen Rotterdam wilt tonen" oninput="data.homepage.footer.address=this.value;markChanged()"></div>
       <div class="field"><label>Google Maps link</label><input type="url" value="${esc(f.mapUrl)}" placeholder="https://maps.google.com/..." oninput="data.homepage.footer.mapUrl=this.value;markChanged()"></div>
       <div class="field"><label>Google review link</label><input type="url" value="${esc(f.googleReviewUrl)}" placeholder="https://g.page/r/.../review" oninput="data.homepage.footer.googleReviewUrl=this.value;markChanged()"></div>
+      <div class="field"><label>Google Place ID (reviews van Google tonen)</label><input value="${esc(f.googlePlaceId)}" placeholder="ChIJ..." oninput="data.homepage.footer.googlePlaceId=this.value.trim();markChanged()"><small style="color:#64748b">Zoek uw bedrijf op <a href="https://developers.google.com/maps/documentation/places/web-service/place-id" target="_blank" rel="noopener">Place ID Finder</a>. De API-sleutel staat op de server (GOOGLE_PLACES_API_KEY).</small></div>
     </div>`;
 
   box.innerHTML=

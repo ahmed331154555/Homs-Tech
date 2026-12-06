@@ -33,12 +33,17 @@
     const body = String(r.body || "").trim();
     const rating = Math.max(0, Math.min(5, Math.round(Number(r.rating) || 0)));
     const name = String(r.customer_name || "Klant").trim() || "Klant";
-    const date = dateText(r.published_at || r.created_at);
+    const isGoogle = r.source === "google";
+    const date = (isGoogle && r.relative_time) || dateText(r.published_at || r.created_at);
+    const who = isGoogle && r.author_url
+      ? '<a href="' + esc(r.author_url) + '" target="_blank" rel="noopener noreferrer nofollow">' + esc(name) + "</a>"
+      : esc(name);
     return (
-      '<article class="hrw-card">' +
+      '<article class="hrw-card' + (isGoogle ? " is-google" : "") + '">' +
       '<div class="hrw-top"><span class="hrw-av" aria-hidden="true">' + esc(name.charAt(0).toUpperCase()) + "</span>" +
-      '<span class="hrw-who"><b>' + esc(name) + "</b>" + (date ? "<small>" + esc(date) + "</small>" : "") + "</span>" +
-      '<span class="hrw-stars" aria-label="' + rating + ' van 5 sterren">' + stars(rating) + "</span></div>" +
+      '<span class="hrw-who"><b>' + who + "</b>" + (date ? "<small>" + esc(date) + "</small>" : "") + "</span>" +
+      '<span class="hrw-stars" aria-label="' + rating + ' van 5 sterren">' + stars(rating) + "</span>" +
+      (isGoogle ? '<span class="hrw-src" title="Review op Google">' + G_ICON + "</span>" : "") + "</div>" +
       (r.title ? '<strong class="hrw-title">' + esc(r.title) + "</strong>" : "") +
       (body ? '<p class="hrw-body">' + esc(body) + "</p>" : "") +
       (body.length > 140 ? '<button type="button" class="hrw-more" data-review-more="' + i + '">Lees meer</button>' : "") +
@@ -47,9 +52,25 @@
     );
   }
 
-  function render(host, data, googleUrl) {
+  function mix(own, google) {
+    const out = [];
+    for (let i = 0; out.length < SHOWN && (i < own.length || i < google.length); i++) {
+      if (own[i]) out.push(own[i]);
+      if (google[i] && out.length < SHOWN) out.push(google[i]);
+    }
+    return out;
+  }
+
+  function render(host, data, googleUrl, g) {
     const summary = data.summary || {};
-    const reviews = Array.isArray(data.reviews) ? data.reviews : [];
+    const own = Array.isArray(data.reviews) ? data.reviews : [];
+    const gReviews = g && g.enabled && Array.isArray(g.reviews) ? g.reviews : [];
+    const reviews = mix(own, gReviews);
+    const gChip =
+      g && g.enabled && g.count
+        ? '<a class="hrw-gchip" ' + (g.url ? 'href="' + esc(g.url) + '" target="_blank" rel="noopener noreferrer"' : "") + ">" + G_ICON +
+          "<b>" + Number(g.rating).toFixed(1) + '</b><span class="hrw-stars">★</span><span>' + g.count + " reviews op Google</span></a>"
+        : "";
     const count = Number(summary.count) || 0;
     const average = Number(summary.average) || 0;
     const dist = summary.distribution || {};
@@ -64,6 +85,7 @@
     const google = googleUrl
       ? '<a class="hrw-btn hrw-btn-g" href="' + esc(googleUrl) + '" target="_blank" rel="noopener noreferrer">' + G_ICON + "Review op Google</a>"
       : "";
+    const listed = own.length || gReviews.length;
     host.innerHTML =
       '<div class="hrw">' +
       '<div class="hrw-sum">' +
@@ -72,10 +94,11 @@
       '<span class="hrw-stars" aria-label="' + average.toFixed(1) + ' van 5 sterren">' + stars(Math.round(average)) + "</span>" +
       "<small>" + count + (count === 1 ? " review" : " reviews") + "</small></div>" +
       '<div class="hrw-bars" aria-hidden="true">' + bars + "</div></div>" : "") +
+      gChip +
       '<div class="hrw-actions"><a class="hrw-btn" href="/reviews.html">Alle reviews</a>' + google + "</div>" +
       "</div>" +
-      (reviews.length
-        ? '<div class="hrw-list">' + reviews.slice(0, SHOWN).map(card).join("") + "</div>"
+      (listed
+        ? '<div class="hrw-list">' + reviews.map(card).join("") + "</div>"
         : '<p class="hrw-empty">Er zijn nog geen gepubliceerde beoordelingen.</p>') +
       "</div>";
     host.addEventListener("click", (e) => {
@@ -89,7 +112,7 @@
   document.querySelectorAll("[data-review-widget]").forEach(async (host) => {
     const type = String(host.dataset.type || "").trim();
     try {
-      const [data, googleUrl] = await Promise.all([
+      const [data, footerUrl, google] = await Promise.all([
         fetch("/api/reviews" + (type ? "?type=" + encodeURIComponent(type) : ""), {
           headers: { Accept: "application/json" },
         }).then(async (r) => {
@@ -98,8 +121,12 @@
           return json;
         }),
         googleReviewUrl(),
+        fetch("/api/reviews/google", { headers: { Accept: "application/json" } })
+          .then((r) => (r.ok ? r.json() : {}))
+          .catch(() => ({})),
       ]);
-      render(host, data, googleUrl);
+      const writeUrl = /^https:\/\//i.test(String(google.writeUrl || "")) ? google.writeUrl : "";
+      render(host, data, footerUrl || writeUrl, google);
     } catch (error) {
       console.warn("[HOMS TECH] Review widget unavailable:", error);
       host.innerHTML =
