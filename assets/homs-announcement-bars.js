@@ -155,11 +155,13 @@
 
   // Draw straight away from the last known settings (or the defaults), then
   // refresh from the server and only redraw when something changed.
-  const cacheKey = "homsAnnouncementBar1";
+  const cacheKey = "homsAnnouncementBar2:" + page;
   let shown = null;
   try { shown = localStorage.getItem(cacheKey); } catch (error) { shown = null; }
-  let initial = null;
-  try { initial = shown ? JSON.parse(shown) : null; } catch (error) { initial = null; }
+  let initial = window.__homsBarSettings || null;
+  if (!initial) {
+    try { initial = shown ? JSON.parse(shown) : null; } catch (error) { initial = null; }
+  }
   shown = JSON.stringify(normalize(initial || defaults));
   function start() { render(JSON.parse(shown)); }
   if (document.body) start();
