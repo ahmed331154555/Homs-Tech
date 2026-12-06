@@ -1,5 +1,8 @@
 "use strict";
 
+const crypto = require("node:crypto");
+const { normalizePricesPage } = require("../utils/prices-page");
+
 const { buildAdminSiteSectionSelect } = require("../utils/admin-site-sections");
 const { getAdminSiteSection } = require("../utils/admin-site-sections");
 const {
@@ -135,6 +138,28 @@ function registerSiteSettingsRoutes(app, deps) {
   });
 
   // Get website settings
+  // Photo uploaded for the prices page hero (stored as a data URL).
+  app.get("/api/site/prices-image", async (req, res) => {
+    try {
+      const result = await queryWithConnectionRetry(
+        "SELECT data->'pricesPage'->'hero'->>'image' AS image FROM site_settings WHERE id=1",
+        [],
+        4,
+      );
+      const value = String(result.rows[0]?.image || "");
+      const match = value.match(
+        /^data:(image\/(?:webp|jpeg|png));base64,(.+)$/i,
+      );
+      if (!match) return res.status(404).end();
+      res.set("Content-Type", match[1].toLowerCase());
+      res.set("Cache-Control", "public, max-age=31536000, immutable");
+      return res.send(Buffer.from(match[2], "base64"));
+    } catch (error) {
+      console.error("Prices image error:", error);
+      return res.status(500).end();
+    }
+  });
+
   app.get("/api/site", async (req, res) => {
     try {
       const view = String(req.query.view || "")
@@ -333,7 +358,8 @@ function registerSiteSettingsRoutes(app, deps) {
             data->>'siteName' AS site_name,
             data->>'tagline' AS tagline,
             data->>'whatsapp' AS whatsapp,
-            data->>'phone' AS phone
+            data->>'phone' AS phone,
+            data->'pricesPage' AS prices_page
           FROM site_settings
           WHERE id=1`,
           [],
@@ -342,16 +368,27 @@ function registerSiteSettingsRoutes(app, deps) {
         if (!result.rows.length)
           return res.status(404).json({ error: "Settings not found" });
         const row = result.rows[0];
+        const pricesPage = normalizePricesPage(row.prices_page);
+        // Uploaded photos are served from their own cacheable URL, not inline.
+        if (pricesPage.hero.image.startsWith("data:")) {
+          const hash = crypto
+            .createHash("sha1")
+            .update(pricesPage.hero.image)
+            .digest("hex")
+            .slice(0, 10);
+          pricesPage.hero.image = `/api/site/prices-image?v=${hash}`;
+        }
         res.set("Cache-Control", "public, max-age=0, must-revalidate");
-        return res.json(
-          sanitizePublicSiteData({
+        return res.json({
+          ...sanitizePublicSiteData({
             businessName: row.business_name,
             siteName: row.site_name,
             tagline: row.tagline,
             whatsapp: row.whatsapp,
             phone: row.phone,
           }),
-        );
+          pricesPage,
+        });
       }
       // Public homepage requests must not load the entire site_settings JSONB
       // document. Select only homepage fields and the exact phone rows needed by
