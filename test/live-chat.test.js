@@ -6,9 +6,9 @@ const { allowLiveChat, liveChatFirstReply } = require("../utils/live-chat");
 
 test("live chat first reply thanks the customer and promises a team member follow-up", () => {
   const reply = liveChatFirstReply();
-  assert.match(reply, /Bedankt voor uw bericht/);
-  assert.match(reply, /medewerker.*HOMS TECH-team/);
-  assert.match(reply, /via deze chat/);
+  assert.match(reply, /Bedankt voor je bericht/);
+  assert.match(reply, /medewerker van HOMS TECH/);
+  assert.match(reply, /hier in de chat/);
 });
 
 test("live chat first reply is fixed and does not depend on the customer's message", () => {
@@ -52,4 +52,20 @@ test("live chat rate limit is independent per IP and expires after fifteen minut
   } finally {
     Date.now = originalNow;
   }
+});
+
+test("live chat e-mail and contact info are normalized", () => {
+  const { normalizeChatEmail, publicChatInfo } = require("../utils/live-chat");
+  assert.equal(normalizeChatEmail(" Klant@Example.NL "), "klant@example.nl");
+  assert.equal(normalizeChatEmail("geen-mail"), "");
+  assert.equal(normalizeChatEmail("<x>@a.nl"), "");
+  assert.deepEqual(
+    publicChatInfo({ hours: "Ma–Vr 07:00–20:00", whatsapp: "+31 6 4903 3236" }),
+    { hours: "Ma–Vr 07:00–20:00", whatsapp: "31649033236", phone: "" },
+  );
+  assert.deepEqual(publicChatInfo(null), {
+    hours: "",
+    whatsapp: "",
+    phone: "",
+  });
 });

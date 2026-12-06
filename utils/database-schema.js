@@ -101,6 +101,8 @@ async function initializeDatabaseSchema(pool) {
         read_at TIMESTAMPTZ
       );
       CREATE INDEX IF NOT EXISTS live_chat_messages_conversation_idx ON live_chat_messages(conversation_id,id);
+      ALTER TABLE live_chat_conversations ADD COLUMN IF NOT EXISTS customer_email TEXT NOT NULL DEFAULT '';
+      ALTER TABLE live_chat_conversations ADD COLUMN IF NOT EXISTS notified_at TIMESTAMPTZ;
     `);
   await pool.query(`
       CREATE TABLE IF NOT EXISTS site_settings (

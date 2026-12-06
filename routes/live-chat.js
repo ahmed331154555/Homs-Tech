@@ -2,8 +2,59 @@
 
 function registerLiveChatRoutes(
   app,
-  { pool, crypto, requirePermission, allowLiveChat, liveChatFirstReply },
+  {
+    pool,
+    crypto,
+    requirePermission,
+    allowLiveChat,
+    liveChatFirstReply,
+    notifyChatReply = null,
+  },
 ) {
+  const { normalizeChatEmail, publicChatInfo } = require("../utils/live-chat");
+
+  app.get("/api/chat/info", async (_req, res) => {
+    try {
+      const result = await pool.query(
+        "SELECT data->'homepage'->'footer' AS footer FROM site_settings WHERE id=1",
+      );
+      res.set("Cache-Control", "public, max-age=300");
+      res.json(publicChatInfo(result.rows[0]?.footer));
+    } catch (error) {
+      console.error("Live chat info:", error);
+      res.json(publicChatInfo(null));
+    }
+  });
+
+  app.post("/api/chat/conversations/:token/email", async (req, res) => {
+    try {
+      if (!allowLiveChat(req.ip || "unknown")) {
+        return res.status(429).json({ error: "Probeer het later opnieuw." });
+      }
+      const token = String(req.params.token || "");
+      const email = normalizeChatEmail(req.body?.email);
+      if (!/^[a-f0-9]{64}$/.test(token)) {
+        return res.status(404).json({ error: "Gesprek niet gevonden." });
+      }
+      if (!email) {
+        return res
+          .status(400)
+          .json({ error: "Vul een geldig e-mailadres in." });
+      }
+      const result = await pool.query(
+        "UPDATE live_chat_conversations SET customer_email=$2 WHERE public_token=$1 RETURNING id",
+        [token, email],
+      );
+      if (!result.rows.length) {
+        return res.status(404).json({ error: "Gesprek niet gevonden." });
+      }
+      res.json({ success: true });
+    } catch (error) {
+      console.error("Live chat email:", error);
+      res.status(500).json({ error: "Opslaan is mislukt." });
+    }
+  });
+
   app.post("/api/chat/conversations", async (req, res) => {
     try {
       if (!allowLiveChat(req.ip || "unknown")) {
@@ -100,7 +151,7 @@ function registerLiveChatRoutes(
       }
 
       const conversation = await pool.query(
-        "SELECT id,status FROM live_chat_conversations WHERE public_token=$1",
+        "SELECT id,status,customer_email FROM live_chat_conversations WHERE public_token=$1",
         [token],
       );
       if (!conversation.rows.length) {
@@ -114,6 +165,7 @@ function registerLiveChatRoutes(
 
       res.json({
         status: conversation.rows[0].status,
+        hasEmail: Boolean(conversation.rows[0].customer_email),
         messages: messages.rows,
       });
     } catch (error) {
@@ -132,6 +184,7 @@ function registerLiveChatRoutes(
         c.status,
         c.created_at,
         c.updated_at,
+        c.customer_email,
         (
           SELECT message
           FROM live_chat_messages m
@@ -212,7 +265,7 @@ function registerLiveChatRoutes(
         }
 
         const conversation = await pool.query(
-          "SELECT id FROM live_chat_conversations WHERE id=$1",
+          "SELECT id,public_token,customer_email FROM live_chat_conversations WHERE id=$1",
           [id],
         );
         if (!conversation.rows.length) {
@@ -227,6 +280,24 @@ function registerLiveChatRoutes(
           "UPDATE live_chat_conversations SET updated_at=NOW() WHERE id=$1",
           [id],
         );
+
+        // Let the customer know by e-mail, at most once per 10 minutes.
+        const row = conversation.rows[0];
+        if (notifyChatReply && row.customer_email) {
+          const claim = await pool.query(
+            "UPDATE live_chat_conversations SET notified_at=NOW() WHERE id=$1 AND (notified_at IS NULL OR notified_at < NOW() - INTERVAL '10 minutes') RETURNING id",
+            [id],
+          );
+          if (claim.rows.length) {
+            notifyChatReply({
+              email: row.customer_email,
+              token: row.public_token,
+              message,
+            }).catch((error) =>
+              console.error("Live chat reply e-mail:", error.message),
+            );
+          }
+        }
 
         res.status(201).json({ success: true });
       } catch (error) {
