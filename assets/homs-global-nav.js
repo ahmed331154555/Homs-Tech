@@ -246,7 +246,7 @@
 // Shared footer renderer: one consistent, functional footer across the site.
 (function(){
  // Contact buttons first (one shared source), then the footer that reuses its request.
- ["/assets/homs-contact.js?v=20261125-c1","/assets/homs-site-footer.js?v=20261125-foot3"].forEach(function(src){
+ ["/assets/homs-contact.js?v=20261125-c1","/assets/homs-site-footer.js?v=20261206-foot4"].forEach(function(src){
   var script=document.createElement("script");
   script.src=src;
   script.async=false;
