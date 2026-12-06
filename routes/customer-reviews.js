@@ -3,6 +3,7 @@
 const { customerReplyTo } = require("../utils/reply-to");
 
 const crypto = require("node:crypto");
+const { createGoogleReviewsService } = require("../utils/google-reviews");
 
 const ORDER_TYPES = new Set(["repair", "buy", "sell"]);
 const TOKEN_TTL_DAYS = 30;
@@ -144,6 +145,25 @@ function registerCustomerReviewRoutes(
       return res
         .status(500)
         .json({ error: "Taidot konden niet worden geladen." });
+    }
+  });
+
+  const googleReviews = createGoogleReviewsService({ fetchImpl });
+  app.get("/api/reviews/google", async (req, res) => {
+    try {
+      const env = getEnv() || {};
+      const result = await pool.query(
+        "SELECT data->'homepage'->'footer'->>'googlePlaceId' AS place_id FROM site_settings WHERE id=1",
+      );
+      const value = await googleReviews.get({
+        apiKey: env.GOOGLE_PLACES_API_KEY || env.GOOGLE_MAPS_API_KEY,
+        placeId: result.rows[0] && result.rows[0].place_id,
+      });
+      res.set("Cache-Control", "public, max-age=600");
+      return res.json(value);
+    } catch (error) {
+      console.error("[REVIEWS] Google reviews failed:", error);
+      return res.json({ enabled: false });
     }
   });
 
