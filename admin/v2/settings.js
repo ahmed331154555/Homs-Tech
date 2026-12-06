@@ -7,6 +7,7 @@
     ["Website", "Homepage", "Hero, banners en teksten", "home", "s-general", "general.view"],
     ["Website", "Reparatiepagina", "Tekst en opbouw van de reparatiepagina", "wrench", "s-repair", "site.save"],
     ["Website", "Prijzenpagina", "Teksten en foto van de pagina Prijzen", "tag", "s-prices-page", "site.save"],
+    ["Website", "Over ons-pagina", "Teksten en tegels van de pagina Over ons", "users", "s-about-page", "site.save"],
     ["Website", "Waarom HOMS TECH", "Voordelen en vertrouwen", "shield", "s-why", "why.view"],
     ["Website", "Announcement bars", "Aankondigingen bovenaan de site", "megaphone", "s-bars", "site.save"],
     ["Website", "Voordelenbalk", "Korte voordelen onder de header", "list", "s-strip", "site.save"],

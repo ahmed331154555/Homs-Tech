@@ -562,3 +562,12 @@ textarea.rb-steps{min-height:0;padding:10px 14px;font-size:14px;line-height:1.5;
 .pp-faq-main{display:flex;flex-direction:column;gap:6px}
 .pp-faq .input{min-height:40px;font-size:14px}
 @media (max-width:900px){.pp-two{grid-template-columns:1fr}.pp-list .pp-row{grid-template-columns:24px 1fr}.pp-list .pp-row>input:last-child{grid-column:2/3}}
+.ab-check{display:flex;align-items:center;gap:8px;margin:4px 0 10px;font-size:14px;cursor:pointer}
+.ab-check input{width:18px;height:18px;accent-color:var(--primary,#1683f8)}
+.ab-icon-sel{max-width:150px;flex:none}
+.ab-row{display:grid;grid-template-columns:24px minmax(0,.8fr) minmax(0,1.4fr) auto;gap:8px;align-items:center}
+.ab-row-ic{grid-template-columns:150px minmax(0,.8fr) minmax(0,1.4fr) auto}
+.ab-row .input{min-height:40px;font-size:14px}
+.ab-row .icon-btn{width:36px;min-height:36px}
+.ab-icon-sel{max-width:none;width:100%}
+@media (max-width:700px){.ab-row,.ab-row-ic{grid-template-columns:minmax(0,1fr) auto;padding-bottom:10px;border-bottom:1px dashed #e3e8ef}.ab-row>.rb-optnum{display:none}.ab-row>.rb-racts{grid-column:2;grid-row:1}.ab-row>*:not(.rb-racts){grid-column:1}}
