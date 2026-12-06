@@ -3,6 +3,10 @@
 
   const MEASUREMENT_ID = "G-51JQ32MKCN";
   const STORAGE_KEY = "homsTechAnalyticsConsent";
+  const ADSENSE_CLIENT = "ca-pub-5361560605027063";
+  // AdSense runs only on pages that declare the AdSense account.
+  const adsOnPage = () =>
+    Boolean(document.querySelector('meta[name="google-adsense-account"]'));
 
   function loadGoogleAnalytics() {
     if (window.__homsGoogleAnalyticsLoaded) return;
@@ -25,6 +29,19 @@
     document.head.appendChild(script);
   }
 
+  // Google AdSense only after consent (it sets advertising cookies).
+  function loadAdSense() {
+    if (window.__homsAdSenseLoaded) return;
+    window.__homsAdSenseLoaded = true;
+    const script = document.createElement("script");
+    script.async = true;
+    script.crossOrigin = "anonymous";
+    script.src =
+      "https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=" +
+      ADSENSE_CLIENT;
+    document.head.appendChild(script);
+  }
+
   function readConsent() {
     try {
       return window.localStorage.getItem(STORAGE_KEY);
@@ -39,7 +56,17 @@
     } catch (_) {
       // If storage is unavailable, keep the choice for this page only.
     }
-    if (value === "accepted") loadGoogleAnalytics();
+    if (value === "accepted") {
+      loadGoogleAnalytics();
+      if (adsOnPage()) loadAdSense();
+    } else if (
+      window.__homsGoogleAnalyticsLoaded ||
+      window.__homsAdSenseLoaded
+    ) {
+      // Withdrawn consent: reload so the Google scripts are gone.
+      location.reload();
+      return;
+    }
     renderStatus(value);
   }
 
@@ -52,8 +79,8 @@
       notice.setAttribute(
         "aria-label",
         value === "accepted"
-          ? "Cookie-instellingen: analytics toegestaan"
-          : "Cookie-instellingen: analytics geweigerd",
+          ? "Cookie-instellingen: cookies toegestaan"
+          : "Cookie-instellingen: cookies geweigerd",
       );
   }
 
@@ -88,7 +115,7 @@
     banner.hidden = true;
     banner.innerHTML = `
       <strong id="homs-cookie-title">Cookies op HOMS TECH</strong>
-      <p>We gebruiken Google Analytics alleen als u daarvoor toestemming geeft. Met Analytics meten we het websitegebruik en verbeteren we onze website. U kunt weigeren; de website blijft gewoon werken. Lees meer in ons <a href="privacybeleid.html">privacybeleid</a>.</p>
+      <p>We gebruiken cookies van Google (Analytics en advertenties) alleen als u daarvoor toestemming geeft. Zo meten we het websitegebruik en tonen we relevante advertenties. U kunt weigeren; de website blijft gewoon werken. Lees meer in ons <a href="privacybeleid.html">privacybeleid</a>.</p>
       <div class="homs-cookie-actions">
         <button type="button" class="homs-cookie-accept" data-homs-consent="accepted">Accepteren</button>
         <button type="button" class="homs-cookie-reject" data-homs-consent="rejected">Weigeren</button>
@@ -119,6 +146,7 @@
     const consent = readConsent();
     if (consent === "accepted") {
       loadGoogleAnalytics();
+      if (adsOnPage()) loadAdSense();
       renderStatus(consent);
     } else if (consent === "rejected") {
       renderStatus(consent);
