@@ -83,6 +83,8 @@
       /* Battery options: product-page cards, isolated from other option controls */
       .option-grid.battery-option-grid{display:grid;grid-template-columns:1fr;gap:10px}
       .battery-option-card{display:flex;align-items:center;gap:12px;width:100%;min-width:0;text-align:left;border:1px solid #d1d5db;border-radius:14px;padding:12px;background:#fff;color:#111827;cursor:pointer;box-sizing:border-box}
+      .battery-option-grid{grid-template-columns:1fr 1fr!important}
+      .battery-option-card{display:flex!important;align-items:center;gap:12px;text-align:left;padding:12px 14px!important;min-height:64px}
       .battery-option-card.active{border-color:#2563eb;background:#eff6ff;box-shadow:0 0 0 1px rgba(37,99,235,.12)}
       .battery-option-card.unavailable{opacity:.55;text-decoration:none}
       .battery-option-card .battery-option-photo{width:48px;height:48px;flex:0 0 48px;object-fit:contain;border-radius:7px}
@@ -405,6 +407,100 @@ body .ht-order{margin-top:22px;background:#fff;border:1px solid #e3e9f2;border-r
 body .ht-order .cart-added{margin-top:10px}
 @media(max-width:560px){.ht-order{padding:14px}.ht-order-price strong{font-size:23px}}
 </style>
+
+    <style id="product-v2">
+      /* Productpagina: flat sections instead of boxes in boxes. */
+      body{background:#fff}
+      main.section{max-width:1180px!important;margin:0 auto!important;padding:14px 20px 60px!important;background:none!important;border:0!important;box-shadow:none!important;border-radius:0!important}
+      main.section>.back{display:inline-block!important;margin:4px 0 14px!important;color:#1278c8!important;font-weight:800!important;font-size:14px!important;text-decoration:none!important;background:none!important;border:0!important;padding:0!important}
+      .product{display:grid!important;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr)!important;gap:40px!important;align-items:start;background:none!important;border:0!important;box-shadow:none!important;padding:0!important}
+      .gallery{position:sticky;top:90px;background:none!important;border:0!important;box-shadow:none!important;padding:0!important}
+      .gallery-wrap{position:relative;border-radius:24px!important;background:linear-gradient(180deg,#f6f9fc,#fff)!important;border:0!important;box-shadow:none!important;padding:20px!important;display:grid;place-items:center}
+      .main-image{width:100%!important;max-height:460px!important;object-fit:contain!important;background:none!important;border:0!important;mix-blend-mode:multiply}
+      .gallery-nav{width:42px!important;height:42px!important;border-radius:50%!important;background:#fff!important;color:#071d2d!important;box-shadow:0 4px 14px rgba(7,29,45,.15)!important;border:0!important}
+      .thumbs{display:flex!important;gap:10px!important;margin-top:12px!important;flex-wrap:wrap}
+      .thumb-button{padding:0!important;border:0!important;background:none!important;box-shadow:none!important}
+      .thumb{width:74px!important;height:74px!important;object-fit:contain!important;border-radius:14px!important;border:2px solid #e8eef5!important;background:#f6f9fc!important;padding:6px}
+      .thumb.active{border-color:#1278c8!important}
+      .pd-dots{display:none}
+      .info{background:none!important;border:0!important;box-shadow:none!important;padding:0!important}
+      .info>.brand{font-size:12px!important;font-weight:800!important;letter-spacing:.1em!important;text-transform:uppercase;color:#1278c8!important;margin:0 0 4px!important}
+      .info>h1{font-size:clamp(28px,3.4vw,40px)!important;line-height:1.1!important;margin:0 0 6px!important;color:#071d2d!important}
+      .pd-sub{color:#5e6f86;font-size:15px;margin-bottom:12px}
+      .ht-price-panel{background:none!important;border:0!important;box-shadow:none!important;padding:0!important;margin:0 0 10px!important}
+      .ht-price-panel .price{font-size:38px!important;font-weight:800!important;color:#071d2d!important;line-height:1.1}
+      .pd-badges{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 8px}
+      .pd-badges span{font-size:12.5px;font-weight:800;padding:6px 10px;border-radius:9px}
+      .pd-badges .ok{background:#e7f7ee;color:#0d6b37}.pd-badges .no{background:#fff4e5;color:#b45309}.pd-badges .warr{background:#e8f3fd;color:#0b5c9e}
+      .info .meta{display:none!important}
+      .option-section{background:none!important;border:0!important;border-top:1px solid #eef2f7!important;border-radius:0!important;box-shadow:none!important;padding:20px 0!important;margin:0!important}
+      .option-title{display:flex!important;align-items:center;gap:10px;margin:0 0 12px!important;font-size:15.5px!important;font-weight:800!important;color:#102338!important}
+      .option-title .opt-chosen{margin-left:auto;font-weight:600;color:#5e6f86;font-size:14px}
+      .condition-help-link{margin-left:auto!important;background:none!important;border:0!important;box-shadow:none!important;padding:0!important;color:#1278c8!important;font-weight:700!important;font-size:13.5px!important;min-height:0!important}
+      .option-grid{display:grid!important;grid-template-columns:repeat(auto-fill,minmax(140px,1fr))!important;gap:8px!important}
+      .option-section-storage .option-grid{grid-template-columns:repeat(auto-fit,minmax(90px,1fr))!important}
+      .option-btn{min-height:50px!important;border:1.5px solid #dfe7f0!important;border-radius:12px!important;background:#fff!important;box-shadow:none!important;font-weight:800!important;font-size:14.5px!important;color:#102338!important;display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:8px 10px!important}
+      .option-btn small{font-weight:600!important;color:#5e6f86!important;font-size:12.5px!important}
+      .option-btn.active{border-color:#1278c8!important;background:#e8f3fd!important;color:#0b5c9e!important}
+      .option-btn.unavailable{opacity:.45;text-decoration:line-through}
+      .option-section-condition .option-grid{grid-template-columns:1fr!important}
+      .option-section-condition .option-btn{flex-direction:row!important;justify-content:space-between!important;padding:0 16px!important;min-height:54px!important;text-align:left}
+      .option-section-condition .option-btn small{font-size:14.5px!important;font-weight:800!important;color:#102338!important}
+      .option-section-color .option-grid{grid-template-columns:repeat(auto-fill,minmax(96px,1fr))!important}
+      .color-option-btn{padding:8px!important;min-height:0!important}
+      .color-option-image{width:64px!important;height:64px!important;object-fit:contain!important;border-radius:10px;background:none!important}
+      .battery-option-card{border:1.5px solid #dfe7f0!important;border-radius:14px!important;background:#fff!important;box-shadow:none!important}
+      .battery-option-grid{grid-template-columns:1fr 1fr!important}
+      .battery-option-card{display:flex!important;align-items:center;gap:12px;text-align:left;padding:12px 14px!important;min-height:64px}
+      .battery-option-card.active{border-color:#1278c8!important;background:#f6fbff!important}
+      .ht-order{background:#f7f9fc!important;border:0!important;border-radius:20px!important;box-shadow:none!important;padding:18px!important;margin:8px 0 0!important}
+      .ht-order-head{display:flex!important;justify-content:space-between;align-items:baseline;margin:0 0 6px!important;border:0!important;padding:0!important}
+      .ht-order-head>span{font-weight:800;color:#5e6f86}
+      .ht-order-price strong{font-size:28px!important;color:#071d2d!important}
+      .ht-order-add{min-height:54px!important;border-radius:14px!important;font-size:16px!important;font-weight:800!important;background:#12a150!important;color:#fff!important;border:0!important;flex:1;display:flex!important;align-items:center;justify-content:center;text-decoration:none;text-align:center;padding:0 16px}
+      .ht-order-wa{background:#25d366!important}
+      .ht-order-alts{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0;font-size:13px;color:#5e6f86;font-weight:700}
+      .ht-order-alts button{border:1.5px solid #cfe2f5;background:#fff;border-radius:999px;padding:6px 11px;font:inherit;font-size:13px;font-weight:700;color:#0b5c9e;cursor:pointer;min-height:0}
+      .ht-order-back{display:none!important}
+      .pd-acc{margin-top:18px;border-top:1px solid #eef2f7}
+      .pd-acc details{border-bottom:1px solid #eef2f7}
+      .pd-acc summary,.pd-acc-link{list-style:none;display:flex;justify-content:space-between;align-items:center;width:100%;padding:16px 2px;font-weight:800;font-size:15.5px;color:#102338;cursor:pointer;background:none;border:0;border-bottom:1px solid #eef2f7;font-family:inherit;text-align:left;min-height:0;box-shadow:none}
+      .pd-acc summary::-webkit-details-marker{display:none}
+      .pd-acc summary::after{content:"+";color:#1278c8;font-size:22px;font-weight:700}
+      .pd-acc details[open] summary::after{content:"−"}
+      .pd-acc details summary{border-bottom:0}
+      .pd-acc-link span{color:#1278c8;font-size:22px}
+      .pd-acc-body{padding:0 2px 16px;color:#3b4d62;line-height:1.6;white-space:pre-line}
+      .pd-acc-body a{color:#1278c8;font-weight:700}
+      .pd-specs{display:grid;gap:6px;white-space:normal}
+      .pd-specs div{display:flex;justify-content:space-between;gap:12px;border-bottom:1px dashed #e3ebf2;padding:6px 0}
+      .pd-specs span{color:#5e6f86}
+      .pd-bar{display:none}
+      @media (max-width:900px){
+        main.section{padding:8px 0 110px!important}
+        main.section>.back{margin:6px 16px 6px!important}
+        .product{grid-template-columns:1fr!important;gap:0!important}
+        .gallery{position:static}
+        .gallery-wrap{border-radius:0!important;padding:10px 16px 6px!important}
+        .main-image{max-height:300px!important}
+        .gallery-nav{display:none!important}
+        .thumbs{display:none!important}
+        .pd-dots{display:flex;justify-content:center;gap:6px;margin:8px 0 0}
+        .pd-dots i{width:7px;height:7px;border-radius:9px;background:#cfd9e5;transition:width .2s}
+        .pd-dots i.on{width:20px;background:#1278c8}
+        body #productArea .product>.info{padding:16px 16px 0!important}
+        .battery-option-grid{grid-template-columns:1fr!important}
+        .ht-price-panel .price{font-size:32px!important}
+        .ht-order .ht-order-actions,.ht-order .ht-order-head{display:none!important}
+        .ht-order{padding:14px!important}
+        .pd-bar{display:flex;align-items:center;gap:12px;position:fixed;left:0;right:0;bottom:0;z-index:900;background:#fff;border-top:1px solid #e3ebf2;box-shadow:0 -8px 20px rgba(7,29,45,.1);padding:10px 78px calc(10px + env(safe-area-inset-bottom)) 16px}
+        .pd-bar[hidden]{display:none}
+        .pd-bar small{display:block;color:#5e6f86;font-size:12px}
+        .pd-bar b{font-size:22px;color:#071d2d;white-space:nowrap}
+        .pd-bar-action{flex:1;display:flex}
+        .pd-bar-action .ht-order-add{min-height:50px!important;font-size:14.5px!important;padding:0 10px}
+      }
+    </style>
 </head>
   <body>
     <div class="ht-topbar">
@@ -448,9 +544,10 @@ body .ht-order .cart-added{margin-top:10px}
     </header>
 
     <main class="section">
-      <a class="back" href="devices.html">← Terug naar apparaten</a>
+      <a class="back" href="devices.html">← Alle telefoons</a>
       <div id="productArea"></div>
     </main>
+    <div class="pd-bar" id="pdBar" hidden><div><small>Totaal</small><b data-bar-total></b></div><div class="pd-bar-action" data-bar-action></div></div>
 
     <footer class="ht-site-footer" aria-label="Footer HOMS TECH">
       <div class="ht-footer-grid">
@@ -1130,7 +1227,7 @@ body .ht-order .cart-added{margin-top:10px}
         }).join("");
 
         const help=key==="condition"
-          ? '<button type="button" class="condition-help-link" onclick="openConditionHelp()">ⓘ Wat is dat?</button>'
+          ? '<button type="button" class="condition-help-link" onclick="openConditionHelp()">Wat betekent dit?</button>'
           : "";
 
         const note=key==="condition"
@@ -1139,9 +1236,30 @@ body .ht-order .cart-added{margin-top:10px}
             : '<div style="margin-top:7px;color:#64748b;font-size:12px">De gekozen staat bepaalt de basisprijs. Opslag, kleur, batterij en andere opties worden daarna als +/- prijsverschil toegevoegd.</div>')
           : "";
 
-        return '<div class="option-section option-section-'+esc(key)+'"><div class="option-title">'+esc(title)+help+
+        const chosen=key==="color"||key==="storage"?'<span class="opt-chosen">'+esc(selectedOptions[key]||"")+'</span>':"";
+        return '<div class="option-section option-section-'+esc(key)+'"><div class="option-title"><span class="opt-name">'+esc(title)+'</span>'+help+chosen+
           '</div><div class="option-grid '+(key==="battery"?"battery-option-grid":"")+'">'+buttons+'</div>'+note+'</div>';
       }
+      let currentTitleBase="";
+      /* Sticky bar (phones): total + the same action as the order card. */
+      function syncProductBar(){
+        const bar=document.getElementById("pdBar");
+        const order=document.querySelector(".ht-order");
+        if(!bar||!order){if(bar)bar.hidden=true;return;}
+        const total=document.getElementById("orderTotalValue");
+        const action=order.querySelector(".ht-order-add");
+        bar.querySelector("[data-bar-total]").textContent=total?total.textContent:"";
+        const slot=bar.querySelector("[data-bar-action]");
+        slot.innerHTML="";
+        if(action){const copy=action.cloneNode(true);copy.removeAttribute("id");slot.appendChild(copy);if(window.HomsContact)window.HomsContact.apply(slot);}
+        bar.hidden=false;
+      }
+      /* Swipe through the photos on touch screens. */
+      (function(){
+        let x0=null;
+        document.addEventListener("touchstart",e=>{if(e.target.closest(".gallery-wrap"))x0=e.touches[0].clientX;},{passive:true});
+        document.addEventListener("touchend",e=>{if(x0===null)return;const dx=e.changedTouches[0].clientX-x0;x0=null;if(Math.abs(dx)>40)changeGalleryImage(dx<0?1:-1);},{passive:true});
+      })();
       let galleryImagesState=[];
       let galleryIndex=0;
 
@@ -1151,6 +1269,7 @@ body .ht-order .cart-added{margin-top:10px}
         const main=document.getElementById("mainImage");
         if(main) main.src=galleryImagesState[galleryIndex];
         document.querySelectorAll(".thumb").forEach((x,i)=>x.classList.toggle("active",i===galleryIndex));
+        document.querySelectorAll(".pd-dots i").forEach((x,i)=>x.classList.toggle("on",i===galleryIndex));
       }
       function changeGalleryImage(direction){
         setGalleryImage(galleryIndex+direction);
@@ -1324,15 +1443,13 @@ body .ht-order .cart-added{margin-top:10px}
         if(m)m.disabled=orderQty<=1;if(p)p.disabled=orderQty>=max;
         const t=document.getElementById("orderTotalValue");
         if(t&&t.dataset.unit)t.textContent=money(Number(t.dataset.unit)*orderQty);
+        syncProductBar();
       }
       function renderOrderCard(product,total,hasOptions){
         const status=inventoryAvailability(product);
         const available=!!status.available;
         const count=status.stock&&status.stock.known&&status.stock.count>0?status.stock.count:0;
         if(orderQty>orderMaxQty())orderQty=orderMaxQty();
-        const labels={storage:"Geheugen",color:"Kleur",condition:"Conditie",battery:"Batterij",vat:"BTW",tradeIn:"Inruil"};
-        const lines=["storage","color","condition","battery","vat","tradeIn"].filter(k=>selectedOptions[k]).map(k=>`<li><span>${labels[k]}</span><strong>${esc(selectedOptions[k])}</strong></li>`);
-        Object.entries(customSelectedOptions).filter(([k,v])=>v).forEach(([k,v])=>{const [type,index]=k.split(":");const group=currentProduct?.[type]?.[Number(index)];lines.push(`<li><span>${esc(group?.name||"Extra")}</span><strong>${esc(v)}</strong></li>`);});
         const priced=applyCurrentProductDiscount(total);
         const unit=priced.price;
         const disc=priced.discount?`<div class="ht-order-discount">${priced.discount.type==="percent"?Number(priced.discount.value)+"% korting":"€ "+Number(priced.discount.value).toFixed(2).replace(".",",")+" korting"} · <s>${money(priced.original)}</s></div>`:"";
@@ -1341,11 +1458,17 @@ body .ht-order .cart-added{margin-top:10px}
           :`<div class="ht-order-stock no"><i></i>Niet op voorraad</div>`;
         const canBuy=available&&unit>0;
         const qty=canBuy?`<div class="ht-qty" role="group" aria-label="Aantal"><button type="button" id="orderQtyMinus" aria-label="Minder" onclick="setOrderQty(orderQty-1)"${orderQty<=1?" disabled":""}>−</button><input id="orderQtyInput" type="number" inputmode="numeric" min="1" max="${orderMaxQty()}" value="${orderQty}" aria-label="Aantal" onchange="setOrderQty(this.value)"><button type="button" id="orderQtyPlus" aria-label="Meer" onclick="setOrderQty(orderQty+1)"${orderQty>=orderMaxQty()?" disabled":""}>+</button></div>`:"";
-        return `<section class="ht-order" aria-label="Jouw bestelling">
-          <div class="ht-order-head"><h3>Jouw bestelling</h3><div class="ht-order-price"><strong id="orderTotalValue" data-unit="${esc(unit)}">${money(unit*orderQty)}</strong>${disc}</div></div>
-          ${hasOptions&&lines.length?`<ul class="ht-order-lines">${lines.join("")}</ul>`:""}
+        const title=[currentTitleBase,selectedOptions.storage,selectedOptions.color].filter(Boolean).join(" ");
+        const waText="Hallo HOMS TECH, wanneer is de "+title+(selectedOptions.condition?" ("+selectedOptions.condition+")":"")+" weer op voorraad?";
+        const alts=!available&&Array.isArray(status.alternatives)?status.alternatives.slice(0,6):[];
+        const action=canBuy
+          ?`<button type="button" class="ht-order-add" onclick="addCurrentProductToCart()">In winkelwagen</button>`
+          :`<a class="ht-order-add ht-order-wa" data-wa data-wa-text="${esc(waText)}" href="contact.html" target="_blank" rel="noopener">Vraag via WhatsApp wanneer hij binnen is</a>`;
+        return `<section class="ht-order" aria-label="Bestellen">
+          <div class="ht-order-head"><span>Totaal</span><div class="ht-order-price"><strong id="orderTotalValue" data-unit="${esc(unit)}">${money(unit*orderQty)}</strong>${disc}</div></div>
           ${stock}
-          <div class="ht-order-actions">${qty}<button type="button" class="ht-order-add" onclick="addCurrentProductToCart()"${canBuy?"":" disabled"}>${canBuy?"In winkelwagen":"Niet beschikbaar"}</button></div>
+          ${alts.length?`<div class="ht-order-alts"><span>Wel op voorraad:</span>${alts.map(a=>`<button type="button" onclick="selectInventoryAlternative('${esc(a.storage)}','${esc(a.color)}')">${esc(a.storage)} · ${esc(a.color)}</button>`).join("")}</div>`:""}
+          <div class="ht-order-actions">${qty}${action}</div>
           <div id="cartAdded" class="cart-added">✓ Toegevoegd aan winkelwagen</div>
           <ul class="ht-order-perks"><li>${esc((product.warranty||product.garantie)?("Garantie: "+(product.warranty||product.garantie)):"1 jaar garantie")}</li><li>Snel geleverd</li><li>Veilig betalen</li></ul>
           <div class="ht-order-pay" aria-label="Betaalmethoden"><span>iDEAL</span><span>PayPal</span><span>Visa</span><span>Mastercard</span></div>
@@ -1402,6 +1525,7 @@ body .ht-order .cart-added{margin-top:10px}
           ${galleryImages.length>1?`<button type="button" class="gallery-nav prev" onclick="changeGalleryImage(-1)" aria-label="Vorige foto">‹</button>
           <button type="button" class="gallery-nav next" onclick="changeGalleryImage(1)" aria-label="Volgende foto">›</button>`:""}
         </div>`:`<div class="main-image" style="display:flex;align-items:center;justify-content:center;font-size:80px;">📱</div>`;
+        if(galleryImages.length>1) gallery+=`<div class="pd-dots" aria-hidden="true">${galleryImages.map((_,i)=>`<i class="${i===0?"on":""}"></i>`).join("")}</div>`;
         if(galleryImages.length>1) gallery+=`<div class="thumbs">${galleryImages.map((img,i)=>`<button type="button" class="thumb-button" onclick="setGalleryImage(${i})" aria-label="Foto ${i+1}"><img class="thumb ${i===0?"active":""}" src="${esc(img)}" alt="" loading="lazy" decoding="async"></button>`).join("")}</div>`;
 
         const basePrice=num(product.price||product.salePrice||product.sellPrice||0);
@@ -1422,7 +1546,8 @@ body .ht-order .cart-added{margin-top:10px}
         if(baseColor && titleBase.toLocaleLowerCase().endsWith(" "+baseColor.toLocaleLowerCase())){
           titleBase=titleBase.slice(0,-baseColor.length-1).trim();
         }
-        const title=[titleBase,selectedOptions.storage,selectedOptions.color].filter(Boolean).join(" ")||"Smartphone";
+        currentTitleBase=titleBase||"Smartphone";
+        const title=titleBase||"Smartphone";
 
         let specs="";
         if(storage) specs+=`<div><strong>Opslag:</strong> ${esc(storage)}</div>`;
@@ -1448,36 +1573,42 @@ body .ht-order .cart-added{margin-top:10px}
 
         const specsList=Array.isArray(product.specifications)?product.specifications.filter(x=>x&&x.label):[];
         const optionsHtml=hasOptions?[
-          renderOptionSection("storage","1. Geheugen",product.storageOptions),
-          renderOptionSection("color","2. Kleur",product.colorOptions),
-          renderOptionSection("condition","3. Productconditie",product.conditionOptions),
-          renderOptionSection("battery","4. Batterij",product.batteryOptions),
-          renderOptionSection("vat","5. BTW-keuze",product.vatOptions),
-          renderOptionSection("tradeIn","6. Inruil oude telefoon",product.tradeInOptions),
+          renderOptionSection("storage","Geheugen",product.storageOptions),
+          renderOptionSection("color","Kleur",product.colorOptions),
+          renderOptionSection("condition","Conditie",product.conditionOptions),
+          renderOptionSection("battery","Batterij",product.batteryOptions),
+          renderOptionSection("vat","BTW",product.vatOptions),
+          renderOptionSection("tradeIn","Oude telefoon inruilen",product.tradeInOptions),
           renderCustomChoiceGroups(product,"optionGroups","Variant"),
           renderCustomChoiceGroups(product,"addonGroups","Extra")
         ].join(""):"";
 
+        const stockState=inventoryAvailability(product);
+        const subline=[storage,color,condition].filter(Boolean).map(esc).join(" · ");
+        const specRows=adminSpecs.map(([label,value])=>`<div><span>${esc(label)}</span><strong>${esc(value)}</strong></div>`)
+          .concat(specsList.map(x=>`<div><span>${esc(x.label)}</span><strong>${esc(x.value||"")}</strong></div>`));
+        const accordions=[
+          description?`<details><summary>Beschrijving</summary><div class="pd-acc-body">${esc(description)}</div></details>`:"",
+          specRows.length?`<details><summary>Specificaties</summary><div class="pd-acc-body pd-specs">${specRows.join("")}</div></details>`:"",
+          (Array.isArray(product.conditionOptions)&&product.conditionOptions.length)||familyVariantRows(product).length?`<button type="button" class="pd-acc-link" onclick="openConditionHelp()">Wat betekenen de condities?<span aria-hidden="true">›</span></button>`:"",
+          `<details><summary>Garantie &amp; voorwaarden</summary><div class="pd-acc-body">${warranty?`Op dit toestel krijg je ${esc(warranty)} garantie. `:""}Lees alles over garantie en voorwaarden op <a href="about.html">onze pagina Over ons</a>.</div></details>`
+        ].join("");
         area.innerHTML=`<div class="product"><div class="gallery">${gallery}</div><div class="info">
           <div class="brand">${esc(product.brand||"HOMS TECH")}</div>
           <h1>${esc(title)}</h1>
+          ${subline?`<div class="pd-sub">${subline}</div>`:""}
           <div class="ht-price-panel">
             <div id="selectedConditionPrice" class="price">${productPriceMarkup(conditionDisplayPrice)}</div>
-            <div class="price-caption">Actuele prijs op basis van de gekozen opties</div>
-            ${selectedOptions.condition?`<div class="ht-price-condition">Conditie: <strong>${esc(selectedOptions.condition)}</strong></div>`:""}
           </div>
-          ${specs?`<div class="meta">${specs}</div>`:""}
+          <div class="pd-badges">${stockState.available?'<span class="ok">✓ Op voorraad</span>':'<span class="no">Niet op voorraad</span>'}${warranty?`<span class="warr">${esc(warranty)} garantie</span>`:""}</div>
           ${optionsHtml}
           ${renderTradeInSummary(total)}
           ${renderOrderCard(product,total,hasOptions)}
-          ${description?`<div class="description">${esc(description)}</div>`:""}
-          ${(adminSpecs.length || specsList.length)?`<div class="spec-box"><h2>Productspecificaties</h2><div class="spec-list">
-            ${adminSpecs.map(([label,value])=>`<div><strong>${esc(label)}:</strong> ${esc(value)}</div>`).join("")}
-            ${specsList.map(x=>`<div><strong>${esc(x.label)}:</strong> ${esc(x.value||"")}</div>`).join("")}
-          </div></div>`:""}
-          
+          ${accordions?`<div class="pd-acc">${accordions}</div>`:""}
           ${!basePrice&&!hasOptions?`<div class="status">Neem contact met ons op voor de actuele prijs.</div>`:""}
         </div></div>`;
+        syncProductBar();
+        if(window.HomsContact) window.HomsContact.apply(area);
       }
 
 
