@@ -466,9 +466,11 @@
 
       /* customer + delivery */
       var digits = String(o.phone || "").replace(/[^\d+]/g, "");
+      /* WhatsApp needs the international number: 06… -> 316…, 0031… -> 31… */
+      var wa = digits.replace(/^\+/, "").replace(/^00/, "").replace(/^0(?=[1-9])/, "31");
       var a1 = [o.street, o.house_number].filter(Boolean).join(" "), a2 = [o.postcode, o.city].filter(Boolean).join(" ");
       var acts = HT.el("div.pd-acts", null, [
-        digits ? HT.el("a.pd-ic.wa", { href: "https://wa.me/" + digits.replace(/^\+/, ""), target: "_blank", rel: "noopener noreferrer", html: HT.icon("chat", 15) + "<span>WhatsApp</span>" }) : null,
+        digits ? HT.el("a.pd-ic.wa", { href: "https://wa.me/" + wa, target: "_blank", rel: "noopener noreferrer", html: HT.icon("chat", 15) + "<span>WhatsApp</span>" }) : null,
         digits ? HT.el("a.pd-ic", { href: "tel:" + digits, html: HT.icon("phone", 15) + "<span>" + esc(t("Bellen")) + "</span>" }) : null,
         o.email ? HT.el("a.pd-ic", { href: "#/emails", html: HT.icon("mail", 15) + "<span>" + esc(t("E-mail")) + "</span>", onclick: function () { copy(o.email); } }) : null
       ]);
