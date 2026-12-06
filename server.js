@@ -240,6 +240,10 @@ app.get("/shop.html", async (req, res) => {
 // right texts and colour on first paint. Falls back to the static file.
 const { renderHomeHero } = require("./utils/home-hero-render");
 const { publicHomeHero } = require("./utils/home-hero");
+const { renderAnnouncementBar } = require("./utils/announcement-bar-render");
+const {
+  normalizeAnnouncementBarSettings,
+} = require("./routes/announcement-bars");
 let homeHtmlTemplate = null;
 let homeHeroCache = { at: 0, hero: null };
 async function loadHomeHero() {
@@ -247,7 +251,7 @@ async function loadHomeHero() {
     return homeHeroCache.hero;
   const result = await Promise.race([
     queryWithConnectionRetry(
-      "SELECT data->'homeHero' AS hero FROM site_settings WHERE id=1",
+      "SELECT data->'homeHero' AS hero, data->'announcementBars'->'home' AS bar FROM site_settings WHERE id=1",
       [],
       1,
     ),
@@ -265,7 +269,8 @@ async function loadHomeHero() {
           .slice(0, 10),
       )
     : null;
-  homeHeroCache = { at: Date.now(), hero };
+  const bar = normalizeAnnouncementBarSettings(result.rows[0]?.bar);
+  homeHeroCache = { at: Date.now(), hero, bar };
   return hero;
 }
 app.get(["/", "/index.html"], async (req, res, next) => {
@@ -279,7 +284,12 @@ app.get(["/", "/index.html"], async (req, res, next) => {
     if (!hero) return next();
     res.set("Cache-Control", "no-cache");
     res.type("html");
-    return res.send(renderHomeHero(homeHtmlTemplate, hero, hero.image));
+    return res.send(
+      renderAnnouncementBar(
+        renderHomeHero(homeHtmlTemplate, hero, hero.image),
+        homeHeroCache.bar,
+      ),
+    );
   } catch (error) {
     console.warn("[HOME HERO] Static fallback:", error.message);
     return next();
