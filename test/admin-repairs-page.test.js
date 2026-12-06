@@ -85,7 +85,10 @@ test("repairs page: statuses match what the server accepts", () => {
   const server = read("routes/admin-orders.js");
   const block = server.match(/const allowed = \[([\s\S]*?)\];/)[1];
   const allowed = [...block.matchAll(/"([^"]+)"/g)].map((m) => m[1]);
-  assert.deepEqual(Array.from(HT.repairs.STATUSES), allowed);
+  // Every status in the admin dropdown must be accepted by the server
+  // (the server also still accepts older statuses of existing orders).
+  for (const status of HT.repairs.STATUSES)
+    assert.ok(allowed.includes(status), status);
 });
 
 test("repairs page: wired into the admin and only calls existing endpoints", () => {

@@ -2,7 +2,8 @@
 (function () {
   "use strict";
   var HT = window.HT, t = HT.t, esc = HT.esc;
-  var STATUSES = ["Nieuw", "In behandeling", "Wacht op klant", "Wacht op leverancier", "Resultaat ontvangen", "Mislukt", "Voltooid", "Geannuleerd"];
+  /* Repair flow: request → (customer sends device) → received → repairing → repaired → shipped back / handed over. */
+  var STATUSES = ["Nieuw", "Wacht op toestel", "Toestel ontvangen", "In reparatie", "Wacht op leverancier", "Wacht op klant", "Gerepareerd", "Verzonden", "Voltooid", "Mislukt", "Geannuleerd"];
   var KIND_LABEL = { note: "Interne notitie", message: "Bericht aan klant", status: "Statuswijziging", offer: "Offerte", created: "Aanvraag ontvangen" };
 
   /* ---- pure helpers (exposed for tests) ---- */
@@ -133,11 +134,23 @@
     }
 
     /* side: status */
-    var sel = HT.el("select.input", { id: "rpStatus", disabled: !canEdit }, STATUSES.map(function (s) { return HT.el("option", { value: s, text: t(HT.statusLabel(s)), selected: s === o.status }); }));
+    var choices = STATUSES.indexOf(o.status) < 0 && o.status ? [o.status].concat(STATUSES) : STATUSES;
+    var sel = HT.el("select.input", { id: "rpStatus", disabled: !canEdit }, choices.map(function (s) { return HT.el("option", { value: s, text: t(HT.statusLabel(s)), selected: s === o.status }); }));
+    var mail = HT.el("input", { type: "checkbox", id: "rpStatusMail" });
+    mail.checked = !!o.email;
     side.appendChild(card("Status wijzigen", [
       HT.el("div.field", null, [HT.el("label", { text: t("Status") }), sel]),
+      HT.el("label", { style: "display:flex;gap:8px;align-items:center;margin:4px 0 10px;font-size:13px" }, [mail, HT.el("span", { text: t("Klant automatisch per e-mail informeren") })]),
       HT.el("button.btn.btn-primary", { type: "button", disabled: !canEdit, text: t("Status opslaan"), onclick: function (e) {
-        save(e.currentTarget, function () { return HT.api("/api/admin/orders/" + o.id + "/status", { method: "PUT", body: { status: sel.value } }); }, "Status bijgewerkt.", ctx);
+        var status = sel.value, notify = mail.checked && status !== o.status;
+        save(e.currentTarget, function () {
+          return HT.api("/api/admin/orders/" + o.id + "/status", { method: "PUT", body: { status: status } }).then(function (r) {
+            if (!notify) return r;
+            return HT.api("/api/admin/orders/" + o.id + "/notify", { method: "POST", body: { includeStatus: true } })
+              .then(function () { HT.toast(t("Klant is per e-mail geïnformeerd."), "ok"); return r; })
+              .catch(function (err) { HT.toast(t("Status opgeslagen, maar de e-mail kon niet worden verzonden.") + " " + (err.message || ""), "bad"); return r; });
+          });
+        }, "Status bijgewerkt.", ctx);
       } })
     ]));
 

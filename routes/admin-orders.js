@@ -766,6 +766,11 @@ function registerAdminOrderRoutes(
       try {
         const allowed = [
           "Nieuw",
+          "Wacht op toestel",
+          "Toestel ontvangen",
+          "In reparatie",
+          "Gerepareerd",
+          "Verzonden",
           "In behandeling",
           "Wacht op klant",
           "Wacht op leverancier",

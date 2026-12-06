@@ -150,15 +150,16 @@
   };
 
   HT.orderNo = function (id) { return "HT-" + id; };
-  HT.statusLabel = function (s) { return s === "Voltooid" ? "Geleverd" : s; };
+  HT.statusLabel = function (s) { return s === "Voltooid" ? "Afgerond" : s === "Wacht op leverancier" ? "Wacht op onderdeel" : s; };
   HT.pill = function (text, tone) { return '<span class="pill ' + (tone || "mut") + '">' + HT.esc(HT.t(HT.statusLabel(text))) + "</span>"; };
   HT.statusTone = function (s) {
     s = String(s || "").toLowerCase();
-    if (s === "voltooid" || s === "afgerond" || s === "afgeleverd") return "ok";
+    if (s === "voltooid" || s === "afgerond" || s === "afgeleverd" || s === "gerepareerd") return "ok";
     if (s === "geannuleerd" || s === "mislukt" || s === "klant niet akkoord") return "bad";
     if (s === "verzonden" || s === "resultaat ontvangen") return "violet";
     if (/^wacht op /.test(s)) return "warn";
     if (s === "in behandeling" || s === "nieuw") return s === "nieuw" ? "warn" : "info";
+    if (s === "toestel ontvangen" || s === "in reparatie") return "info";
     return "info";
   };
   HT.payInfo = function (o) {

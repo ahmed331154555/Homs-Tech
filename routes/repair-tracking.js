@@ -18,14 +18,19 @@ const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 // What the customer sees for each internal status.
 const PUBLIC_LABELS = {
   Nieuw: "Aanvraag ontvangen",
+  "Wacht op toestel": "Wij wachten op uw toestel",
+  "Toestel ontvangen": "Uw toestel is ontvangen",
+  "In reparatie": "Uw toestel wordt gerepareerd",
+  Gerepareerd: "Uw toestel is gerepareerd",
+  Verzonden: "Uw toestel is naar u verzonden",
   "In behandeling": "In behandeling",
   "Wacht op klant": "Wacht op uw reactie",
   "Akkoord door klant": "U bent akkoord gegaan met de offerte",
   "Afgewezen door klant": "Offerte afgewezen",
-  "Wacht op leverancier": "Onderdeel wordt geleverd",
+  "Wacht op leverancier": "Wij wachten op een onderdeel",
   "Resultaat ontvangen": "Resultaat beschikbaar",
   Mislukt: "Reparatie niet gelukt, we nemen contact op",
-  Voltooid: "Voltooid",
+  Voltooid: "Afgerond",
   Geannuleerd: "Geannuleerd",
 };
 

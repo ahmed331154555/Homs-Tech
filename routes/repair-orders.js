@@ -321,9 +321,9 @@ function registerRepairOrderRoutes(
          customer_id, service_category, service_name, service_group, price, name,
          email, phone, username, imei, notes, service_source_id, service_source_url,
          price_currency, appointment_date, appointment_time, service_instructions,
-         required_fields, source_price, source_currency, extra_fields
+         required_fields, source_price, source_currency, extra_fields, status
        )
-       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20,$21)
+       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20,$21,$22)
        RETURNING id, status, created_at, appointment_date, appointment_time`,
         [
           customerId,
@@ -347,6 +347,8 @@ function registerRepairOrderRoutes(
           sourcePriceSnapshot,
           sourceCurrencySnapshot,
           JSON.stringify(clean.extraFields || {}),
+          // Send-in repairs start by waiting for the customer's device.
+          isRepair && !isHomeRepair ? "Wacht op toestel" : "Nieuw",
         ],
       );
 
