@@ -28,7 +28,7 @@
     { head: "Klanten & contact" },
     { route: "customers", label: "Klanten", icon: "users", perm: "customers.view", page: HT.pages.customers },
     { route: "analytics", label: "Klantanalyse", icon: "chart", perm: "webshop_orders.view", page: HT.pages.analytics },
-    { route: "chat", label: "Live Chat", icon: "chat", perm: "orders.view", badge: "chat", page: legacy("live-chat") },
+    { route: "chat", label: "Live Chat", icon: "chat", perm: "orders.view", badge: "chat", page: HT.pages.liveChat },
     { route: "emails", label: "E-mail", icon: "mail", perm: "site.save", page: legacy("emails") },
     { head: "Catalogus" },
     { route: "prices", label: "Telefoons & prijzen", icon: "phone", perm: "phones.view", page: legacy("phones") },

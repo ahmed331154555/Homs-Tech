@@ -193,6 +193,13 @@ function registerLiveChatRoutes(
           LIMIT 1
         ) AS last_message,
         (
+          SELECT sender
+          FROM live_chat_messages m
+          WHERE m.conversation_id = c.id
+          ORDER BY m.id DESC
+          LIMIT 1
+        ) AS last_sender,
+        (
           SELECT COUNT(*)::int
           FROM live_chat_messages m
           WHERE m.conversation_id = c.id
@@ -221,7 +228,7 @@ function registerLiveChatRoutes(
         }
 
         const conversation = await pool.query(
-          "SELECT id,status FROM live_chat_conversations WHERE id=$1",
+          "SELECT id,status,customer_email,created_at FROM live_chat_conversations WHERE id=$1",
           [id],
         );
         if (!conversation.rows.length) {
