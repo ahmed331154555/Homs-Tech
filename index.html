@@ -1612,6 +1612,8 @@
         stockText.textContent=stock>0?"Op voorraad":"Uitverkocht";
         stockStatus.append(dot,stockText);
 
+        // Stock from an old cached copy may be outdated: only show it from fresh data.
+        if(data.__fromCache)stockStatus.style.visibility="hidden";
         body.append(title,meta,price,stockStatus);
 
         const params=new URLSearchParams({type:"phone",id:String(p._index??idx)});
@@ -1756,9 +1758,10 @@
        // Render immediately, then hydrate the homepage with fresh server data.
        // Toon bij een herhaalbezoek direct de laatst bekende gegevens en ververs daarna.
        try{
-        const cached=JSON.parse(localStorage.getItem("homsHomeCache")||"null");
+        try{localStorage.removeItem("homsHomeCache")}catch(e){}
+        const cached=JSON.parse(localStorage.getItem("homsHomeCache2")||"null");
         if(cached&&typeof cached==="object"&&!Array.isArray(cached)&&Array.isArray(cached.phones)&&cached.phones.length){
-         data={...defaults,...cached};
+         data={...defaults,...cached,__fromCache:true};
          homepageCatalogLoading=false;
         }
        }catch(e){}
@@ -1777,7 +1780,7 @@
         homepageLoaded=true;
         try{
          const raw=JSON.stringify(settings);
-         if(Array.isArray(settings.phones)&&settings.phones.length&&raw.length<1500000)localStorage.setItem("homsHomeCache",raw);
+         if(Array.isArray(settings.phones)&&settings.phones.length&&raw.length<1500000)localStorage.setItem("homsHomeCache2",raw);
         }catch(e){}
        }catch(error){
         console.warn("Homepage settings unavailable; trying the public phone catalog.",error);
