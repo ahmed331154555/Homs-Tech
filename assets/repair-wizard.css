@@ -239,3 +239,22 @@
   .rw-step[data-step="4"] .rw-actions>button{width:100%}
 }
 .rw-first .rw-i{margin-top:3px}
+/* Quality cards (name, badge, explanation, warranty, price) */
+.rw-desc{display:block!important;color:var(--rw-muted)}
+.rw-qcards{margin:0 12px 14px;padding-top:12px}
+.rw-qcards .rw-quality-label{text-transform:uppercase;letter-spacing:.06em;font-size:11.5px}
+.rw-qgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px}
+.rw-quality .rw-qcard{display:flex;flex-direction:column;align-items:stretch;gap:6px;min-height:0;padding:12px;border-radius:14px;text-align:left}
+.rw-qhead{display:flex;align-items:center;gap:8px}
+.rw-qhead b{font-size:15px!important}
+.rw-qhead .rw-radio{flex:none}
+.rw-qbadge{align-self:flex-start;padding:3px 8px;border-radius:7px;font-size:11.5px;font-weight:800;line-height:1.3}
+.rw-qbadge.info{background:#e7f1ff;color:#1266c9}
+.rw-qbadge.hot{background:#fde68a;color:#7a4a00}
+.rw-qbadge.low{background:#dcfce7;color:#15803d}
+.rw-qnote{font-size:13px;color:var(--rw-muted);line-height:1.45}
+.rw-qfoot{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:auto;padding-top:6px}
+.rw-qwar{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:700;color:#15803d}
+.rw-qcard .rw-q-price{font-size:18px}
+.rw-quality .rw-qcard.on{border-color:var(--rw-blue);background:var(--rw-blue-soft);box-shadow:0 0 0 3px rgba(22,131,248,.12)}
+@media(max-width:560px){.rw-qgrid{grid-template-columns:1fr}.rw-qcards{margin:0 10px 12px}}

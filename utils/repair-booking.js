@@ -307,7 +307,20 @@ function normalizeOptions(input, fallback) {
     if (!id || !name || RESERVED_OPTION_IDS.has(id)) return;
     if (seen.has(id)) return;
     seen.add(id);
-    out.push({ id, name, note: text(o?.note, 80) });
+    out.push({
+      id,
+      name,
+      note: text(o?.note, 120),
+      badge: text(o?.badge, 24),
+      warranty: text(o?.warranty, 30),
+      recommended: o?.recommended === true,
+    });
+  });
+  // At most one option per repair is marked as the recommended choice.
+  let seenRecommended = false;
+  out.forEach((o) => {
+    if (o.recommended && seenRecommended) o.recommended = false;
+    if (o.recommended) seenRecommended = true;
   });
   return out.length ? out : fallback.map((o) => ({ ...o }));
 }
@@ -324,6 +337,7 @@ function normalizeRepairs(input, defaultOptions) {
     out.push({
       id,
       name,
+      description: text(r?.description, 90),
       icon: slugify(r?.icon || "") || "wrench",
       keywords: (Array.isArray(r?.keywords) ? r.keywords : [])
         .map((k) => text(k, 40).toLowerCase())

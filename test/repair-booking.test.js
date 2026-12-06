@@ -469,3 +469,32 @@ test("repair price adjustment applies to the public catalog and quotes only", ()
     0,
   );
 });
+
+test("repair options keep badge, warranty and one recommended choice", () => {
+  const rb = require("../utils/repair-booking");
+  const n = rb.normalizeRepairPrices({
+    repairs: [
+      {
+        id: "scherm",
+        name: "Scherm vervangen",
+        description: "Barst of strepen",
+        options: [
+          {
+            id: "origineel",
+            name: "Origineel",
+            badge: "Fabrieksonderdeel",
+            warranty: "12 mnd garantie",
+            recommended: true,
+          },
+          { id: "basis", name: "Basic", recommended: true },
+        ],
+      },
+    ],
+  });
+  const r = n.repairs[0];
+  assert.equal(r.description, "Barst of strepen");
+  assert.equal(r.options[0].badge, "Fabrieksonderdeel");
+  assert.equal(r.options[0].warranty, "12 mnd garantie");
+  assert.equal(r.options[0].recommended, true);
+  assert.equal(r.options[1].recommended, false);
+});

@@ -75,7 +75,12 @@
   }
   function defaultQuality(m, rid) {
     var priced = pricedOptions(m, rid), all = optionsOf(rid);
-    return priced.length ? priced[0].id : all.length ? all[0].id : "";
+    var rec = priced.filter(function (o) { return o.recommended; })[0];
+    return rec ? rec.id : priced.length ? priced[0].id : all.length ? all[0].id : "";
+  }
+  function badgeTone(o) {
+    if (o.recommended) return "hot";
+    return /laag|voordelig|goedkoop|budget/i.test(o.badge || "") ? "low" : "info";
   }
   function fromPrice(m, rid) {
     var list = pricedOptions(m, rid).map(function (o) { return priceOf(m, rid, o.id); });
@@ -223,12 +228,16 @@
       return '<div class="rw-repair' + (on ? " on" : "") + '">' +
         '<button type="button" class="rw-repair-main" data-repair="' + r.id + '" aria-pressed="' + on + '">' +
         '<span class="rw-ico">' + icon(r.icon, 22) + "</span>" +
-        '<span class="rw-repair-text"><b>' + esc(r.name) + "</b><small>" + (p && p.minutes ? icon("clock", 13) + " ca. " + minutesLabel(p.minutes) : "Duur na diagnose") + "</small></span>" +
-        '<span class="rw-price">' + (price === null ? '<small>Prijs op aanvraag</small>' : (!on && both ? "<small>vanaf</small>" : "") + euro(price)) + "</span>" +
+        '<span class="rw-repair-text"><b>' + esc(r.name) + "</b>" + (r.description ? '<small class="rw-desc">' + esc(r.description) + "</small>" : "") + "<small>" + (p && p.minutes ? icon("clock", 13) + " ca. " + minutesLabel(p.minutes) : "Duur na diagnose") + "</small></span>" +
+        '<span class="rw-price">' + (price === null ? '<small>Prijs op aanvraag</small>' : on && both ? "<small>" + esc(optionName(r.id, q)) + "</small>" + euro(price) : (both ? "<small>vanaf</small>" : "") + euro(price)) + "</span>" +
         '<span class="rw-check">' + icon("check", 16) + "</span></button>" +
-        (on && both ? '<div class="rw-quality" role="radiogroup" aria-label="Kies een optie voor ' + esc(r.name) + '"><p class="rw-quality-label">Kies een optie</p>' + choices.map(function (ql) {
-          return '<button type="button" role="radio" aria-checked="' + (q === ql.id) + '" class="' + (q === ql.id ? "on" : "") + '" data-quality="' + ql.id + '" data-for="' + r.id + '"><span class="rw-radio" aria-hidden="true"></span><span class="rw-q-text"><b>' + esc(ql.name) + "</b>" + (ql.note ? "<small>" + esc(ql.note) + "</small>" : "") + '</span><span class="rw-q-price">' + euro(priceOf(m, r.id, ql.id)) + "</span></button>";
-        }).join("") + "</div>" : "") +
+        (on && both ? '<div class="rw-quality rw-qcards" role="radiogroup" aria-label="Kies je kwaliteit voor ' + esc(r.name) + '"><p class="rw-quality-label">Kies je kwaliteit</p><div class="rw-qgrid">' + choices.map(function (ql) {
+          return '<button type="button" role="radio" aria-checked="' + (q === ql.id) + '" class="rw-qcard' + (q === ql.id ? " on" : "") + '" data-quality="' + ql.id + '" data-for="' + r.id + '">' +
+            '<span class="rw-qhead"><span class="rw-radio" aria-hidden="true"></span><b>' + esc(ql.name) + "</b></span>" +
+            (ql.badge ? '<span class="rw-qbadge ' + badgeTone(ql) + '">' + esc(ql.badge) + "</span>" : "") +
+            (ql.note ? '<span class="rw-qnote">' + esc(ql.note) + "</span>" : "") +
+            '<span class="rw-qfoot">' + (ql.warranty ? '<span class="rw-qwar">' + icon("check", 13) + esc(ql.warranty) + "</span>" : "<span></span>") + '<span class="rw-q-price">' + euro(priceOf(m, r.id, ql.id)) + "</span></span></button>";
+        }).join("") + "</div></div>" : "") +
         "</div>";
     }).join("") + "</div>";
     html += '<button type="button" class="rw-diagnose' + (S.diagnose ? " on" : "") + '" data-diagnose aria-pressed="' + S.diagnose + '">' +
