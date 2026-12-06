@@ -47,12 +47,21 @@
       fontSize:Math.max(10,Math.min(22,Number(value.fontSize) || defaults.fontSize))
     };
   }
+  // Remove the old bars but remember where the first one sat, so the new
+  // bar takes exactly the same place (no layout jump).
   function removeOldBars() {
-    document.querySelectorAll("#homeTopBar,.ht-topbar,.topbar").forEach(function (node) { node.remove(); });
-    const previous = document.getElementById("homsManagedAnnouncementBar");
-    if (previous) previous.remove();
+    let anchor = null;
+    const nodes = document.querySelectorAll("#homsManagedAnnouncementBar,#homeTopBar,.ht-topbar,.topbar");
+    nodes.forEach(function (node, index) {
+      if (index === 0) {
+        anchor = document.createComment("homs-bar");
+        node.parentNode.insertBefore(anchor, node);
+      }
+      node.remove();
+    });
     const oldStyle = document.getElementById("homs-announcement-motion-style");
     if (oldStyle) oldStyle.remove();
+    return anchor;
   }
   function buildGroup(messages,settings) {
     const group = document.createElement("div");
@@ -72,9 +81,12 @@
     return group;
   }
   function render(raw) {
-    removeOldBars();
     const settings = normalize(raw);
-    if (!settings.enabled || !settings.messages.length) return;
+    const anchor = removeOldBars();
+    if (!settings.enabled || !settings.messages.length) {
+      if (anchor) anchor.remove();
+      return;
+    }
 
     const bar = document.createElement("div");
     bar.id = "homsManagedAnnouncementBar";
@@ -108,7 +120,8 @@
     viewport.appendChild(track);
     bar.appendChild(viewport);
     const header = document.querySelector(".ht-header,header");
-    if (header && header.parentNode) header.parentNode.insertBefore(bar,header);
+    if (anchor && anchor.parentNode) { anchor.parentNode.insertBefore(bar,anchor); anchor.remove(); }
+    else if (header && header.parentNode) header.parentNode.insertBefore(bar,header);
     else document.body.insertBefore(bar,document.body.firstChild);
 
     if (settings.mode === "scroll" && !reduceMotion) {
@@ -140,6 +153,18 @@
     }
   }
 
+  // Draw straight away from the last known settings (or the defaults), then
+  // refresh from the server and only redraw when something changed.
+  const cacheKey = "homsAnnouncementBar1";
+  let shown = null;
+  try { shown = localStorage.getItem(cacheKey); } catch (error) { shown = null; }
+  let initial = null;
+  try { initial = shown ? JSON.parse(shown) : null; } catch (error) { initial = null; }
+  shown = JSON.stringify(normalize(initial || defaults));
+  function start() { render(JSON.parse(shown)); }
+  if (document.body) start();
+  else document.addEventListener("DOMContentLoaded", start, { once: true });
+
   fetch("/api/announcement-bars?page="+encodeURIComponent(page),{
     cache:"no-store",credentials:"same-origin",headers:{"Accept":"application/json"}
   })
@@ -147,7 +172,14 @@
       if (!response.ok) throw new Error("HTTP "+response.status);
       return response.json();
     })
-    .then(function (data) { render(data && data.settings); })
+    .then(function (data) {
+      const next = JSON.stringify(normalize(data && data.settings));
+      try { localStorage.setItem(cacheKey, next); } catch (error) { /* ignore */ }
+      if (next === shown) return;
+      shown = next;
+      if (document.body) render(JSON.parse(next));
+      else document.addEventListener("DOMContentLoaded", function () { render(JSON.parse(next)); }, { once: true });
+    })
     .catch(function (error) {
       console.error("[HOMS TECH] Announcement bar kon niet worden geladen:",error);
     });

@@ -795,7 +795,7 @@
 #homeHero [hidden]{display:none!important}
 </style>
 <link rel="stylesheet" href="assets/homs-promos.css?v=20261206-p1">
-<link rel="stylesheet" href="assets/homs-typography.css?v=20261206-type2">
+<link rel="stylesheet" href="assets/homs-typography.css?v=20261206-type3">
 <style id="home-cleanup">
 #services .service{display:flex!important;flex-direction:row!important;align-items:center!important;gap:10px;text-align:left!important;text-decoration:none;color:#10243a;padding:12px!important;border-radius:14px!important}
 #services .service:hover{border-color:#1683f8}
@@ -811,9 +811,7 @@
 </style>
 </head>
   <body>
-    <div class="topbar" id="homeTopBar">
-      <div class="container"><div class="top-info" id="homeTopInfo"></div></div>
-    </div>
+    <div class="ht-topbar" id="homeTopBar"><div class="ht-container"><div class="ht-marquee"><span class="ht-marquee-item"><b>✓</b>1 jaar garantie</span><span class="ht-marquee-item"><b>✓</b>Snel geleverd</span><span class="ht-marquee-item"><b>✓</b>Betrouwbare service</span><span class="ht-marquee-item"><b>✓</b>Betaalbare prijzen</span></div></div></div>
 
     <header class="ht-header">
       <div class="ht-container">
@@ -1297,8 +1295,7 @@
       function renderTopBar(){
        // The page-specific announcement bar manager owns the top bar.
        // Remove the legacy homepage bar to prevent duplicate or static announcement bars.
-       const legacyBar=document.getElementById("homeTopBar");
-       if(legacyBar)legacyBar.remove();
+       // The static bar stays until the manager swaps it in place (no jump).
       }
       function renderHero(){
        const h=data.homepage.hero;
