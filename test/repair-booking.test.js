@@ -438,3 +438,34 @@ test("prices page: three-step quote form posting to /api/repair-requests", () =>
     "use form.elements for named inputs",
   );
 });
+
+test("repair price adjustment applies to the public catalog and quotes only", () => {
+  const rb = require("../utils/repair-booking");
+  const base = rb.normalizeRepairPrices({
+    adjustPercent: 10,
+    models: [
+      {
+        id: "iphone-13",
+        brand: "Apple",
+        name: "iPhone 13",
+        prices: { scherm: { origineel: 99, premium: 149 } },
+      },
+    ],
+  });
+  assert.equal(base.adjustPercent, 10);
+  assert.equal(base.models[0].prices.scherm.origineel, 99);
+  const cat = rb.publicCatalog(base);
+  assert.equal(cat.models[0].prices.scherm.origineel, 109);
+  const q = rb.quoteSelection(base, "iphone-13", [
+    { repair: "scherm", quality: "origineel" },
+  ]);
+  assert.equal(q.total, 109);
+  assert.equal(
+    rb.normalizeRepairPrices({ adjustPercent: 500 }).adjustPercent,
+    100,
+  );
+  assert.equal(
+    rb.normalizeRepairPrices({ adjustPercent: "x" }).adjustPercent,
+    0,
+  );
+});
