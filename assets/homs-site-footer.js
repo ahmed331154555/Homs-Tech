@@ -18,8 +18,9 @@
       footer.ht-site-footer--unified .hf-logo span{color:#38b0ff}
       footer.ht-site-footer--unified .hf-desc{margin:8px 0 10px;color:#9fb4c9;line-height:1.5;font-size:13.5px}
       footer.ht-site-footer--unified .hf-meta{display:flex;flex-wrap:wrap;gap:4px 14px;margin:0 0 14px;color:#9fb4c9;font-size:13px}
-      footer.ht-site-footer--unified .hf-btns{display:flex;gap:8px;flex-wrap:wrap}
-      footer.ht-site-footer--unified .hf-btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:40px;padding:0 14px;border-radius:11px;font-weight:800;font-size:13.5px;text-decoration:none;color:#fff!important;background:#1278c8}
+      footer.ht-site-footer--unified .hf-btns{display:flex;gap:10px}
+      footer.ht-site-footer--unified .hf-btn{display:inline-grid;place-items:center;width:46px;height:46px;border-radius:50%;text-decoration:none;color:#fff!important;background:#1278c8;transition:transform .15s}
+      footer.ht-site-footer--unified .hf-btn:hover{transform:translateY(-2px)}
       footer.ht-site-footer--unified .hf-btn.wa{background:#25d366}
       footer.ht-site-footer--unified .hf-btn.ghost{background:rgba(255,255,255,.08)}
       footer.ht-site-footer--unified details{border:0;margin:0}
@@ -36,7 +37,6 @@
         footer.ht-site-footer.ht-site-footer--unified{padding:24px 16px 90px!important;margin-top:24px!important}
         footer.ht-site-footer--unified .hf-wrap{grid-template-columns:1fr;gap:0}
         footer.ht-site-footer--unified .hf-brand{padding-bottom:16px}
-        footer.ht-site-footer--unified .hf-btns .hf-btn{flex:1}
         footer.ht-site-footer--unified details{border-top:1px solid #16314a}
         footer.ht-site-footer--unified summary{display:flex;justify-content:space-between;align-items:center;margin:0;padding:14px 0;cursor:pointer;font-size:14px}
         footer.ht-site-footer--unified summary::after{content:"+";color:#38b0ff;font-size:20px;font-weight:700;line-height:1}
@@ -47,6 +47,8 @@
     `;
     document.head.appendChild(style);
   }
+  const ICON_WA = '<svg viewBox="0 0 32 32" width="24" height="24" aria-hidden="true"><path fill="currentColor" d="M16.04 3C9.4 3 4.02 8.37 4.02 15c0 2.12.55 4.19 1.6 6.01L4 28l7.17-1.88A12 12 0 0 0 16.04 27C22.67 27 28.05 21.63 28.05 15S22.67 3 16.04 3Zm0 21.98c-1.8 0-3.56-.48-5.1-1.4l-.37-.22-4.25 1.11 1.14-4.14-.24-.38A9.94 9.94 0 0 1 6.05 15c0-5.5 4.49-9.98 9.99-9.98S26.03 9.5 26.03 15s-4.49 9.98-9.99 9.98Zm5.48-7.47c-.3-.15-1.78-.88-2.05-.98-.28-.1-.48-.15-.68.15-.2.3-.78.98-.95 1.18-.18.2-.35.22-.65.08-.3-.15-1.27-.47-2.42-1.5-.9-.8-1.5-1.78-1.67-2.08-.18-.3-.02-.46.13-.6.13-.13.3-.35.45-.52.15-.18.2-.3.3-.5.1-.2.05-.38-.02-.53-.08-.15-.68-1.63-.93-2.23-.24-.58-.49-.5-.68-.51h-.58c-.2 0-.53.08-.8.38-.28.3-1.05 1.03-1.05 2.5s1.08 2.9 1.23 3.1c.15.2 2.12 3.23 5.13 4.53.72.31 1.28.5 1.71.64.72.23 1.38.2 1.9.12.58-.09 1.78-.73 2.03-1.43.25-.7.25-1.3.18-1.43-.08-.13-.28-.2-.58-.35Z"/></svg>';
+  const ICON_TEL = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.8 19.8 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.12.9.34 1.78.65 2.62a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.46-1.22a2 2 0 0 1 2.11-.45c.84.31 1.72.53 2.62.65A2 2 0 0 1 22 16.92Z"/></svg>';
   const groups = {
     about: [["Home","index.html"],["Over HOMS TECH","about.html"],["Contact","contact.html"]],
     services: [["Telefoons bekijken","devices.html"],["Telefoon repareren","repair.html"],["Uw toestel verkopen","uw-toestel-verkopen.html"],["Reparatieprijzen","prices.html"],["Reparatie volgen","reparatie-volgen.html"],["Klantbeoordelingen","reviews.html"]],
@@ -75,8 +77,8 @@
         '<section class="hf-brand"><a class="hf-logo" href="index.html" aria-label="HOMS TECH – Home">HOMS<span>TECH</span></a>'+
         '<p class="hf-desc">'+esc(description)+'</p>'+
         ((area||hours)?'<p class="hf-meta">'+(area?'<span>📍 '+esc(area)+'</span>':'')+(hours?'<span>🕘 '+esc(hours)+'</span>':'')+'</p>':'')+
-        '<div class="hf-btns">'+(wa?'<a class="hf-btn wa" href="https://wa.me/'+wa+'" target="_blank" rel="noopener noreferrer">WhatsApp</a>':'')+
-          (tel?'<a class="hf-btn" href="tel:'+tel+'">Bel ons</a>':'<a class="hf-btn" href="contact.html">Contact</a>')+'</div></section>'+
+        '<div class="hf-btns">'+(wa?'<a class="hf-btn wa" href="https://wa.me/'+wa+'" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp" title="WhatsApp">'+ICON_WA+'</a>':'')+
+          (tel?'<a class="hf-btn" href="tel:'+tel+'" aria-label="Bel ons" title="Bel ons">'+ICON_TEL+'</a>':'<a class="hf-btn" href="contact.html" aria-label="Contact" title="Contact">'+ICON_TEL+'</a>')+'</div></section>'+
         '<details data-fold><summary>Over ons</summary><ul>'+list(groups.about)+'</ul></details>'+
         '<details data-fold><summary>Onze diensten</summary><ul>'+list(groups.services)+'</ul></details>'+
         '<details data-fold><summary>Service & contact</summary><ul>'+list(groups.help.slice(0,1))+contactLinks.map(([l,u])=>'<li><a href="'+esc(u)+'">'+esc(l)+'</a></li>').join("")+'</ul></details>'+
