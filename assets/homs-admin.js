@@ -1082,6 +1082,7 @@ function renderHomepageSettings(){
       <div class="field"><label>Openingstijden</label><input value="${esc(f.hours)}" placeholder="09:00–19:00" oninput="data.homepage.footer.hours=this.value;markChanged()"></div>
       <div class="field"><label>Adres (optioneel)</label><input value="${esc(f.address)}" placeholder="Laat leeg als u alleen Rotterdam wilt tonen" oninput="data.homepage.footer.address=this.value;markChanged()"></div>
       <div class="field"><label>Google Maps link</label><input type="url" value="${esc(f.mapUrl)}" placeholder="https://maps.google.com/..." oninput="data.homepage.footer.mapUrl=this.value;markChanged()"></div>
+      <div class="field"><label>Google review link</label><input type="url" value="${esc(f.googleReviewUrl)}" placeholder="https://g.page/r/.../review" oninput="data.homepage.footer.googleReviewUrl=this.value;markChanged()"></div>
     </div>`;
 
   box.innerHTML=

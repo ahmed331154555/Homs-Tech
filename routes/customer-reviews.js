@@ -109,7 +109,7 @@ function registerCustomerReviewRoutes(
         params.push(type);
         filter = " AND order_type = $1";
       }
-      const [summary, rows] = await Promise.all([
+      const [summary, rows, spread] = await Promise.all([
         pool.query(
           "SELECT COUNT(*)::int AS count, COALESCE(ROUND(AVG(rating)::numeric,1),0) AS average FROM customer_reviews WHERE status='published'" +
             filter,
@@ -121,9 +121,24 @@ function registerCustomerReviewRoutes(
             " ORDER BY published_at DESC LIMIT 50",
           params,
         ),
+        pool.query(
+          "SELECT rating, COUNT(*)::int AS count FROM customer_reviews WHERE status='published'" +
+            filter +
+            " GROUP BY rating",
+          params,
+        ),
       ]);
+      const distribution = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 };
+      for (const row of spread.rows || []) {
+        const star = Math.round(Number(row.rating));
+        if (star >= 1 && star <= 5)
+          distribution[star] += Number(row.count) || 0;
+      }
       res.set("Cache-Control", "no-store");
-      return res.json({ summary: summary.rows[0], reviews: rows.rows });
+      return res.json({
+        summary: { ...summary.rows[0], distribution },
+        reviews: rows.rows,
+      });
     } catch (error) {
       console.error("[REVIEWS] Public list failed:", error);
       return res

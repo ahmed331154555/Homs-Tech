@@ -81,9 +81,16 @@ test("announcement bar disables continuous motion for reduced-motion preferences
 
 test("review read-more button expands the review belonging to the clicked card", () => {
   const script = read("assets/customer-reviews-widget.js");
-  assert.match(script, /data-review-more data-review-index=/);
+  assert.match(script, /data-review-more=/);
   assert.match(
     script,
-    /index=Number\(b\.dataset\.reviewIndex\),review=reviews\[index\]/,
+    /b\.closest\("\.hrw-card"\)\?\.classList\.add\("is-open"\)/,
   );
+});
+
+test("review widget shows a rating summary and an optional Google review link", () => {
+  const script = read("assets/customer-reviews-widget.js");
+  assert.match(script, /summary\.distribution/);
+  assert.match(script, /googleReviewUrl/);
+  assert.match(script, /\^https:\\\/\\\//);
 });
