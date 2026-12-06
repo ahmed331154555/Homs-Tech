@@ -14,380 +14,61 @@
     />
     <link rel="canonical" href="https://homs-tech.nl/about.html" />
 
-    <style>
-      *{
-        box-sizing:border-box;
-        margin:0;
-        padding:0;
-      }
-
-      body{
-        font-family:Arial,Helvetica,sans-serif;
-        background:#f5f7fa;
-        color:#111827;
-        line-height:1.6;
-      }
-
-      a{
-        text-decoration:none;
-        color:inherit;
-      }
-
-      header{
-        position:sticky;
-        top:0;
-        z-index:1000;
-        background:#111827;
-        color:white;
-        box-shadow:0 2px 10px rgba(0,0,0,.15);
-      }
-
-      .nav{
-        max-width:1200px;
-        margin:auto;
-        min-height:72px;
-        padding:0 20px;
-        display:flex;
-        align-items:center;
-        justify-content:space-between;
-        gap:20px;
-      }
-
-      .logo{
-        width:170px;
-        height:auto;
-        display:block;
-      }
-
-      nav{
-        display:flex;
-        align-items:center;
-        gap:6px;
-        flex-wrap:wrap;
-      }
-
-      nav a{
-        padding:10px 14px;
-        border-radius:10px;
-        color:#fff;
-        font-weight:600;
-        font-size:15px;
-        transition:.2s;
-      }
-
-      nav a:hover,
-      nav a.active{
-        background:#2563eb;
-      }
-
-      .hero{
-        background:
-          radial-gradient(
-            circle at 75% 35%,
-            rgba(37,99,235,.35),
-            transparent 35%
-          ),
-          linear-gradient(135deg,#07101f,#1b2b43);
-        color:white;
-        padding:75px 20px;
-      }
-
-      .hero-inner{
-        max-width:1200px;
-        margin:auto;
-        display:grid;
-        grid-template-columns:1.2fr .8fr;
-        align-items:center;
-        gap:50px;
-      }
-
-      .hero h1{
-        font-size:48px;
-        line-height:1.15;
-        margin-bottom:20px;
-      }
-
-      .hero h1 span{
-        color:#60a5fa;
-      }
-
-      .hero p{
-        color:#dbe4f0;
-        font-size:18px;
-        max-width:680px;
-        margin-bottom:28px;
-      }
-
-      .buttons{
-        display:flex;
-        gap:12px;
-        flex-wrap:wrap;
-      }
-
-      .btn{
-        display:inline-flex;
-        align-items:center;
-        justify-content:center;
-        padding:13px 22px;
-        border-radius:10px;
-        font-weight:700;
-        border:2px solid transparent;
-        transition:.2s;
-      }
-
-      .green{
-        background:#2563eb;
-        color:white;
-      }
-
-      .green:hover{
-        background:#1d4ed8;
-      }
-
-      .white{
-        background:white;
-        color:#2563eb;
-      }
-
-      .white:hover{
-        background:#eff6ff;
-      }
-
-      .section{
-        max-width:1200px;
-        margin:auto;
-        padding:70px 20px;
-      }
-
-      .section-title{
-        text-align:center;
-        margin-bottom:45px;
-      }
-
-      .section-title h2{
-        font-size:34px;
-        margin-bottom:10px;
-      }
-
-      .section-title p{
-        color:#6b7280;
-        max-width:700px;
-        margin:auto;
-      }
-
-      .line{
-        width:65px;
-        height:4px;
-        background:#2563eb;
-        border-radius:10px;
-        margin:14px auto 0;
-      }
-
-      .about-grid{
-        display:grid;
-        grid-template-columns:1fr 1fr;
-        gap:28px;
-      }
-
-      .card{
-        background:white;
-        border-radius:18px;
-        padding:30px;
-        box-shadow:0 8px 25px rgba(15,23,42,.07);
-      }
-
-      .card h3{
-        font-size:24px;
-        margin-bottom:15px;
-      }
-
-      .card p{
-        color:#4b5563;
-        margin-bottom:12px;
-      }
-
-      .icon{
-        width:55px;
-        height:55px;
-        display:flex;
-        align-items:center;
-        justify-content:center;
-        background:#eff6ff;
-        border-radius:14px;
-        font-size:27px;
-        margin-bottom:18px;
-      }
-
-      .area-box{
-        margin-top:28px;
-        background:linear-gradient(135deg,#162438,#25364d);
-        color:white;
-        border-radius:22px;
-        padding:35px;
-        display:flex;
-        align-items:center;
-        justify-content:space-between;
-        gap:25px;
-      }
-
-      .area-box h3{
-        font-size:25px;
-        margin-bottom:8px;
-      }
-
-      .area-box p{
-        color:#dbe4f0;
-      }
-
-      .why-grid{
-        display:grid;
-        grid-template-columns:repeat(3,1fr);
-        gap:22px;
-      }
-
-      .why-card{
-        background:white;
-        border-radius:18px;
-        padding:25px;
-        box-shadow:0 8px 25px rgba(15,23,42,.07);
-      }
-
-      .why-card .emoji{
-        font-size:34px;
-        margin-bottom:14px;
-      }
-
-      .why-card h3{
-        margin-bottom:8px;
-        font-size:20px;
-      }
-
-      .why-card p{
-        color:#6b7280;
-      }
-
-      .contact{
-        background:#111827;
-        color:white;
-        border-radius:22px;
-        padding:40px;
-        text-align:center;
-      }
-
-      .contact h2{
-        font-size:30px;
-        margin-bottom:10px;
-      }
-
-      .contact p{
-        color:#d1d5db;
-        margin-bottom:22px;
-      }
-
-      footer{
-        background:#0b1422;
-        color:#cbd5e1;
-        padding:35px 20px;
-        margin-top:20px;
-      }
-
-      .footer-inner{
-        max-width:1200px;
-        margin:auto;
-        display:flex;
-        justify-content:space-between;
-        align-items:center;
-        gap:20px;
-        flex-wrap:wrap;
-      }
-
-      .footer-name{
-        color:white;
-        font-size:20px;
-        font-weight:800;
-      }
-
-      .footer-links{
-        display:flex;
-        gap:18px;
-        flex-wrap:wrap;
-      }
-
-      .footer-links a:hover{
-        color:white;
-      }
-
-      @media(max-width:900px){
-        .hero-inner{
-          grid-template-columns:1fr;
-        }
-
-        .hero h1{
-          font-size:40px;
-        }
-
-        .about-grid{
-          grid-template-columns:1fr;
-        }
-
-        .why-grid{
-          grid-template-columns:1fr 1fr;
-        }
-
-        nav a{
-          padding:8px 9px;
-          font-size:14px;
-        }
-      }
-
-      @media(max-width:550px){
-        .nav{
-          flex-direction:column;
-          padding:12px 15px;
-        }
-
-        nav{
-          justify-content:center;
-        }
-
-        .hero{
-          padding:55px 18px;
-        }
-
-        .hero h1{
-          font-size:32px;
-        }
-
-        .hero p{
-          font-size:16px;
-        }
-
-        .section{
-          padding:50px 16px;
-        }
-
-        .section-title h2{
-          font-size:28px;
-        }
-
-        .why-grid{
-          grid-template-columns:1fr;
-        }
-
-        .area-box{
-          padding:28px 22px;
-          flex-direction:column;
-          align-items:flex-start;
-        }
-
-        .contact{
-          padding:30px 20px;
-        }
-
-        .footer-inner{
-          flex-direction:column;
-          text-align:center;
-        }
+    <style id="about-bento">
+      body{background:#f4f7fb}
+      main.ab{max-width:1180px!important;margin:0 auto!important;padding:28px 18px 34px!important;color:#10243a;font-family:inherit}
+      main.ab *{box-sizing:border-box}
+      .ab-head{max-width:720px;margin:0 0 18px}
+      main.ab .ab-head h1{margin:0;color:#10243a!important;font-size:clamp(30px,4vw,44px);font-weight:850;letter-spacing:-.035em;line-height:1.08}
+      main.ab .ab-head h1 #abHighlight{color:#1683f8}
+      .ab-head p{margin:10px 0 0;color:#5b6b7f;font-size:15px;line-height:1.55}
+      .ab-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-flow:dense;gap:12px}
+      .ab-t{position:relative;min-width:0;padding:16px;border:1px solid #e3e8ef;border-radius:18px;background:#fff;color:#10243a;text-decoration:none}
+      .ab-t[hidden]{display:none!important}
+      .ab-big{display:block;font-size:30px;font-weight:850;letter-spacing:-.035em;line-height:1.1}
+      .ab-t small{display:block;margin-top:4px;color:#5b6b7f;font-size:13px;line-height:1.4}
+      .ab-t.navy{background:#0b2b47;border-color:#0b2b47;color:#fff}.ab-t.navy small{color:#b9cadb}
+      .ab-t.blue{background:#1683f8;border-color:#1683f8;color:#fff}.ab-t.blue small{color:#dbeafe}
+      .ab-stars{color:#f4b323;font-size:15px;letter-spacing:1px}
+      .ab-ic{display:grid;place-items:center;width:38px;height:38px;margin-bottom:10px;border-radius:11px;background:#e7f1ff;color:#1683f8}
+      .ab-ic svg{width:20px;height:20px}
+      .ab-t b.ab-tt{display:block;font-size:15px;font-weight:800;line-height:1.25}
+      .ab-map{grid-column:span 2;grid-row:span 2;min-height:220px;padding:0;overflow:hidden;background:#e9f1fb}
+      .ab-map-bg{position:absolute;inset:0;background:
+        linear-gradient(90deg,transparent 48%,#fff 48% 52%,transparent 52%) 0 0/120px 100%,
+        linear-gradient(0deg,transparent 46%,#fff 46% 54%,transparent 54%) 0 0/100% 90px,
+        linear-gradient(35deg,transparent 49%,#d4e4f7 49% 51%,transparent 51%),
+        radial-gradient(circle at 30% 70%,#d9ecd9 0 34px,transparent 35px),#e9f1fb}
+      .ab-pin{position:absolute;left:50%;top:44%;width:30px;height:30px;margin:-15px 0 0 -15px;border-radius:50% 50% 50% 0;background:#1683f8;transform:rotate(-45deg);box-shadow:0 0 0 26px rgba(22,131,248,.16),0 0 0 56px rgba(22,131,248,.08)}
+      .ab-pin::after{content:"";position:absolute;inset:9px;border-radius:50%;background:#fff}
+      .ab-map-lbl{position:absolute;left:12px;right:12px;bottom:12px;display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:14px;background:#fff;box-shadow:0 6px 18px rgba(16,36,58,.12)}
+      .ab-map-lbl b{display:block;font-size:14px}.ab-map-lbl small{margin:0}
+      .ab-map-lbl .ab-ic{flex:none;margin:0;width:34px;height:34px}
+      .ab-go{margin-left:auto;color:#1683f8;font-weight:800;font-size:13px;white-space:nowrap}
+      .ab-rev{grid-column:span var(--rs,2);display:flex;gap:12px;align-items:flex-start}
+      .ab-av{display:grid;place-items:center;flex:none;width:40px;height:40px;border-radius:50%;background:#1683f8;color:#fff;font-weight:800}
+      .ab-rev p{margin:4px 0 6px;color:#10243a;font-size:14px;line-height:1.45;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+      .ab-rev small{margin:0}
+      .ab-cta{grid-column:1/-1;display:flex;align-items:center;gap:16px;padding:20px;border:0;background:linear-gradient(120deg,#0b2b47,#1266ef);color:#fff}
+      .ab-cta h2{margin:0;color:#fff!important;font-size:20px;letter-spacing:-.02em}
+      .ab-cta p{margin:3px 0 0;color:#d4e4f7;font-size:14px}
+      .ab-btns{display:flex;gap:8px;margin-left:auto;flex:none}
+      main.ab .ab-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:0 18px;border-radius:12px;font-size:14px;font-weight:800;text-decoration:none;white-space:nowrap;width:auto;box-shadow:none}
+      main.ab .ab-btn.light{background:#fff;color:#10243a}
+      main.ab .ab-btn.wa{background:#22c55e;color:#fff}
+      main.ab .ab-btn svg{width:18px;height:18px}
+      @media(max-width:860px){
+        main.ab{padding:20px 14px 26px!important}
+        .ab-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+        .ab-t{padding:14px;border-radius:16px}
+        .ab-big{font-size:25px}
+        .ab-map{grid-column:1/-1;grid-row:auto;min-height:170px}
+        .ab-rev{grid-column:1/-1}
+        .ab-oddlast{grid-column:1/-1;display:grid;grid-template-columns:auto 1fr;column-gap:12px;align-items:center}
+        .ab-oddlast .ab-ic{grid-row:span 2;margin:0}
+        .ab-oddlast small{margin:0}
+        .ab-cta{flex-direction:column;align-items:stretch;text-align:center;padding:18px 14px}
+        .ab-btns{margin:4px 0 0}.ab-btns .ab-btn{flex:1}
       }
     </style>
     <link
@@ -439,7 +120,7 @@
     <script src="assets/homs-analytics-consent.js" defer></script>
 
     <link rel="stylesheet" href="assets/tactile-ui.css?v=20261125-logo" />
-      <style>/* Hero-koppen blijven wit op de donkere hero (de globale kopkleur is donker) */.hero h1{color:#fff}</style>
+      
   </head>
 
   <body>
@@ -484,118 +165,35 @@
       </div>
     </header>
 
-    <section class="hero">
-      <div class="hero-inner">
-        <div>
-          <h1>Over <span data-name>HOMS TECH</span></h1>
-
-          <p data-tag>Professionele telefoonreparatie aan huis</p>
-
-          <p>
-            Wij helpen u snel en professioneel met het repareren van uw
-            telefoon. U hoeft niet naar een winkel te komen — wij komen naar u
-            toe.
-          </p>
-
-          <div class="buttons">
-            <a class="btn green" data-wa href="contact.html" target="_blank">
-              💬 WhatsApp
-            </a>
-
-            <a class="btn white" data-phone href="contact.html"> 📞 Bel ons </a>
-          </div>
-        </div>
+    <main class="ab" id="aboutPage">
+      <div class="ab-head">
+        <h1><span id="abTitle">Over</span> <span id="abHighlight">HOMS TECH</span></h1>
+        <p id="abSub">Lokale telefoonspecialist. Reparatie aan huis, refurbished toestellen en inkoop van uw oude telefoon.</p>
       </div>
-    </section>
-
-    <section class="section">
-      <div class="section-title">
-        <h2>Wie zijn wij?</h2>
-
-        <p>Betrouwbare telefoonreparatie met service bij u thuis.</p>
-
-        <div class="line"></div>
-      </div>
-
-      <div class="about-grid">
-        <div class="card">
-          <div class="icon">📱</div>
-
-          <h3>HOMS TECH</h3>
-
-          <p>
-            Bij HOMS TECH richten wij ons op snelle en professionele reparaties
-            van smartphones.
-          </p>
-
-          <p>
-            Van een kapot scherm tot problemen met software, batterij, camera of
-            andere onderdelen.
-          </p>
-
-          <p>
-            Ons doel is om u een eenvoudige en betrouwbare reparatieservice te
-            bieden.
-          </p>
-        </div>
-
-        <div class="card">
-          <div class="icon">🚗</div>
-
-          <h3>Reparatie aan huis</h3>
-
-          <p>Waarom tijd verliezen met naar een winkel gaan?</p>
-
-          <p>Wij bieden reparatieservice aan huis in Rotterdam en omgeving.</p>
-
-          <p>Neem contact met ons op en bespreek uw reparatie.</p>
-        </div>
-      </div>
-
-      <div class="area-box">
-        <div>
-          <h3>📍 Ons werkgebied</h3>
-
-          <p>
-            Wij zijn actief in:
-            <strong data-area>Rotterdam en omgeving</strong>
-          </p>
-        </div>
-
-        <a class="btn green" data-wa href="contact.html" target="_blank">
-          💬 Neem contact op
+      <div class="ab-grid" id="abGrid">
+        <a class="ab-t navy" id="abRating" href="reviews.html" hidden>
+          <span class="ab-big"><span id="abAvg">5.0</span> <span class="ab-stars">★</span></span>
+          <small id="abCount">klantbeoordeling</small>
         </a>
+        <div id="abStats" style="display:contents"></div>
+        <a class="ab-t ab-map" id="abMap" target="_blank" rel="noopener noreferrer">
+          <span class="ab-map-bg" aria-hidden="true"></span><span class="ab-pin" aria-hidden="true"></span>
+          <span class="ab-map-lbl"><span class="ab-ic" data-ic="home"></span><span><b id="abAreaTitle">Werkgebied</b><small id="abArea" data-area>Rotterdam en omgeving</small></span><span class="ab-go" id="abMapGo" hidden>Kaart →</span></span>
+        </a>
+        <div id="abTiles" style="display:contents"></div>
+        <a class="ab-t ab-rev" id="abReview" href="reviews.html" hidden>
+          <span class="ab-av" id="abRevAv">H</span>
+          <span><span class="ab-stars" id="abRevStars">★★★★★</span><p id="abRevText"></p><small id="abRevName"></small></span>
+        </a>
+        <section class="ab-t ab-cta">
+          <div><h2 id="abCtaTitle">Klaar om te repareren?</h2><p id="abCtaText">Kies uw toestel en plan direct een afspraak.</p></div>
+          <div class="ab-btns">
+            <a class="ab-btn light" href="repair.html#repairBooking">Reparatie plannen</a>
+            <a class="ab-btn wa" data-wa data-wa-text="Hallo HOMS TECH, ik heb een vraag." href="contact.html" target="_blank" rel="noopener">WhatsApp</a>
+          </div>
+        </section>
       </div>
-    </section>
-
-    <section class="section">
-      <div class="section-title">
-        <h2>Waarom HOMS TECH?</h2>
-
-        <p>Service waarop u kunt rekenen.</p>
-
-        <div class="line"></div>
-      </div>
-
-      <div id="whyGrid" class="why-grid"></div>
-    </section>
-
-    <section class="section">
-      <div class="contact">
-        <h2>Heeft u een reparatie nodig?</h2>
-
-        <p>Neem vandaag nog contact met ons op.</p>
-
-        <div class="buttons" style="justify-content:center;">
-          <a class="btn green" data-wa href="contact.html" target="_blank">
-            💬 WhatsApp
-          </a>
-
-          <a class="btn white" data-phone href="contact.html"> 📞 Bel nu </a>
-        </div>
-      </div>
-    </section>
-
+    </main>
     <footer class="ht-site-footer" aria-label="Footer HOMS TECH">
       <div class="ht-footer-grid">
         <div>
@@ -636,188 +234,107 @@
     </footer>
 
     <script>
+      (function () {
+        "use strict";
+        var ICONS = {
+          repair: '<path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.6 2.6-2.4-.6-.6-2.4z"/>',
+          phone: '<rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M11 18h2"/>',
+          clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+          euro: '<path d="M17 6.5a6.5 6.5 0 1 0 0 11M5 10h8M5 14h8"/>',
+          home: '<path d="M3 11l9-7 9 7"/><path d="M5 10v10h5v-6h4v6h5V10"/>',
+          shield: '<path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z"/><path d="M9 12l2 2 4-4"/>',
+          bolt: '<path d="M13 2L4 14h7l-1 8 9-12h-7z"/>',
+          truck: '<path d="M3 6h11v10H3zM14 9h4l3 3v4h-7"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="18" r="2"/>',
+          star: '<path d="M12 3l2.8 5.7 6.2.9-4.5 4.4 1 6.2L12 17.3 6.5 20.2l1-6.2L3 9.6l6.2-.9z"/>',
+          recycle: '<path d="M20 12a8 8 0 0 1-14 5.3M4 12a8 8 0 0 1 14-5.3"/><path d="M18 3v4h-4M6 21v-4h4"/>'
+        };
+        function svg(name) {
+          return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (ICONS[name] || ICONS.star) + "</svg>";
+        }
+        function esc(v) {
+          return String(v == null ? "" : v).replace(/[&<>"']/g, function (c) {
+            return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+          });
+        }
+        function $(id) { return document.getElementById(id); }
+        function setText(id, value) { var el = $(id); if (el && value) el.textContent = value; }
+        function paintIcons(root) {
+          root.querySelectorAll("[data-ic]").forEach(function (el) { el.innerHTML = svg(el.getAttribute("data-ic")); });
+        }
+        var showRating = true, showReview = true;
 
-      const defaultWhy = [
-        ["⚡","Snel","Snelle service zonder onnodig wachten."],
-        ["🏠","Aan huis","Wij komen naar u toe voor reparatie."],
-        ["🛠️","Professioneel","Zorgvuldige reparatie met aandacht voor kwaliteit."]
-      ];
-
-
-      function escapeHtml(value){
-
-        return String(value ?? "")
-          .replace(/&/g,"&amp;")
-          .replace(/</g,"&lt;")
-          .replace(/>/g,"&gt;")
-          .replace(/"/g,"&quot;")
-          .replace(/'/g,"&#039;");
-
-      }
-
-
-
-
-
-
-      async function loadSite(){
-
-        try{
-
-          const response = await fetch("/api/site?view=about");
-
-          if(!response.ok){
-            throw new Error("API error");
+        function render(data) {
+          var p = data.aboutPage || {};
+          setText("abTitle", p.title);
+          setText("abHighlight", p.highlight);
+          setText("abSub", p.subtitle);
+          setText("abAreaTitle", p.area && p.area.title);
+          setText("abArea", (p.area && p.area.text) || data.areas);
+          setText("abCtaTitle", p.cta && p.cta.title);
+          setText("abCtaText", p.cta && p.cta.text);
+          if (p.title || p.highlight) document.title = [p.title, p.highlight].filter(Boolean).join(" ") + " | Telefoonreparatie";
+          showRating = p.showRating !== false;
+          showReview = p.showReview !== false;
+          if (Array.isArray(p.stats)) {
+            $("abStats").innerHTML = p.stats.map(function (s, i) {
+              return '<div class="ab-t ' + (i === 0 ? "blue" : "") + '"><span class="ab-big">' + esc(s.value) + "</span><small>" + esc(s.label) + "</small></div>";
+            }).join("");
           }
-
-          const data = await response.json();
-
-
-          /*
-            Algemene gegevens
-          */
-
-          document.querySelectorAll("[data-name]").forEach(el=>{
-            el.textContent = data.businessName || "HOMS TECH";
-          });
-
-
-          document.querySelectorAll("[data-tag]").forEach(el=>{
-            el.textContent =
-              data.tagline ||
-              "Telefoonreparatie aan huis";
-          });
-
-
-          /*
-            Werkgebied
-          */
-
-          document.querySelectorAll("[data-area]").forEach(el=>{
-            el.textContent =
-              data.areas ||
-              "Rotterdam en omgeving";
-          });
-
-
-          /*
-            WhatsApp
-          */
-
-
-
-          /*
-            Telefoon
-          */
-
-
-
-          /*
-            Waarom HOMS TECH
-          */
-
-          let why = Array.isArray(data.why)
-            ? data.why
-            : [];
-
-
-          /*
-            Oude gegevens ondersteunen
-          */
-
-          if(!why.length && Array.isArray(data.features)){
-
-            why = data.features.map(item=>{
-
-              if(Array.isArray(item)){
-                return item;
-              }
-
-              return ["⭐",String(item),""];
-            });
-
+          if (Array.isArray(p.tiles)) {
+            $("abTiles").innerHTML = p.tiles.map(function (s) {
+              return '<div class="ab-t"><span class="ab-ic">' + svg(s.icon) + '</span><b class="ab-tt">' + esc(s.title) + "</b><small>" + esc(s.text) + "</small></div>";
+            }).join("");
           }
-
-
-          if(!why.length){
-            why = defaultWhy;
-          }
-
-
-          const grid = document.getElementById("whyGrid");
-
-          grid.innerHTML = why.map(item=>{
-
-            const emoji =
-              Array.isArray(item) ? item[0] : "⭐";
-
-            const title =
-              Array.isArray(item)
-                ? item[1]
-                : String(item);
-
-            const description =
-              Array.isArray(item)
-                ? item[2]
-                : "";
-
-            return `
-              <div class="why-card">
-
-                <div class="emoji">
-                  ${escapeHtml(emoji)}
-                </div>
-
-                <h3>
-                  ${escapeHtml(title)}
-                </h3>
-
-                <p>
-                  ${escapeHtml(description)}
-                </p>
-
-              </div>
-            `;
-
-          }).join("");
-
-
-        }catch(error){
-
-          console.error("HOMS TECH:",error);
-
-          /*
-            إذا تعذر الاتصال بالـAPI،
-            تبقى الصفحة قابلة للعرض.
-          */
-
-          document.querySelectorAll("[data-name]").forEach(el=>{
-            el.textContent="HOMS TECH";
-          });
-
-          document.querySelectorAll("[data-tag]").forEach(el=>{
-            el.textContent="Telefoonreparatie aan huis";
-          });
-
-          document.querySelectorAll("[data-area]").forEach(el=>{
-            el.textContent="Rotterdam en omgeving";
-          });
-
-          document.getElementById("whyGrid").innerHTML =
-            defaultWhy.map(item=>`
-              <div class="why-card">
-                <div class="emoji">${item[0]}</div>
-                <h3>${item[1]}</h3>
-                <p>${item[2]}</p>
-              </div>
-            `).join("");
-
+          var map = $("abMap");
+          if (data.mapUrl) { map.href = data.mapUrl; $("abMapGo").hidden = false; }
+          else { map.removeAttribute("href"); map.removeAttribute("target"); }
         }
 
-      }
+        function reviews(data) {
+          var summary = data.summary || {}, count = Number(summary.count) || 0, list = Array.isArray(data.reviews) ? data.reviews : [];
+          if (showRating && count) {
+            setText("abAvg", Number(summary.average || 0).toFixed(1));
+            setText("abCount", count + (count === 1 ? " beoordeling" : " beoordelingen"));
+            $("abRating").hidden = false;
+          }
+          var r = list.find(function (x) { return String(x.body || "").trim(); });
+          if (showReview && r) {
+            var name = String(r.customer_name || "Klant").trim() || "Klant", rating = Math.max(1, Math.min(5, Math.round(Number(r.rating) || 5)));
+            setText("abRevAv", name.charAt(0).toUpperCase());
+            setText("abRevStars", "★".repeat(rating));
+            setText("abRevText", "“" + String(r.body).trim() + "”");
+            setText("abRevName", name);
+            $("abReview").hidden = false;
+          }
+        }
 
-
-      loadSite();
+        paintIcons(document);
+        var page = fetch("/api/site?view=about", { headers: { Accept: "application/json" } })
+          .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
+          .then(render)
+          .catch(function (e) { console.warn("[HOMS TECH] Over ons:", e); });
+        var rev = fetch("/api/reviews", { headers: { Accept: "application/json" } })
+          .then(function (r) { return r.ok ? r.json() : {}; })
+          .catch(function () { return {}; });
+        /* Keep the bento free of holes: map after the first four tiles,
+           review fills what is left of the last row. */
+        function layout() {
+          var grid = $("abGrid"), map = $("abMap"), review = $("abReview"), cta = grid.querySelector(".ab-cta");
+          var smalls = [$("abRating")].concat([].slice.call($("abStats").children), [].slice.call($("abTiles").children))
+            .filter(function (el) { return el && !el.hidden; });
+          smalls.forEach(function (el, i) {
+            el.classList.remove("ab-oddlast");
+            grid.insertBefore(el, cta);
+            if (i === Math.min(3, smalls.length - 1)) grid.insertBefore(map, cta);
+          });
+          if (!smalls.length) grid.insertBefore(map, cta);
+          if (smalls.length % 2) smalls[smalls.length - 1].classList.add("ab-oddlast");
+          grid.insertBefore(review, cta);
+          var rest = (smalls.length + 4) % 4;
+          review.style.setProperty("--rs", String(rest ? 4 - rest : 4));
+        }
+        Promise.all([page, rev]).then(function (res) { reviews(res[1] || {}); layout(); });
+      })();
     </script>
 
     <script src="assets/homs-global-nav.js?v=20261206-foot5"></script>

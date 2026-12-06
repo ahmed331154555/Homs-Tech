@@ -2,6 +2,7 @@
 
 const crypto = require("node:crypto");
 const { normalizePricesPage } = require("../utils/prices-page");
+const { normalizeAboutPage } = require("../utils/about-page");
 
 const { buildAdminSiteSectionSelect } = require("../utils/admin-site-sections");
 const { getAdminSiteSection } = require("../utils/admin-site-sections");
@@ -329,7 +330,10 @@ function registerSiteSettingsRoutes(app, deps) {
             data->'why' AS why,
             data->'features' AS features,
             data->>'whatsapp' AS whatsapp,
-            data->>'phone' AS phone
+            data->>'phone' AS phone,
+            data->'aboutPage' AS about_page,
+            data->'homepage'->'footer'->>'mapUrl' AS map_url,
+            data->'homepage'->'footer'->>'googlePlaceId' AS place_id
           FROM site_settings
           WHERE id=1`,
           [],
@@ -338,9 +342,17 @@ function registerSiteSettingsRoutes(app, deps) {
         if (!result.rows.length)
           return res.status(404).json({ error: "Settings not found" });
         const row = result.rows[0];
+        const placeId = String(row.place_id || "").trim();
+        const mapUrl = /^https:\/\/[^\s"'<>]+$/i.test(String(row.map_url || ""))
+          ? String(row.map_url)
+          : /^[A-Za-z0-9_-]{10,300}$/.test(placeId)
+            ? "https://www.google.com/maps/place/?q=place_id:" + placeId
+            : "";
         res.set("Cache-Control", "public, max-age=0, must-revalidate");
         return res.json(
           sanitizePublicSiteData({
+            aboutPage: normalizeAboutPage(row.about_page),
+            mapUrl,
             businessName: row.business_name || row.site_name,
             tagline: row.tagline,
             areas: row.areas,
