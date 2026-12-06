@@ -258,3 +258,7 @@
 .rw-qcard .rw-q-price{font-size:18px}
 .rw-quality .rw-qcard.on{border-color:var(--rw-blue);background:var(--rw-blue-soft);box-shadow:0 0 0 3px rgba(22,131,248,.12)}
 @media(max-width:560px){.rw-qgrid{grid-template-columns:1fr}.rw-qcards{margin:0 10px 12px}}
+/* Keep the repair name readable next to the price on small screens */
+.rw-repair-text b{overflow-wrap:normal;word-break:normal;hyphens:manual}
+.rw-price small{white-space:normal;max-width:90px;margin-left:auto}
+@media(max-width:560px){.rw-repair-main{gap:10px;padding:12px}.rw-price{font-size:15px}}

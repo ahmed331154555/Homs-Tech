@@ -220,7 +220,11 @@
   function step2() {
     var m = model(), html = "";
     if (S.modelId === "overig") html += '<p class="rw-hint">Prijzen voor ' + esc(m.name) + " volgen na de diagnose.</p>";
-    html += '<div class="rw-repairs">' + catalog.repairs.map(function (r) {
+    // Only offer repairs that have a price for this model. A model without
+    // any prices (or "ander toestel") still shows every repair, on request.
+    var hasAny = m && catalog.repairs.some(function (r) { return pricedOptions(m, r.id).length; });
+    var offered = catalog.repairs.filter(function (r) { return !hasAny || pricedOptions(m, r.id).length || S.selection[r.id]; });
+    html += '<div class="rw-repairs">' + offered.map(function (r) {
       var on = !!S.selection[r.id], p = m && m.prices[r.id], from = fromPrice(m, r.id);
       var choices = pricedOptions(m, r.id), both = choices.length > 1;
       var q = S.selection[r.id] || defaultQuality(m, r.id);
@@ -597,7 +601,7 @@
       S.pendingRepairs = r.repairs;
       if (r.brand) { S.brand = r.brand; }
     } else {
-      var m = r.model, rows = (r.repairs.length ? r.repairs : catalog.repairs.map(function (x) { return x.id; })).map(function (rid) {
+      var m = r.model, rows = (r.repairs.length ? r.repairs : catalog.repairs.map(function (x) { return x.id; }).filter(function (rid) { return pricedOptions(m, rid).length; })).map(function (rid) {
         var rep = repairById(rid), from = fromPrice(m, rid), p = m.prices[rid];
         return '<li><span class="rw-ico sm">' + icon(rep.icon, 18) + "</span><span><b>" + esc(rep.name) + "</b>" + (p && p.minutes ? "<small>ca. " + minutesLabel(p.minutes) + "</small>" : "") + "</span><b class=\"rw-price\">" + (from === null ? "<small>Prijs op aanvraag</small>" : (pricedOptions(m, rid).length > 1 ? "<small>vanaf</small>" : "") + euro(from)) + "</b></li>";
       }).join("");
