@@ -16,59 +16,52 @@
 
     <style id="about-bento">
       body{background:#f4f7fb}
-      main.ab{max-width:1180px!important;margin:0 auto!important;padding:28px 18px 34px!important;color:#10243a;font-family:inherit}
+      main.ab{max-width:1100px!important;margin:0 auto!important;padding:30px 18px 40px!important;color:#10243a;font-family:inherit}
       main.ab *{box-sizing:border-box}
-      .ab-head{max-width:720px;margin:0 0 18px}
-      main.ab .ab-head h1{margin:0;color:#10243a!important;font-size:clamp(30px,4vw,44px);font-weight:850;letter-spacing:-.035em;line-height:1.08}
+      .ab-head{max-width:700px;margin:0 0 18px}
+      main.ab .ab-head h1{margin:0;color:#10243a!important;font-size:clamp(30px,4vw,42px);font-weight:850;letter-spacing:-.03em;line-height:1.1}
       main.ab .ab-head h1 #abHighlight{color:#1683f8}
-      .ab-head p{margin:10px 0 0;color:#5b6b7f;font-size:15px;line-height:1.55}
-      .ab-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-flow:dense;gap:12px}
-      .ab-t{position:relative;min-width:0;padding:16px;border:1px solid #e3e8ef;border-radius:18px;background:#fff;color:#10243a;text-decoration:none}
-      .ab-t[hidden]{display:none!important}
-      .ab-big{display:block;font-size:30px;font-weight:850;letter-spacing:-.035em;line-height:1.1}
-      .ab-t small{display:block;margin-top:4px;color:#5b6b7f;font-size:13px;line-height:1.4}
-      .ab-t.navy{background:#0b2b47;border-color:#0b2b47;color:#fff}.ab-t.navy small{color:#b9cadb}
-      .ab-t.blue{background:#1683f8;border-color:#1683f8;color:#fff}.ab-t.blue small{color:#dbeafe}
-      .ab-stars{color:#f4b323;font-size:15px;letter-spacing:1px}
-      .ab-ic{display:grid;place-items:center;width:38px;height:38px;margin-bottom:10px;border-radius:11px;background:#e7f1ff;color:#1683f8}
+      .ab-head p{margin:10px 0 0;color:#5b6b7f;font-size:15.5px;line-height:1.6}
+      .ab-strip{display:grid;grid-template-columns:repeat(var(--n,3),minmax(0,1fr));background:#fff;border:1px solid #e3e8ef;border-radius:16px;margin-bottom:12px;overflow:hidden}
+      .ab-strip>*{padding:14px 10px;text-align:center;color:#10243a;text-decoration:none;min-width:0}
+      .ab-strip>*+*{border-left:1px solid #e9eef4}
+      .ab-strip b{display:block;font-size:20px;font-weight:850;letter-spacing:-.02em;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+      .ab-strip small{display:block;margin-top:2px;color:#5b6b7f;font-size:12.5px}
+      .ab-strip .ab-star{color:#f4b323}
+      .ab-cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:12px}
+      .ab-card{min-width:0;padding:16px;background:#fff;border:1px solid #e3e8ef;border-radius:16px}
+      .ab-ic{display:grid;place-items:center;width:40px;height:40px;border-radius:12px;background:#e7f1ff;color:#1683f8;flex:none}
       .ab-ic svg{width:20px;height:20px}
-      .ab-t b.ab-tt{display:block;font-size:15px;font-weight:800;line-height:1.25}
-      .ab-map{grid-column:span 2;grid-row:span 2;min-height:220px;padding:0;overflow:hidden;background:#e9f1fb}
-      .ab-map-bg{position:absolute;inset:0;background:
-        linear-gradient(90deg,transparent 48%,#fff 48% 52%,transparent 52%) 0 0/120px 100%,
-        linear-gradient(0deg,transparent 46%,#fff 46% 54%,transparent 54%) 0 0/100% 90px,
-        linear-gradient(35deg,transparent 49%,#d4e4f7 49% 51%,transparent 51%),
-        radial-gradient(circle at 30% 70%,#d9ecd9 0 34px,transparent 35px),#e9f1fb}
-      .ab-pin{position:absolute;left:50%;top:44%;width:30px;height:30px;margin:-15px 0 0 -15px;border-radius:50% 50% 50% 0;background:#1683f8;transform:rotate(-45deg);box-shadow:0 0 0 26px rgba(22,131,248,.16),0 0 0 56px rgba(22,131,248,.08)}
-      .ab-pin::after{content:"";position:absolute;inset:9px;border-radius:50%;background:#fff}
-      .ab-map-lbl{position:absolute;left:12px;right:12px;bottom:12px;display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:14px;background:#fff;box-shadow:0 6px 18px rgba(16,36,58,.12)}
-      .ab-map-lbl b{display:block;font-size:14px}.ab-map-lbl small{margin:0}
-      .ab-map-lbl .ab-ic{flex:none;margin:0;width:34px;height:34px}
-      .ab-go{margin-left:auto;color:#1683f8;font-weight:800;font-size:13px;white-space:nowrap}
-      .ab-rev{grid-column:span var(--rs,2);display:flex;gap:12px;align-items:flex-start}
+      .ab-card b{display:block;margin-top:12px;font-size:15.5px;font-weight:800;line-height:1.25}
+      .ab-card small{display:block;margin-top:3px;color:#5b6b7f;font-size:13px;line-height:1.4}
+      .ab-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:12px}
+      .ab-row{display:flex;align-items:center;gap:12px;padding:14px 16px;background:#fff;border:1px solid #e3e8ef;border-radius:16px;color:#10243a;text-decoration:none;min-width:0}
+      .ab-row b{display:block;font-size:15px;font-weight:800}
+      .ab-row small{display:block;color:#5b6b7f;font-size:13px}
+      .ab-row .ab-go{margin-left:auto;flex:none;padding:8px 12px;border-radius:10px;background:#e7f1ff;color:#1683f8;font-weight:800;font-size:13px}
+      .ab-rev{align-items:flex-start}
       .ab-av{display:grid;place-items:center;flex:none;width:40px;height:40px;border-radius:50%;background:#1683f8;color:#fff;font-weight:800}
-      .ab-rev p{margin:4px 0 6px;color:#10243a;font-size:14px;line-height:1.45;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
-      .ab-rev small{margin:0}
-      .ab-cta{grid-column:1/-1;display:flex;align-items:center;gap:16px;padding:20px;border:0;background:linear-gradient(120deg,#0b2b47,#1266ef);color:#fff}
+      .ab-rev p{margin:2px 0 4px;color:#10243a;font-size:14px;line-height:1.5;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+      .ab-stars{color:#f4b323;font-size:14px;letter-spacing:1px}
+      .ab-cta{display:flex;align-items:center;gap:16px;padding:22px;border-radius:18px;background:#0b2440;color:#fff}
       .ab-cta h2{margin:0;color:#fff!important;font-size:20px;letter-spacing:-.02em}
-      .ab-cta p{margin:3px 0 0;color:#d4e4f7;font-size:14px}
+      .ab-cta p{margin:3px 0 0;color:#c7d6e8;font-size:14px}
       .ab-btns{display:flex;gap:8px;margin-left:auto;flex:none}
-      main.ab .ab-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:0 18px;border-radius:12px;font-size:14px;font-weight:800;text-decoration:none;white-space:nowrap;width:auto;box-shadow:none}
+      main.ab .ab-btn{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:0 18px;border-radius:12px;font-size:14px;font-weight:800;text-decoration:none;white-space:nowrap;box-shadow:none}
       main.ab .ab-btn.light{background:#fff;color:#10243a}
       main.ab .ab-btn.wa{background:#22c55e;color:#fff}
-      main.ab .ab-btn svg{width:18px;height:18px}
+      [hidden]{display:none!important}
+      .ab-pair:not(:has(#abReview:not([hidden]))){grid-template-columns:1fr}
       @media(max-width:860px){
-        main.ab{padding:20px 14px 26px!important}
-        .ab-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
-        .ab-t{padding:14px;border-radius:16px}
-        .ab-big{font-size:25px}
-        .ab-map{grid-column:1/-1;grid-row:auto;min-height:170px}
-        .ab-rev{grid-column:1/-1}
-        .ab-oddlast{grid-column:1/-1;display:grid;grid-template-columns:auto 1fr;column-gap:12px;align-items:center}
-        .ab-oddlast .ab-ic{grid-row:span 2;margin:0}
-        .ab-oddlast small{margin:0}
-        .ab-cta{flex-direction:column;align-items:stretch;text-align:center;padding:18px 14px}
-        .ab-btns{margin:4px 0 0}.ab-btns .ab-btn{flex:1}
+        main.ab{padding:22px 14px 30px!important}
+        .ab-cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+        .ab-cards .ab-odd{grid-column:1/-1;display:flex;align-items:center;gap:12px}
+        .ab-cards .ab-odd b{margin-top:0}
+        .ab-card{padding:14px}
+        .ab-strip b{font-size:17px}
+        .ab-pair{grid-template-columns:1fr;gap:10px}
+        .ab-cta{flex-direction:column;align-items:stretch;text-align:center;padding:20px 16px}
+        .ab-btns{margin:6px 0 0}.ab-btns .ab-btn{flex:1}
       }
     </style>
     <link
@@ -167,29 +160,30 @@
         <h1><span id="abTitle">Over</span> <span id="abHighlight">HOMS TECH</span></h1>
         <p id="abSub">Lokale telefoonspecialist. Reparatie aan huis, refurbished toestellen en inkoop van uw oude telefoon.</p>
       </div>
-      <div class="ab-grid" id="abGrid">
-        <a class="ab-t navy" id="abRating" href="reviews.html" hidden>
-          <span class="ab-big"><span id="abAvg">5.0</span> <span class="ab-stars">★</span></span>
-          <small id="abCount">klantbeoordeling</small>
-        </a>
-        <div id="abStats" style="display:contents"></div>
-        <a class="ab-t ab-map" id="abMap" target="_blank" rel="noopener noreferrer">
-          <span class="ab-map-bg" aria-hidden="true"></span><span class="ab-pin" aria-hidden="true"></span>
-          <span class="ab-map-lbl"><span class="ab-ic" data-ic="home"></span><span><b id="abAreaTitle">Werkgebied</b><small id="abArea" data-area>Rotterdam en omgeving</small></span><span class="ab-go" id="abMapGo" hidden>Kaart →</span></span>
-        </a>
-        <div id="abTiles" style="display:contents"></div>
-        <a class="ab-t ab-rev" id="abReview" href="reviews.html" hidden>
-          <span class="ab-av" id="abRevAv">H</span>
-          <span><span class="ab-stars" id="abRevStars">★★★★★</span><p id="abRevText"></p><small id="abRevName"></small></span>
-        </a>
-        <section class="ab-t ab-cta">
-          <div><h2 id="abCtaTitle">Klaar om te repareren?</h2><p id="abCtaText">Kies uw toestel en plan direct een afspraak.</p></div>
-          <div class="ab-btns">
-            <a class="ab-btn light" href="repair.html#repairBooking">Reparatie plannen</a>
-            <a class="ab-btn wa" data-wa data-wa-text="Hallo HOMS TECH, ik heb een vraag." href="contact.html" target="_blank" rel="noopener">WhatsApp</a>
-          </div>
-        </section>
+      <div class="ab-strip" id="abStrip">
+        <a id="abRating" href="reviews.html" hidden><b><span id="abAvg">5.0</span> <span class="ab-star">★</span></b><small id="abCount">beoordelingen</small></a>
+        <div><b>1 jaar</b><small>garantie</small></div>
+        <div><b>Aan huis</b><small>of opsturen</small></div>
       </div>
+      <div class="ab-cards" id="abTiles"></div>
+      <div class="ab-pair">
+        <a class="ab-row" id="abMap" target="_blank" rel="noopener noreferrer">
+          <span class="ab-ic" data-ic="home"></span>
+          <span style="min-width:0"><b id="abAreaTitle">Werkgebied</b><small id="abArea">Rotterdam en omgeving</small></span>
+          <span class="ab-go" id="abMapGo" hidden>Kaart</span>
+        </a>
+        <a class="ab-row ab-rev" id="abReview" href="reviews.html" hidden>
+          <span class="ab-av" id="abRevAv">H</span>
+          <span style="min-width:0"><span class="ab-stars" id="abRevStars">★★★★★</span><p id="abRevText"></p><small id="abRevName"></small></span>
+        </a>
+      </div>
+      <section class="ab-cta">
+        <div><h2 id="abCtaTitle">Klaar om te repareren?</h2><p id="abCtaText">Kies uw toestel en plan direct een afspraak.</p></div>
+        <div class="ab-btns">
+          <a class="ab-btn light" href="repair.html#repairBooking">Reparatie plannen</a>
+          <a class="ab-btn wa" data-wa data-wa-text="Hallo HOMS TECH, ik heb een vraag." href="contact.html" target="_blank" rel="noopener">WhatsApp</a>
+        </div>
+      </section>
     </main>
     <footer class="ht-site-footer" aria-label="Footer HOMS TECH">
       <div class="ht-footer-grid">
@@ -259,6 +253,12 @@
           root.querySelectorAll("[data-ic]").forEach(function (el) { el.innerHTML = svg(el.getAttribute("data-ic")); });
         }
         var showRating = true, showReview = true;
+        function stripCount() {
+          var strip = $("abStrip");
+          var n = [].slice.call(strip.children).filter(function (el) { return !el.hidden; }).length;
+          strip.style.setProperty("--n", String(Math.max(1, n)));
+          strip.hidden = !n;
+        }
 
         function render(data) {
           var p = data.aboutPage || {};
@@ -273,15 +273,21 @@
           showRating = p.showRating !== false;
           showReview = p.showReview !== false;
           if (Array.isArray(p.stats)) {
-            $("abStats").innerHTML = p.stats.map(function (s, i) {
-              return '<div class="ab-t ' + (i === 0 ? "blue" : "") + '"><span class="ab-big">' + esc(s.value) + "</span><small>" + esc(s.label) + "</small></div>";
-            }).join("");
+            var strip = $("abStrip");
+            [].slice.call(strip.children).forEach(function (el) { if (el.id !== "abRating") el.remove(); });
+            p.stats.forEach(function (s) {
+              var d = document.createElement("div");
+              d.innerHTML = "<b>" + esc(s.value) + "</b><small>" + esc(s.label) + "</small>";
+              strip.appendChild(d);
+            });
           }
           if (Array.isArray(p.tiles)) {
-            $("abTiles").innerHTML = p.tiles.map(function (s) {
-              return '<div class="ab-t"><span class="ab-ic">' + svg(s.icon) + '</span><b class="ab-tt">' + esc(s.title) + "</b><small>" + esc(s.text) + "</small></div>";
+            $("abTiles").innerHTML = p.tiles.map(function (s, i) {
+              var odd = p.tiles.length % 2 && i === p.tiles.length - 1 ? " ab-odd" : "";
+              return '<div class="ab-card' + odd + '"><span class="ab-ic">' + svg(s.icon) + '</span><span><b>' + esc(s.title) + "</b><small>" + esc(s.text) + "</small></span></div>";
             }).join("");
           }
+          stripCount();
           var map = $("abMap");
           if (data.mapUrl) { map.href = data.mapUrl; $("abMapGo").hidden = false; }
           else { map.removeAttribute("href"); map.removeAttribute("target"); }
@@ -293,6 +299,7 @@
             setText("abAvg", Number(summary.average || 0).toFixed(1));
             setText("abCount", count + (count === 1 ? " beoordeling" : " beoordelingen"));
             $("abRating").hidden = false;
+            stripCount();
           }
           var r = list.find(function (x) { return String(x.body || "").trim(); });
           if (showReview && r) {
@@ -313,24 +320,7 @@
         var rev = fetch("/api/reviews", { headers: { Accept: "application/json" } })
           .then(function (r) { return r.ok ? r.json() : {}; })
           .catch(function () { return {}; });
-        /* Keep the bento free of holes: map after the first four tiles,
-           review fills what is left of the last row. */
-        function layout() {
-          var grid = $("abGrid"), map = $("abMap"), review = $("abReview"), cta = grid.querySelector(".ab-cta");
-          var smalls = [$("abRating")].concat([].slice.call($("abStats").children), [].slice.call($("abTiles").children))
-            .filter(function (el) { return el && !el.hidden; });
-          smalls.forEach(function (el, i) {
-            el.classList.remove("ab-oddlast");
-            grid.insertBefore(el, cta);
-            if (i === Math.min(3, smalls.length - 1)) grid.insertBefore(map, cta);
-          });
-          if (!smalls.length) grid.insertBefore(map, cta);
-          if (smalls.length % 2) smalls[smalls.length - 1].classList.add("ab-oddlast");
-          grid.insertBefore(review, cta);
-          var rest = (smalls.length + 4) % 4;
-          review.style.setProperty("--rs", String(rest ? 4 - rest : 4));
-        }
-        Promise.all([page, rev]).then(function (res) { reviews(res[1] || {}); layout(); });
+        Promise.all([page, rev]).then(function (res) { reviews(res[1] || {}); });
       })();
     </script>
 
