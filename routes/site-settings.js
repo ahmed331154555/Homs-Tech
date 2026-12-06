@@ -33,6 +33,8 @@ const { buildShopCatalogList } = require("../utils/shop-catalog");
 const { sanitizeHomepageSiteData } = require("../utils/site-data-sanitizers");
 const { sanitizePublicSiteData } = require("../utils/site-data-sanitizers");
 
+let publicHomeCache = { at: 0, body: null };
+
 function registerSiteSettingsRoutes(app, deps) {
   const {
     SHOP_ENABLED_SQL,
@@ -167,6 +169,12 @@ function registerSiteSettingsRoutes(app, deps) {
     }
   });
 
+  // Admin changes must show up right away on the homepage.
+  app.use("/api/admin", (req, res, next) => {
+    if (req.method !== "GET") publicHomeCache = { at: 0, body: null };
+    next();
+  });
+
   // Live promotion banners for one public page (home, devices, repair, sell, shop).
   app.get("/api/site/promos", async (req, res) => {
     try {
@@ -247,6 +255,18 @@ function registerSiteSettingsRoutes(app, deps) {
       const view = String(req.query.view || "")
         .trim()
         .toLowerCase();
+      // The public homepage payload is the same for every visitor: serve it
+      // from a short in-memory cache so the homepage fills in instantly.
+      if (view === "home" && Date.now() - publicHomeCache.at < 30000) {
+        let isAdmin = false;
+        try {
+          isAdmin = !!getAdminFromRequest(req);
+        } catch {}
+        if (!isAdmin) {
+          res.set("Cache-Control", "no-store");
+          return res.json(publicHomeCache.body);
+        }
+      }
       if (view === "footer") {
         // The shared footer needs only contact details and its own settings.
         // Do not serialize the full site document/catalog for every public page.
@@ -642,7 +662,9 @@ function registerSiteSettingsRoutes(app, deps) {
           : "public, max-age=0, must-revalidate",
       );
       if (!canViewPrivate && view === "home") {
-        return res.json(sanitizeHomepageSiteData(data));
+        const body = sanitizeHomepageSiteData(data);
+        publicHomeCache = { at: Date.now(), body };
+        return res.json(body);
       }
       res.json(canViewPrivate ? data : sanitizePublicSiteData(data));
     } catch (error) {
