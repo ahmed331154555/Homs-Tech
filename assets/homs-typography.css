@@ -26,3 +26,13 @@ html:root body :is(button,input,select,textarea,.btn,[class*="btn"],[class*="-ct
 html:root body :is(.dx-search,.ht-search,.searchbox,.rw-search-box,.homs-header-search,.homs-search,.homs-search-form) :is(input,input:focus,input:focus-visible){outline:0!important;box-shadow:none!important;border-color:transparent!important;background:transparent!important}
 html:root body :is(.ht-search,.searchbox,.rw-search-box,.homs-header-search,.homs-search,.homs-search-form):focus-within{border-color:#1683f8!important;box-shadow:0 0 0 3px rgba(22,131,248,.18)!important}
 html:root body .dx-search:focus-within{box-shadow:0 0 0 3px rgba(59,155,255,.55),0 16px 36px rgba(0,0,0,.25)!important}
+
+/* Top announcement bar: render the static markup at its final size and look
+   so the managed bar can replace it without a visible jump. */
+.ht-topbar,#homeTopBar,body>.topbar{display:flex!important;align-items:center!important;width:100%!important;height:42px!important;min-height:42px!important;max-height:42px!important;overflow:hidden!important;margin:0!important;padding:0!important;box-sizing:border-box!important;background:#071d2d!important;color:#eaf4ff!important;position:relative;z-index:1000}
+.ht-topbar>.ht-container,#homeTopBar>.container,body>.topbar>.container{width:100%!important;max-width:none!important;margin:0!important;padding:0!important;height:100%!important;display:flex!important;align-items:center!important;justify-content:flex-start!important;overflow:hidden!important}
+.ht-topbar .ht-marquee{display:flex!important;align-items:center!important;gap:44px!important;white-space:nowrap!important;flex-wrap:nowrap!important;animation:none!important;transform:none!important;margin:0!important;padding:0!important;width:max-content!important}
+.ht-topbar .ht-marquee-item{display:inline-flex!important;align-items:center!important;gap:8px!important;white-space:nowrap!important;font-size:14px!important;font-weight:700!important;color:#eaf4ff!important;margin:0!important;padding:0!important}
+.ht-topbar .ht-marquee-item b{color:#60a5fa!important}
+#homeTopBar .top-info{display:none!important}
+:where(body){margin:0}
