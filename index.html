@@ -780,7 +780,21 @@
       }
     </style>
       <link rel="stylesheet" href="assets/homs-home-v2.css?v=20261127-3" />
-  <link rel="stylesheet" href="assets/homs-promos.css?v=20261206-p1">
+  <style id="home-hero-themes">
+#homeHero.ht-blue{background:radial-gradient(at 78% 78%,rgba(255,255,255,.18),transparent 60%),linear-gradient(135deg,#0a5fd0,#1aa0ff)!important}
+#homeHero.ht-red{background:radial-gradient(at 78% 78%,rgba(255,255,255,.14),transparent 60%),linear-gradient(135deg,#7a0f1d,#d1263a)!important}
+#homeHero.ht-green{background:radial-gradient(at 78% 78%,rgba(255,255,255,.14),transparent 60%),linear-gradient(135deg,#0b4d36,#159a62)!important}
+#homeHero.ht-dark{background:radial-gradient(at 78% 78%,rgba(76,195,255,.18),transparent 60%),linear-gradient(135deg,#0b0f17,#232a36)!important}
+#homeHero.ht-blue #heroBottom{color:#fff176!important}
+#homeHero.ht-red #heroBottom{color:#ffd166!important}
+#homeHero.ht-green #heroBottom{color:#d9f99d!important}
+#homeHero.ht-dark #heroBottom{color:#4cc3ff!important}
+#homeHero:is(.ht-blue,.ht-red,.ht-green) #heroButton1{background:#fff!important;color:#0b1d33!important;border-color:#fff!important}
+#homeHero .hero-kicker{display:inline-flex;align-items:center;gap:7px;margin:0 0 12px;font-size:14px;font-weight:800;color:#ffc531}
+#homeHero .hero-kicker::before{content:"✦";color:#fff}
+#homeHero [hidden]{display:none!important}
+</style>
+<link rel="stylesheet" href="assets/homs-promos.css?v=20261206-p1">
 <link rel="stylesheet" href="assets/homs-typography.css?v=20261206-type2">
 <style id="home-cleanup">
 #services .service{display:flex!important;flex-direction:row!important;align-items:center!important;gap:10px;text-align:left!important;text-decoration:none;color:#10243a;padding:12px!important;border-radius:14px!important}
@@ -1291,16 +1305,22 @@
        const hero=document.getElementById("homeHero");
        if(!hero)return;
        hero.style.display=h.enabled?"":"none";
-       // Keep the approved homepage hero copy in sync even if older hero text is stored in site settings.
-       document.getElementById("heroTop").textContent="Reparatie, refurbished";
-       document.getElementById("heroBottom").textContent="en verkoop van telefoons";
-       document.getElementById("heroText").textContent="Professionele telefoonreparatie, refurbished iPhones, oude telefoons verkopen en eenvoudig je toestel naar ons opsturen.";
-       const b1=document.getElementById("heroButton1"),b2=document.getElementById("heroButton2");
-       b1.textContent="Bekijk onze apparaten →";
-       b1.href="devices.html";
-       b2.textContent="Reparatie aanvragen →";
-       b2.href="repair.html";
-       document.getElementById("heroDevice").style.display=h.showDevice===false?"none":"";
+       // Texts, buttons, photo and colour come from Admin › Homepage-banner (data.homeHero).
+       const x=data.homeHero&&typeof data.homeHero==="object"?data.homeHero:null;
+       if(!x)return;
+       const set=(id,v)=>{const el=document.getElementById(id);if(el)el.textContent=v||""};
+       set("heroTop",x.titleTop);set("heroBottom",x.titleBottom);set("heroText",x.text);
+       let k=document.getElementById("heroKicker");
+       if(x.kicker){if(!k){k=document.createElement("span");k.id="heroKicker";k.className="hero-kicker";hero.querySelector(".hero-copy").prepend(k)}k.textContent=x.kicker}else if(k)k.remove();
+       const safe=v=>/^(https:\/\/|[a-z0-9._\-/]+\.html|#)/i.test(String(v||""))?v:"";
+       [["heroButton1",x.button1Text,x.button1Link],["heroButton2",x.button2Text,x.button2Link]].forEach(([id,t,l])=>{
+        const el=document.getElementById(id);if(!el)return;
+        const href=safe(l);el.hidden=!(t&&href);if(t)el.textContent=t;if(href)el.href=href;
+       });
+       const dev=document.getElementById("heroDevice"),img=dev&&dev.querySelector("img");
+       if(dev){dev.style.display=x.image?"":"none";if(img&&x.image&&/^(https:\/\/|\/api\/site\/hero-image|assets\/|\/assets\/)/i.test(x.image)&&img.getAttribute("src").replace(/^\//,"")!==x.image.replace(/^\//,""))img.src=x.image}
+       hero.classList.remove("ht-navy","ht-blue","ht-red","ht-green","ht-dark");
+       hero.classList.add("ht-"+(x.theme||"navy"));
       }
       function renderBanners(){
        const b=data.homepage.banners,wrap=document.getElementById("homeBanners");

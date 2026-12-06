@@ -68,6 +68,7 @@ function sanitizeHomepageSiteData(input) {
     "phone",
     "whatsapp",
     "homepage",
+    "homeHero",
     "deviceCategories",
     "phones",
     "services",

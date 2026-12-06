@@ -9,6 +9,7 @@ const { normalizeCoverageAreas } = require("./repair-coverage");
 const { normalizePricesPage } = require("./prices-page");
 const { normalizeAboutPage } = require("./about-page");
 const { normalizePromoBanners } = require("./promo-banners");
+const { normalizeHomeHero } = require("./home-hero");
 
 /* Repair booking: always hand out and store the normalized shape. */
 function shapeRepairBooking(data) {
@@ -56,6 +57,15 @@ const ADMIN_SITE_SECTIONS = Object.freeze({
       "pricesPage" in data
         ? { pricesPage: normalizePricesPage(data.pricesPage) }
         : {},
+  }),
+  homehero: Object.freeze({
+    permission: "site.save",
+    writePermission: "site.save",
+    fields: Object.freeze(["homeHero"]),
+    writeFields: Object.freeze(["homeHero"]),
+    present: (row) => ({ homeHero: normalizeHomeHero(row.homeHero) }),
+    sanitize: (data) =>
+      "homeHero" in data ? { homeHero: normalizeHomeHero(data.homeHero) } : {},
   }),
   promos: Object.freeze({
     permission: "site.save",

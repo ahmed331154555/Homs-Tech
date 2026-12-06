@@ -8,6 +8,7 @@ const {
   publicPromoBanners,
   PLACEMENTS: PROMO_PLACEMENTS,
 } = require("../utils/promo-banners");
+const { normalizeHomeHero, publicHomeHero } = require("../utils/home-hero");
 
 const { buildAdminSiteSectionSelect } = require("../utils/admin-site-sections");
 const { getAdminSiteSection } = require("../utils/admin-site-sections");
@@ -193,6 +194,27 @@ function registerSiteSettingsRoutes(app, deps) {
     } catch (error) {
       console.error("Promo banners error:", error);
       return res.json({ banners: [] });
+    }
+  });
+
+  // Uploaded photo of the homepage hero.
+  app.get("/api/site/hero-image", async (req, res) => {
+    try {
+      const result = await queryWithConnectionRetry(
+        "SELECT data->'homeHero' AS hero FROM site_settings WHERE id=1",
+        [],
+        4,
+      );
+      const match = String(
+        normalizeHomeHero(result.rows[0]?.hero).image || "",
+      ).match(/^data:(image\/(?:webp|jpeg|png));base64,(.+)$/i);
+      if (!match) return res.status(404).end();
+      res.set("Content-Type", match[1].toLowerCase());
+      res.set("Cache-Control", "public, max-age=31536000, immutable");
+      return res.send(Buffer.from(match[2], "base64"));
+    } catch (error) {
+      console.error("Hero image error:", error);
+      return res.status(500).end();
     }
   });
 
@@ -521,6 +543,7 @@ function registerSiteSettingsRoutes(app, deps) {
              )
              SELECT
                s.data->'homepage' AS homepage,
+               s.data->'homeHero' AS home_hero,
                s.data->'deviceCategories' AS device_categories,
                s.data->'services' AS services,
                s.data->'why' AS why,
@@ -580,6 +603,9 @@ function registerSiteSettingsRoutes(app, deps) {
                         : {}),
                     }
                   : {},
+              homeHero: publicHomeHero(homepageResult.rows[0].home_hero, (v) =>
+                crypto.createHash("sha1").update(v).digest("hex").slice(0, 10),
+              ),
               deviceCategories: homepageResult.rows[0].device_categories,
               services: Array.isArray(homepageResult.rows[0].services)
                 ? homepageResult.rows[0].services
