@@ -41,8 +41,19 @@ test("disabled unified footer restores original markup without replacing review 
   assert.match(footer, /placeholders\[index\]\.replaceWith\(widget\)/);
 });
 
-test("devices and repair pages keep their review widgets inside the footer", () => {
-  for (const page of ["devices.html", "repair.html"]) {
+test("devices page shows its review widget in the page, above the footer", () => {
+  const html = read("devices.html");
+  const widget = html.indexOf("data-review-widget");
+  assert.ok(widget > 0, "devices.html should contain a review widget");
+  assert.ok(
+    widget < html.lastIndexOf("<footer"),
+    "devices.html review widget sits before the footer",
+  );
+  assert.match(html, /customer-reviews-widget\.js/);
+});
+
+test("repair page keeps its review widget inside the footer", () => {
+  for (const page of ["repair.html"]) {
     const html = read(page);
     const footerStart = html.lastIndexOf("<footer");
     const footerEnd = html.indexOf("</footer>", footerStart);
