@@ -577,3 +577,7 @@ textarea.rb-steps{min-height:0;padding:10px 14px;font-size:14px;line-height:1.5;
 .rb-adjust-ctl{display:flex;align-items:center;gap:12px}
 .rb-adjust-ctl .rb-pct{width:110px}
 .rb-adjust-ex{color:#64748b;font-size:12px}
+.rb-rblock>.input{margin:8px 0 0}
+.rb-optrow-x{grid-template-columns:24px minmax(0,1fr) minmax(0,1.6fr) minmax(0,1fr) minmax(0,1fr) auto auto!important}
+.rb-rec{display:inline-flex;align-items:center;gap:5px;font-size:12px;white-space:nowrap;color:#475569}
+@media(max-width:900px){.rb-optrow-x{grid-template-columns:24px 1fr auto!important}.rb-optrow-x>*:not(.rb-optnum):not(.icon-btn):not(.rb-rec){grid-column:2}}

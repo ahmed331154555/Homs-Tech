@@ -386,6 +386,8 @@
           name.addEventListener("change", function () { if (name.value.trim()) { r.name = name.value.trim(); save.mark(); paintMain(); } });
           var ico = HT.el("select.input", { "aria-label": t("Icoon") }, ICONS.map(function (o) { return HT.el("option", { value: o[0], text: t(o[1]), selected: r.icon === o[0] }); }));
           ico.addEventListener("change", function () { r.icon = ico.value; save.mark(); });
+          var desc = HT.el("input.input", { value: r.description || "", maxlength: 90, placeholder: t("Korte omschrijving, bijv. Barst, strepen of touch werkt niet"), "aria-label": t("Omschrijving") });
+          desc.addEventListener("change", function () { r.description = desc.value.trim(); save.mark(); });
           var kw = HT.el("input.input", { value: r.keywords.join(", "), placeholder: t("zoekwoorden, gescheiden door komma’s"), "aria-label": t("Zoekwoorden") });
           kw.addEventListener("change", function () { r.keywords = kw.value.split(",").map(function (x) { return x.trim().toLowerCase(); }).filter(Boolean).slice(0, 30); save.mark(); });
           var up = HT.el("button.icon-btn", { type: "button", title: t("Omhoog"), "aria-label": t("Omhoog"), html: "↑", disabled: i === 0, onclick: function () { data.repairs.splice(i - 1, 0, data.repairs.splice(i, 1)[0]); save.mark(); paintAll(); } });
@@ -398,18 +400,25 @@
           r.options.forEach(function (o, oi) {
             var on = HT.el("input.input", { value: o.name, maxlength: 30, "aria-label": t("Naam optie") });
             on.addEventListener("change", function () { if (on.value.trim()) { o.name = on.value.trim(); save.mark(); paintMain(); } else on.value = o.name; });
-            var note = HT.el("input.input", { value: o.note || "", maxlength: 80, placeholder: t("Korte uitleg (optioneel)"), "aria-label": t("Uitleg") });
+            var note = HT.el("input.input", { value: o.note || "", maxlength: 120, placeholder: t("Korte uitleg (optioneel)"), "aria-label": t("Uitleg") });
             note.addEventListener("change", function () { o.note = note.value.trim(); save.mark(); });
+            var badge = HT.el("input.input", { value: o.badge || "", maxlength: 24, placeholder: t("Label, bijv. Meest gekozen"), "aria-label": t("Label") });
+            badge.addEventListener("change", function () { o.badge = badge.value.trim(); save.mark(); });
+            var war = HT.el("input.input", { value: o.warranty || "", maxlength: 30, placeholder: t("Garantie, bijv. 12 mnd garantie"), "aria-label": t("Garantie") });
+            war.addEventListener("change", function () { o.warranty = war.value.trim(); save.mark(); });
+            var rec = HT.el("input", { type: "radio", name: "rec-" + r.id, "aria-label": t("Standaard gekozen") });
+            rec.checked = !!o.recommended;
+            rec.addEventListener("change", function () { r.options.forEach(function (x) { x.recommended = x === o; }); save.mark(); });
             var rm = HT.el("button.icon-btn", { type: "button", title: t("Optie verwijderen"), "aria-label": t("Optie verwijderen"), html: HT.icon("close", 15), disabled: r.options.length === 1, onclick: function () {
               if (!confirmInline(rm, "?")) return;
               r.options.splice(oi, 1); data.models.forEach(function (m) { if (m.prices[r.id]) delete m.prices[r.id][o.id]; }); save.mark(); paintAll();
             } });
-            optBox.appendChild(HT.el("div.rb-optrow", null, [HT.el("span.rb-optnum", { text: String(oi + 1) }), on, note, rm]));
+            optBox.appendChild(HT.el("div.rb-optrow.rb-optrow-x", null, [HT.el("span.rb-optnum", { text: String(oi + 1) }), on, note, badge, war, HT.el("label.rb-rec", { title: t("Standaard gekozen") }, [rec, HT.el("span", { text: t("Standaard") })]), rm]));
           });
           if (r.options.length < 4) optBox.appendChild(HT.el("button.btn.btn-sm.rb-addopt", { type: "button", html: HT.icon("plus", 14) + "<span>" + esc(t("Optie toevoegen")) + "</span>", onclick: function () {
             var n = t("Nieuwe optie"); r.options.push({ id: optionId(r, n + "-" + (r.options.length + 1)), name: n, note: "" }); save.mark(); paintAll();
           } }));
-          rows.appendChild(HT.el("div.rb-rblock", null, [HT.el("div.rb-rrow", null, [name, ico, kw, HT.el("div.rb-racts", null, [up, del])]), optBox]));
+          rows.appendChild(HT.el("div.rb-rblock", null, [HT.el("div.rb-rrow", null, [name, ico, kw, HT.el("div.rb-racts", null, [up, del])]), desc, optBox]));
         });
         repairsCard.appendChild(rows);
       }
