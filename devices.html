@@ -250,6 +250,24 @@ main.dx{display:block;max-width:none!important;width:100%!important;margin:0!imp
 .dx-hero h1{color:#fff;font-size:clamp(32px,5.5vw,56px);line-height:1.06;margin:14px 0 10px;letter-spacing:0}
 .dx-hero h1 span{background:linear-gradient(90deg,#38b0ff,#19d66b);-webkit-background-clip:text;background-clip:text;color:transparent}
 .dx-hero p{color:#c7d6e6;font-size:17px;line-height:1.5;margin:0 auto;max-width:560px}
+.dx-search-wrap{position:relative;max-width:560px;margin:22px auto 14px;text-align:left;z-index:30}
+.dx-search-wrap .dx-search{margin:0}
+.dx-suggest{position:absolute;left:0;right:0;top:calc(100% + 8px);max-height:min(62vh,440px);overflow:auto;padding:6px;border-radius:16px;background:#fff;box-shadow:0 18px 44px rgba(4,21,34,.32);overscroll-behavior:contain}
+.dx-suggest[hidden]{display:none!important}
+.dx-sg{display:flex;align-items:center;gap:12px;padding:8px;border-radius:12px;color:#10243a;text-decoration:none}
+.dx-sg:hover,.dx-sg.on{background:#f1f6fd}
+.dx-sg-img{flex:none;width:56px;height:56px;border-radius:10px;background:#f5f8fc;display:grid;place-items:center;overflow:hidden}
+.dx-sg-img img{width:48px;height:48px;object-fit:contain}
+.dx-sg-main{flex:1;min-width:0}
+.dx-sg-main b{display:block;font-size:15px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dx-sg-main b mark{background:none;color:#1683f8;padding:0}
+.dx-sg-meta{display:flex;align-items:center;gap:6px;margin-top:4px;font-size:12px;color:#5b6b7f;white-space:nowrap;overflow:hidden}
+.dx-sg-dots{display:inline-flex;gap:3px;flex:none}
+.dx-sg-dots i{width:12px;height:12px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(16,36,58,.18)}
+.dx-sg-price{flex:none;text-align:right;font-size:11px;color:#5b6b7f;line-height:1.2}
+.dx-sg-price b{display:block;font-size:15px;color:#10243a}
+.dx-sg-all{display:block;margin-top:4px;padding:10px;border-top:1px solid #eef2f6;text-align:center;font-size:13px;font-weight:700;color:#1683f8;text-decoration:none;cursor:pointer;background:none;border-left:0;border-right:0;border-bottom:0;width:100%}
+.dx-sg-empty{padding:14px;text-align:center;font-size:13px;color:#5b6b7f}
 .dx-search{display:flex;align-items:center;gap:10px;max-width:560px;margin:22px auto 14px;background:#fff;border-radius:16px;padding:0 16px;color:#8193a8;box-shadow:0 16px 36px rgba(0,0,0,.25)}
 .dx-search input{flex:1;min-width:0;height:54px;border:0;outline:0;background:none;font:inherit;font-size:16px;color:var(--ink)}
 .dx-trust{display:flex;justify-content:center;flex-wrap:wrap;gap:6px 18px;list-style:none;margin:0;padding:0;color:#c7d6e6;font-size:14px}
@@ -393,10 +411,13 @@ main.dx{display:block;max-width:none!important;width:100%!important;margin:0!imp
       <span class="dx-pill">Refurbished smartphones</span>
       <h1>Vind jouw <span>nieuwe telefoon</span></h1>
       <p>Kies je model, kleur en opslag. Elk toestel met garantie en persoonlijke service van HOMS TECH.</p>
+      <div class="dx-search-wrap">
       <label class="dx-search">
         <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-        <input id="filterModel" type="search" placeholder="Zoek bijv. iPhone 13" aria-label="Zoek een telefoon" autocomplete="off">
+        <input id="filterModel" type="search" placeholder="Zoek bijv. iPhone 13" aria-label="Zoek een telefoon" autocomplete="off" role="combobox" aria-autocomplete="list" aria-controls="dxSuggest" aria-expanded="false">
       </label>
+      <div class="dx-suggest" id="dxSuggest" role="listbox" aria-label="Suggesties" hidden></div>
+      </div>
       <ul class="dx-trust" id="dxTrust">
         <li>Garantie op elk toestel</li>
         <li>Snel geleverd</li>
@@ -721,8 +742,70 @@ main.dx{display:block;max-width:none!important;width:100%!important;margin:0!imp
     document.addEventListener("keydown", e => { if (e.key === "Escape") sheet(false); });
   }
 
+
+  /* ---- live suggestions under the search box ---- */
+  function suggest() {
+    const box = $("dxSuggest"), input = $("filterModel");
+    const q = norm(input.value);
+    if (!q || !models.length) { box.hidden = true; input.setAttribute("aria-expanded", "false"); return; }
+    const words = q.split(/\s+/).filter(Boolean);
+    const rank = m => {
+      const name = norm(m.name), full = norm(m.brand + " " + m.name);
+      if (name.startsWith(q) || full.startsWith(q)) return 0;
+      const parts = full.split(/\s+/);
+      if (words.every(w => parts.some(p => p.startsWith(w)))) return 1;
+      return -1;
+    };
+    const list = models.map(m => ({ m, r: rank(m) })).filter(x => x.r >= 0)
+      .sort((a, b) => a.r - b.r || a.m.name.localeCompare(b.m.name, "nl", { numeric: true })).slice(0, 6).map(x => x.m);
+    const mark = name => {
+      const i = norm(name).indexOf(q);
+      return i < 0 ? esc(name) : esc(name.slice(0, i)) + "<mark>" + esc(name.slice(i, i + q.length)) + "</mark>" + esc(name.slice(i + q.length));
+    };
+    box.innerHTML = list.length ? list.map((m, i) => {
+      const prices = m.variants.map(v => v.price).filter(Boolean);
+      const from = prices.length ? Math.min(...prices) : 0;
+      const inStock = m.variants.find(v => v.stock > 0);
+      const img = m.imageFor((inStock || m.variants[0] || {}).color || m.colors[0]);
+      const st = m.storages.length > 1 ? m.storages[0].replace(/\s*GB$/i, "") + "–" + m.storages[m.storages.length - 1] : (m.storages[0] || "");
+      return `<a class="dx-sg${i ? "" : " on"}" role="option" href="product.html?type=phone&id=${encodeURIComponent(m.index)}">
+        <span class="dx-sg-img">${img ? `<img src="${esc(img)}" alt="" loading="lazy" decoding="async">` : "📱"}</span>
+        <span class="dx-sg-main"><b>${mark(m.name)}</b><span class="dx-sg-meta">${m.colors.length ? `<span class="dx-sg-dots">${m.colors.slice(0, 6).map(c => `<i title="${esc(c)}" style="background:${swatch(c)}"></i>`).join("")}</span>${m.colors.length} ${m.colors.length === 1 ? "kleur" : "kleuren"}` : ""}${st ? (m.colors.length ? " · " : "") + esc(st) : ""}</span></span>
+        <span class="dx-sg-price">${from ? `vanaf<b>${euro(from)}</b>` : ""}</span></a>`;
+    }).join("") + `<button type="button" class="dx-sg-all" data-sg-all>Toon alle resultaten (${results.length})</button>`
+      : `<div class="dx-sg-empty">Geen model gevonden voor “${esc(input.value.trim())}”.</div>`;
+    box.hidden = false;
+    input.setAttribute("aria-expanded", "true");
+  }
+  function closeSuggest() { const box = $("dxSuggest"); if (box) box.hidden = true; $("filterModel")?.setAttribute("aria-expanded", "false"); }
+  function bindSuggest() {
+    const input = $("filterModel"), box = $("dxSuggest");
+    if (!input || !box) return;
+    input.addEventListener("input", suggest);
+    input.addEventListener("focus", suggest);
+    input.addEventListener("keydown", e => {
+      const items = [...box.querySelectorAll(".dx-sg")];
+      if (box.hidden || !items.length) return;
+      let i = items.findIndex(x => x.classList.contains("on"));
+      if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+        e.preventDefault();
+        i = (i + (e.key === "ArrowDown" ? 1 : -1) + items.length) % items.length;
+        items.forEach((x, j) => x.classList.toggle("on", j === i));
+        items[i].scrollIntoView({ block: "nearest" });
+      } else if (e.key === "Enter") { e.preventDefault(); if (items[i]) location.href = items[i].href; }
+      else if (e.key === "Escape") closeSuggest();
+    });
+    box.addEventListener("click", e => {
+      if (e.target.closest("[data-sg-all]")) {
+        closeSuggest(); input.blur();
+        document.querySelector(".dx-bar, #devicesGrid")?.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+    });
+    document.addEventListener("click", e => { if (!e.target.closest(".dx-search-wrap")) closeSuggest(); });
+  }
   async function load() {
     bind();
+    bindSuggest();
     try {
       const res = await fetch("/api/site?view=devices", { headers: { Accept: "application/json" } });
       if (!res.ok) throw new Error("HTTP " + res.status);
