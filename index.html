@@ -743,7 +743,7 @@
 
     <link rel="stylesheet" href="/assets/customer-reviews-widget.css?v=20261206-g" />
 
-    <link rel="stylesheet" href="assets/tactile-ui.css?v=20261125-logo" />
+    <link rel="stylesheet" href="assets/tactile-ui.css?v=20261206-nofonts" />
     <script>
       /* Start het ophalen van de homepage-data meteen (niet pas aan het einde van de pagina). */
       window.__homeReq=fetch("/api/site?view=home",{headers:{Accept:"application/json"},cache:"no-store"}).catch(function(){return null});
@@ -781,6 +781,19 @@
     </style>
       <link rel="stylesheet" href="assets/homs-home-v2.css?v=20261127-3" />
   <link rel="stylesheet" href="assets/homs-typography.css?v=20261206-type2">
+<style id="home-cleanup">
+#services .service{display:flex!important;flex-direction:row!important;align-items:center!important;gap:10px;text-align:left!important;text-decoration:none;color:#10243a;padding:12px!important;border-radius:14px!important}
+#services .service:hover{border-color:#1683f8}
+#services .service:last-child:nth-child(odd){grid-column:1/-1}
+#services .service strong{overflow-wrap:normal;word-break:normal;hyphens:auto}
+#services .service-icon{flex:none;display:grid;place-items:center;width:40px;height:40px;margin:0!important;border-radius:11px;background:#e7f1ff;color:#1683f8;font-size:0}
+#services .service strong{font-size:14px;line-height:1.25}
+#services .service-thumb{overflow:hidden;background:#f3f6fa}
+#services .service-thumb img{width:100%;height:100%;object-fit:cover;display:block}
+#why .why-card{text-align:left!important;padding:14px!important;border-radius:14px!important}
+#why .why-card b{display:grid!important;place-items:center;width:40px;height:40px;border-radius:11px;background:#e7f1ff;color:#1683f8;margin-bottom:8px}
+#why .why-card small{display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+</style>
 </head>
   <body>
     <div class="topbar" id="homeTopBar">
@@ -1171,7 +1184,7 @@
     >
       <p class="ht-review-widget-empty">Klantbeoordelingen laden…</p>
     </section>
-    <script src="/assets/customer-reviews-widget.js?v=20261206-g" defer></script>
+    <script src="/assets/customer-reviews-widget.js?v=20261206-h" defer></script>
 
     <footer id="homeFooter">
       <div class="container">
@@ -1466,11 +1479,22 @@
         });
        };
 
+       /* One card per model: the cheapest in-stock variant (or cheapest overall), in-stock models first. */
+       const priceNum=v=>{const n=Number(String(v??"").replace(/€/g,"").replace(",","."));return Number.isFinite(n)&&n>0?n:Infinity};
        const chosen=selectedPhones
-        .flatMap((phone,index)=>expandPhone(
-         phone,
-         Number.isInteger(Number(phone?._index))?Number(phone._index):index
-        ))
+        .map((phone,index)=>{
+         const variants=expandPhone(phone,Number.isInteger(Number(phone?._index))?Number(phone._index):index);
+         const inStock=variants.filter(v=>v.p.stock>0);
+         const pool=inStock.length?inStock:variants;
+         const best=pool.slice().sort((a,b)=>priceNum(a.p.price)-priceNum(b.p.price))[0];
+         if(!best)return null;
+         const colors=new Set(variants.map(v=>String(v.p.color||"").trim()).filter(Boolean));
+         const storages=[...new Set(variants.map(v=>String(v.p.storage||"").trim()).filter(Boolean))];
+         best.p={...best.p,_colorCount:colors.size,_storages:storages,_multi:variants.length>1};
+         return best;
+        })
+        .filter(Boolean)
+        .sort((a,b)=>(b.p.stock>0)-(a.p.stock>0))
         .slice(0,cardLimit);
 
        if(!chosen.length){
@@ -1526,8 +1550,10 @@
 
         const meta=document.createElement("div");
         meta.className="home-phone-meta";
-        const color=String(p.color||p.kleur||"").trim();
-        const storage=String(p.storage||p.geheugen||"").trim();
+        const color=p._colorCount>1?p._colorCount+" kleuren":String(p.color||p.kleur||"").trim();
+        const storage=Array.isArray(p._storages)&&p._storages.length>1
+         ?p._storages[0].replace(/\s*GB$/i,"")+"–"+p._storages[p._storages.length-1]
+         :String(p.storage||p.geheugen||"").trim();
         if(color){
          const colorText=document.createElement("span");
          colorText.textContent=color;
@@ -1549,7 +1575,7 @@
         const price=document.createElement("div");
         price.className="home-phone-price";
         if(priceValue){
-         price.textContent="€ "+String(priceValue).replace(/^€\s*/,"");
+         price.textContent=(p._multi?"vanaf ":"")+"€ "+String(priceValue).replace(/^€\s*/,"");
         }else{
          price.textContent="Prijs op aanvraag";
         }
@@ -1596,28 +1622,50 @@
         box.classList.add("auto-moving");
        }
       }
+      const HOME_ICONS={
+       screen:'<rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M9 6l6 6M9 11l4 4"/>',
+       battery:'<rect x="3" y="7" width="16" height="10" rx="2"/><path d="M21 11v2M7 10v4M11 10v4"/>',
+       plug:'<path d="M9 2v5M15 2v5M6 7h12v4a6 6 0 0 1-12 0zM12 17v5"/>',
+       camera:'<path d="M4 7h3l2-3h6l2 3h3v13H4z"/><circle cx="12" cy="13" r="4"/>',
+       code:'<path d="M8 8l-4 4 4 4M16 8l4 4-4 4M13 6l-2 12"/>',
+       back:'<rect x="6" y="2" width="12" height="20" rx="2.5"/><circle cx="10" cy="7" r="1.6"/>',
+       glass:'<path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/>',
+       wrench:'<path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.6 2.6-2.4-.6-.6-2.4z"/>',
+       home:'<path d="M3 11l9-7 9 7"/><path d="M5 10v10h5v-6h4v6h5V10"/>',
+       bolt:'<path d="M13 2L4 14h7l-1 8 9-12h-7z"/>',
+       shield:'<path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z"/><path d="M9 12l2 2 4-4"/>',
+       tool:'<path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z"/><path d="M9 12l2 2 4-4"/>',
+       euro:'<path d="M17 6.5a6.5 6.5 0 1 0 0 11M5 10h8M5 14h8"/>'
+      };
+      const homeIcon=name=>'<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(HOME_ICONS[name]||HOME_ICONS.wrench)+'</svg>';
+      const pickIcon=(text,map,fallback)=>{const t=String(text||"").toLowerCase();for(const [re,icon] of map)if(re.test(t))return icon;return fallback};
+      const SERVICE_ICON_MAP=[[/scherm|display|glas(?!vervanging)/,"screen"],[/batterij|accu/,"battery"],[/laad|poort|usb/,"plug"],[/camera/,"camera"],[/software|update|data/,"code"],[/achterkant|behuizing/,"back"],[/oca|glasvervanging/,"glass"]];
+      const WHY_ICON_MAP=[[/huis|deur|thuis/,"home"],[/snel/,"bolt"],[/garantie/,"shield"],[/prijs|betaalbaar|transparant/,"euro"],[/professio|vakkundig|kwaliteit/,"tool"]];
       function renderServices(){
        const box=document.getElementById("services");box.innerHTML="";
        let arr=Array.isArray(data.services)?data.services:[];if(!arr.length)arr=[
-        ["📱","Scherm reparatie"],["🔋","Batterij vervangen"],["🔌","Laadpoort reparatie"],["📷","Camera reparatie"]
+        ["📱","Scherm vervangen"],["🔋","Batterij vervangen"],["🔌","Laadpoort reparatie"],["📷","Camera reparatie"]
        ];
-       arr.slice(0,8).forEach(x=>{
-        if(typeof x==="string")x=["🔧",x];
-        const d=document.createElement("div");d.className="service";
-        if(typeof x[3]==="string"&&x[3].startsWith("data:image/"))d.innerHTML="<img class='service-photo' src='"+esc(x[3])+"' alt='"+esc(x[1]||"Reparatieservice")+"' width='400' height='300' loading='lazy' decoding='async'><strong>"+esc(x[1]||"Service")+"</strong>";
-        else d.innerHTML="<div class='service-icon'>"+esc(x[0]||"🔧")+"</div><strong>"+esc(x[1]||"Service")+"</strong>";
+       arr
+        .map(x=>typeof x==="string"?["",x]:x)
+        // "Refurbished" is a product line, not a repair service.
+        .filter(x=>!/^\s*refurbished\s*$/i.test(String(x[1]||"")))
+        .slice(0,8).forEach(x=>{
+        const d=document.createElement("a");d.className="service";d.href="repair.html#repairBooking";
+        if(typeof x[3]==="string"&&(x[3].startsWith("data:image/")||x[3].startsWith("/api/homepage/service-image/")))d.innerHTML="<span class='service-icon service-thumb'><img src='"+esc(x[3])+"' alt='' width='40' height='40' loading='lazy' decoding='async'></span><strong>"+esc(x[1]||"Service")+"</strong>";
+        else d.innerHTML="<span class='service-icon'>"+homeIcon(pickIcon(x[1],SERVICE_ICON_MAP,"wrench"))+"</span><strong>"+esc(x[1]||"Service")+"</strong>";
         box.appendChild(d);
        });
       }
       function renderWhy(){
        const box=document.getElementById("why");box.innerHTML="";
        let arr=Array.isArray(data.why)?data.why:[];if(!arr.length)arr=[
-        ["✓","Betrouwbaar","Kwaliteit en duidelijke service"],["⌁","Aan huis","Wij komen naar u toe"],
-        ["⚡","Snelle service","Snel geholpen waar mogelijk"],["€","Transparante prijzen","Geen verrassingen"]
+        ["","Betrouwbaar","Kwaliteit en duidelijke service"],["","Aan huis","Wij komen naar u toe"],
+        ["","Snelle service","Snel geholpen waar mogelijk"],["","Transparante prijzen","Geen verrassingen"]
        ];
        arr.slice(0,8).forEach(x=>{
-        if(typeof x==="string")x=["✓",x,""];
-        const d=document.createElement("div");d.className="why-card";d.innerHTML="<b>"+esc(x[0]||"✓")+"</b><strong>"+esc(x[1]||"")+"</strong><small>"+esc(x[2]||"")+"</small>";box.appendChild(d);
+        if(typeof x==="string")x=["",x,""];
+        const d=document.createElement("div");d.className="why-card";d.innerHTML="<b>"+homeIcon(pickIcon(x[1],WHY_ICON_MAP,pickIcon(x[2],WHY_ICON_MAP,"tool")))+"</b><strong>"+esc(x[1]||"")+"</strong><small>"+esc(x[2]||"")+"</small>";box.appendChild(d);
        });
       }
       function moveProducts(dir){document.getElementById("products").scrollBy({left:dir*220,behavior:"smooth"})}

@@ -112,14 +112,19 @@
   document.querySelectorAll("[data-review-widget]").forEach(async (host) => {
     const type = String(host.dataset.type || "").trim();
     try {
-      const [data, footerUrl, google] = await Promise.all([
-        fetch("/api/reviews" + (type ? "?type=" + encodeURIComponent(type) : ""), {
+      const load = (t) =>
+        fetch("/api/reviews" + (t ? "?type=" + encodeURIComponent(t) : ""), {
           headers: { Accept: "application/json" },
         }).then(async (r) => {
           const json = await r.json();
           if (!r.ok) throw new Error(json.error || "Reviews unavailable");
           return json;
-        }),
+        });
+      const [data, footerUrl, google] = await Promise.all([
+        // No reviews of this type yet: show all reviews instead of an empty card.
+        load(type).then((json) =>
+          type && !(Number(json?.summary?.count) > 0) ? load("") : json,
+        ),
         googleReviewUrl(),
         fetch("/api/reviews/google", { headers: { Accept: "application/json" } })
           .then((r) => (r.ok ? r.json() : {}))

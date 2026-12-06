@@ -31,20 +31,45 @@
       href="assets/homs-layout-system.css?v=20261122-premium-light-v2"
     />
 
-    <link rel="stylesheet" href="assets/tactile-ui.css?v=20261125-logo" />
+    <link rel="stylesheet" href="assets/tactile-ui.css?v=20261206-nofonts" />
       <style>/* Hero-koppen blijven wit op de donkere hero (de globale kopkleur is donker) */.hero h1{color:#fff}</style>
   <link rel="stylesheet" href="assets/homs-typography.css?v=20261206-type2">
+<link rel="stylesheet" href="assets/homs-global-nav.css" />
 </head>
   <body>
-    <header class="top">
-      <div class="top-inner">
-        <a class="logo" href="index.html">HOMS <span>TECH</span></a
-        ><a class="back" href="index.html">← Terug naar home</a>
+    <header class="ht-header">
+      <div class="ht-container">
+        <div class="ht-header-main">
+          <a class="ht-brand" href="index.html"
+            ><img src="assets/homs-tech-logo-light.webp" alt="HOMS TECH"
+          /></a>
+          <form class="ht-search" action="devices.html" method="get">
+            <span>⌕</span
+            ><input
+              name="search"
+              placeholder="Waar ben je naar op zoek?"
+              aria-label="Zoeken"
+            /><button type="submit">Zoek</button>
+          </form>
+          <div class="ht-actions">
+            <a href="account.html">♙ Mijn account</a
+            ><a href="cart.html">🛒 Winkelwagen</a>
+          </div>
+        </div>
+        <nav class="ht-nav">
+          <a href="index.html">Home</a
+          ><a href="about.html">Over ons</a
+          ><a href="repair.html">Reparaties</a
+          ><a href="devices.html">Apparaten</a
+          ><a href="prices.html">Prijzen</a>
+          <a href="uw-toestel-verkopen.html">Uw toestel verkopen</a
+          ><a href="account.html">Mijn account</a>
+        </nav>
       </div>
     </header>
     <section class="hero">
       <div class="hero-inner">
-        <div class="eyebrow">HOMS TECH · CUSTOMER SUPPORT</div>
+        <div class="eyebrow">HOMS TECH · Klantenservice</div>
         <h1>Hoe kunnen we u helpen?</h1>
         <p>
           Heeft u een vraag over reparatie, een refurbished toestel of uw
