@@ -464,7 +464,9 @@ function registerAdminWebshopOrderRoutes(
                     AND buyback.trade_in_linked_order_id=webshop_orders.id
                     AND COALESCE(webshop_orders.trade_in_applied_credit,0)>0
                 ) AS has_valid_trade_in,
-                webshop_orders.trade_in_status
+                webshop_orders.trade_in_status,
+                webshop_orders.payment_status AS previous_payment_status,
+                webshop_orders.inventory_deducted_at
          FROM webshop_orders
          LEFT JOIN webshop_order_inspections phone_inspection
            ON phone_inspection.order_id=webshop_orders.id
@@ -515,7 +517,13 @@ function registerAdminWebshopOrderRoutes(
               "Deze bestelling is al betaald of de voorraad is al verwerkt. De betaalstatus kan niet worden teruggezet.",
           });
         }
-        if (paymentStatus === "Paid") {
+        // Only book stock when this request makes the order paid. Saving
+        // tracking details for an order that was already paid must not retry
+        // (and fail on) the stock booking.
+        const becamePaid =
+          paymentStatus === "Paid" &&
+          String(order.previous_payment_status || "") !== "Paid";
+        if (becamePaid) {
           const inventoryResult = await deductPaidOrderInventory(id);
           if (inventoryResult?.error) {
             return res.status(409).json({
