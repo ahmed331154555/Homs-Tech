@@ -2777,13 +2777,14 @@
       }
       let selectedFamily='';
 
+      function niceName(v){return String(v||'').replace(/\bIPhone\b/g,'iPhone').replace(/\bIPad\b/g,'iPad').replace(/^Appel\b/,'Apple')}
       function renderFamilyCard(family, arr){
         const sample=arr[0]||{};
         const brandSrc=sample.brandImage||'';
         const visual=brandSrc?`<img src="${esc(brandSrc)}" alt="${esc(family)}" class="brand-card-image" loading="lazy" decoding="async">`:`<div class="brand-card-placeholder">${esc(family)}</div>`;
         return `<button type="button" class="family-card" data-family="${esc(family)}">
           <div class="device-img brand-img-wrap">${visual}</div>
-          <div class="device-name">${esc(family)}</div>
+          <div class="device-name">${esc(niceName(family))}</div>
           <div class="device-price">${arr.length} ${arr.length===1?'model':'modellen'}</div>
         </button>`;
       }
@@ -2800,8 +2801,8 @@
         box.classList.add('show');
         box.innerHTML=matches.map(d=>`<button type="button" class="sell-search-result" data-i="${devices.indexOf(d)}">
           <span class="sr-img">${imageFor(d)}</span>
-          <span class="sr-main"><span class="sr-name">${esc(d.name||'Toestel')}</span><span class="sr-meta">${esc([d.brand,d.deviceType].filter(Boolean).join(' · '))}</span></span>
-          <span class="sr-price">Ontvangst tot wel ${money(Number(d.price||0))}</span>
+          <span class="sr-main"><span class="sr-name">${esc(niceName(d.name)||'Toestel')}</span><span class="sr-meta">${esc([niceName(d.brand),d.deviceType].filter(Boolean).join(' · '))}</span></span>
+          <span class="sr-price">Tot ${money(Number(d.price||0))}</span>
         </button>`).join('');
         box.querySelectorAll('.sell-search-result').forEach(el=>el.onclick=()=>chooseDevice(devices[+el.dataset.i]));
       }
@@ -2845,7 +2846,7 @@
         const limit=window._modelLimit||12;
         const visible=arr.slice(0,limit);
         $('deviceGrid').innerHTML=visible.length
-          ?visible.map(d=>`<button type="button" class="device" data-i="${devices.indexOf(d)}"><div class="device-img">${imageFor(d)}</div><div class="device-name">${esc(d.name)}</div><div class="device-price">Bekijk waarde →</div></button>`).join('')
+          ?visible.map(d=>`<button type="button" class="device" data-i="${devices.indexOf(d)}"><div class="device-img">${imageFor(d)}</div><div class="device-name">${esc(niceName(d.name))}</div><div class="device-price">${Number(d.price)>0?'tot <b>€ '+esc(Math.round(Number(d.price)))+'</b>':'Bekijk waarde'}</div></button>`).join('')
           :'<div style="grid-column:1/-1;padding:35px;text-align:center;color:#64748b">Geen modellen gevonden.</div>';
         $('loadMoreModels').style.display=arr.length>limit?'block':'none';
         document.querySelectorAll('#deviceGrid .device').forEach(el=>el.onclick=()=>chooseDevice(devices[+el.dataset.i]));
@@ -2854,8 +2855,8 @@
       function chooseDevice(d){
         selected=d; buybackAnswers={};
         selectedModel={...d,base:Number(d.price||0),storage:'',typeQuestions:Array.isArray(d.typeQuestions)?d.typeQuestions:[]};
-        $('modelName').textContent=d.name||'Toestel';
-        $('modelSub').textContent=(d.brand||'')+' · '+(d.deviceType||'')+' · HOMS TECH inkoop';
+        $('modelName').textContent=niceName(d.name)||'Toestel';
+        $('modelSub').textContent=niceName(d.brand||'')+' · '+(d.deviceType||'')+' · HOMS TECH inkoop';
         $('productImage').innerHTML=imageFor(d);
         updateBuybackSummaryChips();
         // Do not preselect answers. Ask one question at a time, as in the Forza flow.
@@ -3678,5 +3679,22 @@
         object-fit:contain!important;
       }
     </style>
-  </body>
+  <style id="sell-polish">
+  /* Compactere modelkaarten met prijs, zelfde stijl */
+  #modelChooser #deviceGrid .device{height:auto!important;min-height:0!important;padding:12px 10px 12px!important;justify-content:flex-start!important}
+  #modelChooser #deviceGrid .device .device-img{width:100%!important;height:118px!important;min-height:0!important;margin:0 auto 8px!important;padding:0!important}
+  #modelChooser #deviceGrid .device .device-img img{max-width:100%!important;max-height:118px!important}
+  #modelChooser #deviceGrid .device .device-name{min-height:0!important;font-size:13px!important}
+  #modelChooser #deviceGrid .device .device-price{margin:4px 0 0!important;color:#5b6b7f!important;font-size:12px!important}
+  #modelChooser #deviceGrid .device .device-price b{color:#16a34a;font-size:14px;font-weight:850}
+  #modelChooser #deviceGrid .device:after{right:8px!important;bottom:8px!important;width:24px!important;height:24px!important}
+  @media(max-width:620px){
+    #modelChooser #deviceGrid .device .device-img{height:96px!important}
+    #modelChooser #deviceGrid .device .device-img img{max-height:96px!important}
+    .sell-page-intro .refurbished-buy-visual{max-width:150px!important;margin:0 auto 4px!important}
+    .sell-page-intro .refurbished-buy-visual svg{width:100%!important;height:auto!important}
+    .sell-page-intro h1{font-size:34px!important;margin-top:4px!important}
+  }
+</style>
+</body>
 </html>
