@@ -20,7 +20,8 @@ function registerAdminDiscountRoutes(
         const products = [
           ...(Array.isArray(row.shop_products)
             ? row.shop_products.map((p, i) => ({
-                id: String(i),
+                // Checkout matches shop items on their own ID (index only as fallback).
+                id: String(p.id ?? i),
                 name: p.name || "Product",
                 type: "shop",
               }))

@@ -171,5 +171,6 @@ Betaalbare prijzen</textarea
       $("saveBtn").addEventListener("click",async()=>{const b=$("saveBtn");b.disabled=true;status("Opslaan...");try{const r=await fetch("/api/admin/benefits-strip",{method:"PUT",credentials:"same-origin",headers:{"Content-Type":"application/json","Accept":"application/json"},body:JSON.stringify(current())});const d=await r.json();if(!r.ok)throw Error(d.error||"Opslaan mislukt");fill(d.settings);status("✓ Instellingen opgeslagen",true)}catch(e){status(e.message)}finally{b.disabled=false}});
       load();
     </script>
-  </body>
+      <script src="../assets/homs-admin-i18n.js?v=20261206-leg1" defer></script>
+</body>
 </html>
