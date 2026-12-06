@@ -177,6 +177,11 @@
     }).catch(function () {});
     function load() {
       return HT.api("/api/admin/webshop-orders/" + encodeURIComponent(id)).then(function (r) {
+        // Phone orders have their own page (next-step flow, check all, …).
+        if (kind !== "shop" && r.order && !HT.isShopOrder(r.order) && HT.pages.phoneOrders) {
+          location.replace("#/phone-orders?id=" + encodeURIComponent(id));
+          return;
+        }
         holder.textContent = "";
         holder.appendChild(detail(r.order, {
           reload: function () { HT.stats.refresh(); return load(); },

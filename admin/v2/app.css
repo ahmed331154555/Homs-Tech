@@ -636,3 +636,6 @@ textarea.rb-steps{min-height:0;padding:10px 14px;font-size:14px;line-height:1.5;
 .t-blue .hh-b1,.t-red .hh-b1,.t-green .hh-b1{background:#fff;color:#0b1d33}
 .hh-b2{border:1px solid rgba(255,255,255,.55);color:#fff}
 .hh-media img{display:block;width:100%;max-height:170px;object-fit:contain}
+
+/* Menus on phones: a bottom sheet, so nothing is cut off at the screen edge (LTR and RTL). */
+@media(max-width:700px){.menu-pop,.pd-pop{position:fixed!important;left:10px!important;right:10px!important;top:auto!important;bottom:10px!important;min-width:0!important;max-height:70vh;overflow:auto;z-index:400!important;box-shadow:0 -10px 40px #0f172a40!important;padding:8px!important}.menu-pop button,.pd-pop button{padding:13px 14px!important;font-size:15px!important;white-space:normal}}

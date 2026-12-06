@@ -57,7 +57,7 @@
     ".pd-steps div{text-align:center;font-size:12px;color:var(--mut);font-weight:650}",
     ".pd-steps i{display:block;height:6px;border-radius:999px;background:#e2e8f0;margin-bottom:6px}",
     ".pd-steps .d i{background:#2563eb}.pd-steps .d{color:#1e3a8a}",
-    ".pd-steps .c i{background:linear-gradient(90deg,#2563eb 50%,#e2e8f0 50%)}.pd-steps .c{color:var(--ink)}",
+    ".pd-steps .c i{background:linear-gradient(90deg,#2563eb 50%,#e2e8f0 50%)}[dir=rtl] .pd-steps .c i{background:linear-gradient(270deg,#2563eb 50%,#e2e8f0 50%)}.pd-steps .c{color:var(--ink)}",
     ".pd-steps.x i{background:#fecaca}",
     ".pd-next{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:14px;padding:12px;border-radius:12px;background:#f8fafc;border:1px solid #e2e8f0}",
     ".pd-next .tx{flex:1;min-width:200px}",
@@ -350,8 +350,8 @@
         mi("truck", "Verzendgegevens", function () { shipSheet(o); });
         mi("download", "Terugbetalingen", function () { refundSheet(o); });
         pop.appendChild(HT.el("hr"));
-        ["Nieuw", "In behandeling", "Verzonden", "Voltooid"].forEach(function (s) {
-          if (s !== o.status) mi("refresh", t("Status") + ": " + t(HT.statusLabel(s)), function () { setStatus(o, s, moreBtn); });
+        [["Nieuw", "Nieuw"], ["In behandeling", "Klaarmaken"], ["Verzonden", "Verzonden"], ["Voltooid", "Geleverd"]].forEach(function (s) {
+          if (s[0] !== o.status) mi("refresh", t("Status") + ": " + t(s[1]), function () { setStatus(o, s[0], moreBtn); });
         });
         if (!cancelled) { pop.appendChild(HT.el("hr")); mi("close", "Bestelling annuleren", function () { if (window.confirm(t("Deze bestelling annuleren?"))) setStatus(o, "Geannuleerd", moreBtn); }, ".danger"); }
       }
