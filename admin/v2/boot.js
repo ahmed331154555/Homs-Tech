@@ -38,7 +38,7 @@
     { route: "invoices", label: "Facturen", icon: "invoice", perm: "site.save", page: HT.pages.invoices },
     { route: "home-hero", label: "Homepage-banner", icon: "home", perm: "site.save", page: HT.pages.homeHero },
     { route: "promos", label: "Acties & banners", icon: "megaphone", perm: "site.save", page: HT.pages.promos },
-    { route: "marketing", label: "Kortingen", icon: "tag", perm: "site.save", page: legacy("discounts") },
+    { route: "marketing", label: "Kortingen", icon: "tag", perm: "site.save", page: HT.pages.discounts },
     { sep: true },
     { route: "settings", label: "Instellingen", icon: "gear", perm: null, page: HT.pages.settings }
   ];

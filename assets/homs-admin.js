@@ -1093,7 +1093,7 @@ function renderHomepageSettings(){
         homepageAccordionItem("categories","🗂️","Refurbished apparaten","Categorieën en zichtbaarheid",categoriesBody)+
     homepageAccordionItem("popular","📱","Populaire apparaten","Titel, aantal en selectie",popularBody)+
     homepageAccordionItem("services","🔧","Reparaties","Titel en reparatiediensten",servicesBody)+
-    homepageAccordionItem("why","⭐","Waarom HOMS TECH","Voordelen وثيقة",whyBody)+
+    homepageAccordionItem("why","⭐","Waarom HOMS TECH","Voordelen en vertrouwen",whyBody)+
     homepageAccordionItem("visit","📍","Wij komen bij u thuis","Thuisservice-banner",visitBody)+
     homepageAccordionItem("footer","📞","Contact & Footer","Contactgegevens en footer",footerBody);
 }
@@ -1331,52 +1331,52 @@ function renderRepairPageAdmin(){
       <div class="repair-admin-head"><div><h3>📍 Servicegebieden HOMS TECH-auto</h3><p>Voeg alleen de plaatsnamen toe, bijvoorbeeld Rotterdam of Den Haag. Buiten deze gebieden blijft opsturen per post mogelijk.</p></div><button class="btn btn-green" type="button" onclick="addRepairCoverageArea()">＋ Gebied toevoegen</button></div>
       <div class="repair-admin-body">${coverageAreas || '<p class="small">Nog geen servicegebieden ingesteld. De reparatieauto is niet beschikbaar totdat u een actief gebied toevoegt.</p>'}</div>
     </div>
-    <div class="repair-admin-note">كل تعديل هون بيأثر مباشرة على صفحة <strong>Reparaties</strong>. الصور والنصوص والخيارات محفوظة ضمن بيانات الموقع، والحفظ النهائي يتم من زر «Wijzigingen opslaan» أسفل لوحة التحكم.</div>
+    <div class="repair-admin-note">Elke wijziging hier is direct zichtbaar op de pagina <strong>Reparaties</strong>. Foto's, teksten en opties worden pas opgeslagen met «Wijzigingen opslaan» onderaan.</div>
 
     <div class="repair-admin-section">
-      <div class="repair-admin-head"><div><h3>🖼️ Hero / الصورة الرئيسية</h3><p>العنوان، النص، النقاط والصورة الكبيرة.</p></div></div>
+      <div class="repair-admin-head"><div><h3>🖼️ Bovenkant (hero)</h3><p>Titel, tekst, vinkjes en de grote foto.</p></div></div>
       <div class="repair-admin-body">
         <div class="repair-admin-grid">
-          ${repairInput("data.repairPage.hero.eyebrow",p.hero.eyebrow,"السطر الصغير فوق العنوان")}
-          ${repairInput("data.repairPage.hero.title",p.hero.title,"العنوان الرئيسي")}
-          ${repairInput("data.repairPage.hero.accent",p.hero.accent,"الجزء الأزرق من العنوان")}
-          ${repairTextarea("data.repairPage.hero.subtitle",p.hero.subtitle,"الوصف تحت العنوان")}
-          <div class="repair-admin-field full"><label>النقاط الخضراء</label><div class="repair-admin-checks">${heroChecks}</div><div class="repair-admin-actions"><button class="btn btn-light" type="button" onclick="addRepairCheck()">＋ نقطة جديدة</button></div></div>
-          <div class="repair-admin-field full"><label>الصورة الرئيسية</label><div class="repair-admin-image"><div>${renderRepairImagePreview(p.hero.image)}</div><div><input type="file" accept="image/*" onchange="handleRepairImage('hero',0,event)"><div class="small">الصورة الكبيرة في Hero · Max. 5 MB</div></div></div></div>
+          ${repairInput("data.repairPage.hero.eyebrow",p.hero.eyebrow,"Klein label boven de titel")}
+          ${repairInput("data.repairPage.hero.title",p.hero.title,"Titel")}
+          ${repairInput("data.repairPage.hero.accent",p.hero.accent,"Blauw deel van de titel")}
+          ${repairTextarea("data.repairPage.hero.subtitle",p.hero.subtitle,"Tekst onder de titel")}
+          <div class="repair-admin-field full"><label>Groene vinkjes</label><div class="repair-admin-checks">${heroChecks}</div><div class="repair-admin-actions"><button class="btn btn-light" type="button" onclick="addRepairCheck()">＋ Nieuw punt</button></div></div>
+          <div class="repair-admin-field full"><label>Hoofdfoto</label><div class="repair-admin-image"><div>${renderRepairImagePreview(p.hero.image)}</div><div><input type="file" accept="image/*" onchange="handleRepairImage('hero',0,event)"><div class="small">Grote foto in de bovenkant · max. 5 MB</div></div></div></div>
         </div>
       </div>
     </div>
 
     <div class="repair-admin-section">
-      <div class="repair-admin-head"><div><h3>🧩 بطاقات طريقة الإصلاح</h3><p>كل بطاقة فيها عنوان، وصف، مزايا، زر وصورة. يمكنك إضافة بطاقة جديدة.</p></div><button class="btn btn-green" type="button" onclick="addRepairOption()">＋ إضافة بطاقة</button></div>
+      <div class="repair-admin-head"><div><h3>🧩 Kaarten: manier van repareren</h3><p>Elke kaart heeft een titel, tekst, voordelen, knop en foto. Je kunt kaarten toevoegen.</p></div><button class="btn btn-green" type="button" onclick="addRepairOption()">＋ Kaart toevoegen</button></div>
       <div class="repair-admin-body"><div class="repair-admin-card-grid">${optionCards}</div></div>
     </div>
 
     <div class="repair-admin-section">
-      <div class="repair-admin-head"><div><h3>🔢 كيف تعمل الخدمة</h3><p>العنوان والخطوات الظاهرة أسفل البطاقات.</p></div><button class="btn btn-green" type="button" onclick="addRepairStep()">＋ خطوة</button></div>
+      <div class="repair-admin-head"><div><h3>🔢 Zo werkt het</h3><p>Titel en stappen onder de kaarten.</p></div><button class="btn btn-green" type="button" onclick="addRepairStep()">＋ Stap</button></div>
       <div class="repair-admin-body">
         <div class="repair-admin-grid">
-          ${repairInput("data.repairPage.steps.kicker",p.steps.kicker,"العنوان الصغير")}
-          ${repairInput("data.repairPage.steps.title",p.steps.title,"العنوان")}
-          ${repairTextarea("data.repairPage.steps.subtitle",p.steps.subtitle,"الوصف")}
+          ${repairInput("data.repairPage.steps.kicker",p.steps.kicker,"Klein label")}
+          ${repairInput("data.repairPage.steps.title",p.steps.title,"Titel")}
+          ${repairTextarea("data.repairPage.steps.subtitle",p.steps.subtitle,"Tekst")}
         </div>
         <div class="repair-admin-card-grid" style="margin-top:12px">${steps}</div>
       </div>
     </div>
 
     <div class="repair-admin-section">
-      <div class="repair-admin-head"><div><h3>🔧 قسم الخدمات</h3><p>عنوان القسم فقط. الخدمات نفسها تُدار من «Diensten» حتى لا تتكرر البيانات.</p></div></div>
+      <div class="repair-admin-head"><div><h3>🔧 Blok diensten</h3><p>Alleen de titel van het blok. De diensten zelf beheer je bij «Diensten».</p></div></div>
       <div class="repair-admin-body">
         <div class="repair-admin-grid">
-          ${repairInput("data.repairPage.servicesSection.kicker",p.servicesSection.kicker,"العنوان الصغير")}
-          ${repairInput("data.repairPage.servicesSection.title",p.servicesSection.title,"العنوان")}
-          ${repairTextarea("data.repairPage.servicesSection.subtitle",p.servicesSection.subtitle,"الوصف")}
+          ${repairInput("data.repairPage.servicesSection.kicker",p.servicesSection.kicker,"Klein label")}
+          ${repairInput("data.repairPage.servicesSection.title",p.servicesSection.title,"Titel")}
+          ${repairTextarea("data.repairPage.servicesSection.subtitle",p.servicesSection.subtitle,"Tekst")}
         </div>
       </div>
     </div>
 
     <div class="repair-admin-section">
-      <div class="repair-admin-head"><div><h3>⭐ المزايا أسفل الصفحة</h3><p>النقاط مثل سرعة الخدمة والموثوقية والخبرة.</p></div><button class="btn btn-green" type="button" onclick="addRepairFeature()">＋ ميزة</button></div>
+      <div class="repair-admin-head"><div><h3>⭐ Voordelen onderaan</h3><p>Punten zoals snelle service, betrouwbaarheid en ervaring.</p></div><button class="btn btn-green" type="button" onclick="addRepairFeature()">＋ Voordeel</button></div>
       <div class="repair-admin-body"><div class="repair-admin-card-grid">${features}</div></div>
     </div>
   `;
@@ -1969,7 +1969,7 @@ function renderCustomProductOptionsEditor(phone,index){
             </div>
             <div class="grid" style="margin-bottom:10px">
               <div class="field"><label>Beschikbaarheid</label><select onchange="data.phones[${index}].${type}[${gi}].options[${oi}].available=this.value==='true';markChanged()"><option value="true" ${option.available!==false?'selected':''}>Beschikbaar</option><option value="false" ${option.available===false?'selected':''}>Niet beschikbaar</option></select></div>
-              <div class="field"><label>Voorraad (اختياري)</label><input type="number" min="0" step="1" value="${esc(option.stock??'')}" oninput="data.phones[${index}].${type}[${gi}].options[${oi}].stock=this.value===''?null:Number(this.value);markChanged()"></div>
+              <div class="field"><label>Voorraad (optioneel)</label><input type="number" min="0" step="1" value="${esc(option.stock??'')}" oninput="data.phones[${index}].${type}[${gi}].options[${oi}].stock=this.value===''?null:Number(this.value);markChanged()"></div>
             </div>`).join('')}
           <button type="button" class="btn btn-light" onclick="addCustomOption(${index},'${type}',${gi})">＋ Optie toevoegen</button>
           <button type="button" class="btn btn-red" onclick="removeCustomOptionGroup(${index},'${type}',${gi})">Groep verwijderen</button>

@@ -157,5 +157,6 @@
       $("saveBtn").addEventListener("click",async()=>{const b=$("saveBtn");b.disabled=true;showStatus("Opslaan...");try{const page=$("page").value;const r=await fetch("/api/admin/announcement-bars/"+encodeURIComponent(page),{method:"PUT",credentials:"same-origin",headers:{"Content-Type":"application/json","Accept":"application/json"},body:JSON.stringify(current())});const d=await r.json();if(!r.ok)throw Error(d.error||"Opslaan mislukt");allBars[page]=d.settings;fill(selected());showStatus("✓ Instellingen opgeslagen",true)}catch(e){showStatus(e.message)}finally{b.disabled=false}});
       load();
     </script>
-  </body>
+      <script src="../assets/homs-admin-i18n.js?v=20261206-leg1" defer></script>
+</body>
 </html>
