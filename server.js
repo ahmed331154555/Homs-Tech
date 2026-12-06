@@ -11,6 +11,7 @@ const { escapeHtml } = require("./utils/html");
 const { deviceText, deviceMoney } = require("./utils/device-register");
 const { buildInvoicePdf } = require("./utils/invoice-pdf");
 const path = require("path");
+const fs = require("fs");
 const { securityHeaders, sameOriginGuard } = require("./utils/security");
 const app = express();
 // Render runs the app behind one trusted reverse proxy; use its client IP for rate limits.
@@ -232,6 +233,56 @@ app.get("/shop.html", async (req, res) => {
   } catch (error) {
     console.error("[SHOP PAGE] Availability check failed:", error);
     return res.redirect(302, "/");
+  }
+});
+
+// Homepage with the admin-managed hero rendered in, so the banner shows the
+// right texts and colour on first paint. Falls back to the static file.
+const { renderHomeHero } = require("./utils/home-hero-render");
+const { publicHomeHero } = require("./utils/home-hero");
+let homeHtmlTemplate = null;
+let homeHeroCache = { at: 0, hero: null };
+async function loadHomeHero() {
+  if (homeHeroCache.hero && Date.now() - homeHeroCache.at < 20000)
+    return homeHeroCache.hero;
+  const result = await Promise.race([
+    queryWithConnectionRetry(
+      "SELECT data->'homeHero' AS hero FROM site_settings WHERE id=1",
+      [],
+      1,
+    ),
+    new Promise((_, reject) =>
+      setTimeout(() => reject(new Error("hero query timeout")), 800),
+    ),
+  ]);
+  const raw = result.rows[0]?.hero || null;
+  const hero = raw
+    ? publicHomeHero(raw, (v) =>
+        require("node:crypto")
+          .createHash("sha1")
+          .update(v)
+          .digest("hex")
+          .slice(0, 10),
+      )
+    : null;
+  homeHeroCache = { at: Date.now(), hero };
+  return hero;
+}
+app.get(["/", "/index.html"], async (req, res, next) => {
+  try {
+    if (!homeHtmlTemplate)
+      homeHtmlTemplate = fs.readFileSync(
+        path.join(__dirname, "index.html"),
+        "utf8",
+      );
+    const hero = await loadHomeHero();
+    if (!hero) return next();
+    res.set("Cache-Control", "no-cache");
+    res.type("html");
+    return res.send(renderHomeHero(homeHtmlTemplate, hero, hero.image));
+  } catch (error) {
+    console.warn("[HOME HERO] Static fallback:", error.message);
+    return next();
   }
 });
 
