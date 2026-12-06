@@ -3,6 +3,11 @@
 const crypto = require("node:crypto");
 const { normalizePricesPage } = require("../utils/prices-page");
 const { normalizeAboutPage } = require("../utils/about-page");
+const {
+  normalizePromoBanners,
+  publicPromoBanners,
+  PLACEMENTS: PROMO_PLACEMENTS,
+} = require("../utils/promo-banners");
 
 const { buildAdminSiteSectionSelect } = require("../utils/admin-site-sections");
 const { getAdminSiteSection } = require("../utils/admin-site-sections");
@@ -157,6 +162,60 @@ function registerSiteSettingsRoutes(app, deps) {
       return res.send(Buffer.from(match[2], "base64"));
     } catch (error) {
       console.error("Prices image error:", error);
+      return res.status(500).end();
+    }
+  });
+
+  // Live promotion banners for one public page (home, devices, repair, sell, shop).
+  app.get("/api/site/promos", async (req, res) => {
+    try {
+      const page = String(req.query.page || "")
+        .trim()
+        .toLowerCase();
+      if (!PROMO_PLACEMENTS.includes(page))
+        return res.status(400).json({ error: "Onbekende pagina." });
+      const result = await queryWithConnectionRetry(
+        "SELECT data->'promoBanners' AS banners FROM site_settings WHERE id=1",
+        [],
+        4,
+      );
+      const hashOf = (value) =>
+        crypto.createHash("sha1").update(value).digest("hex").slice(0, 10);
+      res.set("Cache-Control", "public, max-age=60");
+      return res.json({
+        banners: publicPromoBanners(
+          result.rows[0]?.banners,
+          page,
+          new Date(),
+          hashOf,
+        ),
+      });
+    } catch (error) {
+      console.error("Promo banners error:", error);
+      return res.json({ banners: [] });
+    }
+  });
+
+  // Uploaded photo of one promotion banner.
+  app.get("/api/site/promo-image/:id", async (req, res) => {
+    try {
+      const result = await queryWithConnectionRetry(
+        "SELECT data->'promoBanners' AS banners FROM site_settings WHERE id=1",
+        [],
+        4,
+      );
+      const banner = normalizePromoBanners(result.rows[0]?.banners).find(
+        (b) => b.id === String(req.params.id || ""),
+      );
+      const match = String(banner?.image || "").match(
+        /^data:(image\/(?:webp|jpeg|png));base64,(.+)$/i,
+      );
+      if (!match) return res.status(404).end();
+      res.set("Content-Type", match[1].toLowerCase());
+      res.set("Cache-Control", "public, max-age=31536000, immutable");
+      return res.send(Buffer.from(match[2], "base64"));
+    } catch (error) {
+      console.error("Promo image error:", error);
       return res.status(500).end();
     }
   });

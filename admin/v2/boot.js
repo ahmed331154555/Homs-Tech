@@ -36,6 +36,7 @@
     { route: "stock", label: "Voorraad", icon: "layers", perm: "site.save", page: HT.pages.stock },
     { head: "Administratie" },
     { route: "invoices", label: "Facturen", icon: "invoice", perm: "site.save", page: HT.pages.invoices },
+    { route: "promos", label: "Acties & banners", icon: "megaphone", perm: "site.save", page: HT.pages.promos },
     { route: "marketing", label: "Kortingen", icon: "tag", perm: "site.save", page: legacy("discounts") },
     { sep: true },
     { route: "settings", label: "Instellingen", icon: "gear", perm: null, page: HT.pages.settings }
