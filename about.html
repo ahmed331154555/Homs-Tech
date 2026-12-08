@@ -111,6 +111,43 @@
     <link rel="stylesheet" href="assets/tactile-ui.css?v=20261206-nofonts" />
       
   <link rel="stylesheet" href="assets/homs-typography.css?v=20261208-srchA">
+<style id="homs-about-strong">
+/* HOMS TECH about page — strong design (2026-12-08).
+   Clean override only: real texts, no invented claims, no overlapping elements. */
+html{background:#061522!important}
+html body main.ab{max-width:1100px!important}
+/* Dark hero head */
+html body .ab-head{max-width:none!important;background:linear-gradient(150deg,#071d2d 0%,#0b3a66 70%,#0b63ce 100%)!important;border-radius:22px!important;padding:28px 22px!important;box-shadow:0 18px 40px rgba(7,29,45,.22)!important}
+html body .ab-head h1{color:#fff!important;font-size:clamp(34px,8.5vw,46px)!important}
+html body .ab-head h1 #abHighlight{color:#4db2ff!important}
+html body .ab-head p{color:#d5e5f2!important;font-size:16px!important}
+/* Strong stat strip: blue gradient boxes */
+html body .ab-strip{background:transparent!important;border:0!important;gap:10px!important;overflow:visible!important}
+html body .ab-strip>*{background:linear-gradient(180deg,#dceeff 0%,#c2dcff 100%)!important;border:1px solid #a8ccf5!important;border-radius:16px!important;padding:16px 10px!important;box-shadow:0 8px 18px rgba(11,99,206,.18),inset 0 1px 0 rgba(255,255,255,.8)!important}
+html body .ab-strip>*+*{border-left:1px solid #a8ccf5!important}
+html body .ab-strip b{font-size:22px!important;color:#0a2a4d!important}
+html body .ab-strip small{font-size:12.5px!important;font-weight:700!important;color:#33506e!important}
+/* Stronger tiles */
+html body .ab-card{border:1.5px solid #bcd7f1!important;border-radius:18px!important;box-shadow:0 10px 24px rgba(7,29,45,.08)!important}
+html body .ab-card .ab-ic{width:46px!important;height:46px!important;border-radius:14px!important;background:linear-gradient(145deg,#168cff,#0752cf)!important;color:#fff!important;box-shadow:0 6px 14px rgba(11,99,206,.30)!important}
+html body .ab-card b{font-size:16px!important;color:#0a2a4d!important}
+html body .ab-card small{font-size:13px!important;font-weight:600!important;color:#33506e!important}
+/* Stronger pair rows */
+html body .ab-row{border:1.5px solid #bcd7f1!important;border-radius:18px!important;box-shadow:0 10px 24px rgba(7,29,45,.08)!important}
+html body .ab-row .ab-go{background:linear-gradient(135deg,#168cff,#0752cf)!important;color:#fff!important}
+html body .ab-av{background:linear-gradient(145deg,#168cff,#0752cf)!important}
+/* Strong CTA */
+html body .ab-cta{background:linear-gradient(135deg,#0b63ce,#168cff 60%,#1aa0ff)!important;border-radius:22px!important;padding:26px 22px!important;box-shadow:0 18px 40px rgba(11,99,206,.30)!important}
+html body .ab-cta h2{font-size:24px!important}
+html body .ab-cta p{color:#dbeeff!important}
+html body .ab-btn{border-radius:999px!important;min-height:50px!important}
+html body .ab-btn.wa{background:#25d366!important;color:#062d18!important}
+@media(max-width:860px){
+  html body .ab-head{padding:24px 18px!important}
+  html body .ab-cta .ab-btns{flex-direction:column!important}
+  html body .ab-cta .ab-btns .ab-btn{width:100%!important}
+}
+</style>
 </head>
 
   <body>
