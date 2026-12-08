@@ -168,6 +168,14 @@
 
     <link rel="stylesheet" href="assets/tactile-ui.css?v=20261206-nofonts" />
 <link rel="stylesheet" href="assets/homs-typography.css?v=20261208-srchA">
+<style id="homs-extras">
+/* HOMS TECH extras (2026-12-08): back-to-top button, clean and simple. */
+#homsToTop{position:fixed;left:16px;bottom:16px;z-index:9000;width:48px;height:48px;border:0;border-radius:50%;background:linear-gradient(145deg,#168cff,#0752cf);color:#fff;font-size:22px;font-weight:900;cursor:pointer;box-shadow:0 10px 24px rgba(11,99,206,.35);opacity:0;pointer-events:none;transform:translateY(8px);transition:opacity .25s,transform .25s}
+#homsToTop.show{opacity:1;pointer-events:auto;transform:translateY(0)}
+</style>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"LocalBusiness","name":"HOMS TECH","description":"Lokale telefoonspecialist in Rotterdam en omgeving. Reparatie aan huis, refurbished toestellen en inkoop van uw oude telefoon. 1 jaar garantie.","url":"https://homs-tech.nl","telephone":"+31649033236","email":"mail@inbound.homs-tech.nl","address":{"@type":"PostalAddress","addressLocality":"Rotterdam","addressCountry":"NL"},"areaServed":"Rotterdam en omgeving","openingHours":"Mo-Fr 07:00-20:00"}
+</script>
 </head>
 
   <body>
@@ -771,5 +779,9 @@
       })();
     </script>
     <script src="assets/homs-ai-chat.js?v=20261206-chatb" defer></script>
-  </body>
+  <button type="button" id="homsToTop" aria-label="Terug naar boven" title="Terug naar boven">↑</button>
+<script>
+(function(){var b=document.getElementById("homsToTop");if(!b)return;function onScroll(){if(window.scrollY>600)b.classList.add("show");else b.classList.remove("show");}window.addEventListener("scroll",onScroll,{passive:true});onScroll();b.addEventListener("click",function(){window.scrollTo({top:0,behavior:"smooth"});});})();
+</script>
+</body>
 </html>

@@ -208,7 +208,9 @@ justify-content:center
 <link rel="stylesheet" href="/assets/customer-reviews-widget.css?v=20261206-g">
 
 <link rel="stylesheet" href="assets/tactile-ui.css?v=20261206-nofonts">
-  <style id="ht-devices-pro">
+  <style id="homs-consolidated-1">
+/* Consolidated 2026-12-08 from: ht-devices-pro, devices-v2 — same rules, same order, no visual change. */
+
 .dev-brands{display:flex;gap:8px;overflow-x:auto;padding:2px 0 12px;margin:0 0 4px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
 .dev-brands::-webkit-scrollbar{display:none}
 .dev-brands button{flex:none;min-height:38px;padding:0 16px;border:1px solid #d5dce6;border-radius:999px;background:#fff;color:#243447;font:700 14px/1 inherit;cursor:pointer}
@@ -237,8 +239,7 @@ justify-content:center
   .dev-apply{display:block;min-height:46px;border:0;border-radius:11px;background:#2563eb;color:#fff;font:800 15px/1 inherit;cursor:pointer}
   .catalog-reset{min-height:46px!important;padding:0 16px!important}
 }
-</style>
-<style id="devices-v2">
+
 main.dx{display:block;max-width:none!important;width:100%!important;margin:0!important;padding:0 0 40px!important;background:#f3f6fa;border:0!important;box-shadow:none!important}
 .dx{--navy:#071d2d;--blue:#1278c8;--ink:#102338;--mut:#5e6f86;--line:#dfe7f0}
 .dx *{box-sizing:border-box}
@@ -395,6 +396,14 @@ main.dx{display:block;max-width:none!important;width:100%!important;margin:0!imp
 </style>
 <link rel="stylesheet" href="assets/homs-promos.css?v=20261206-p1">
 <link rel="stylesheet" href="assets/homs-typography.css?v=20261208-srchA">
+<style id="homs-extras">
+/* HOMS TECH extras (2026-12-08): back-to-top button, clean and simple. */
+#homsToTop{position:fixed;left:16px;bottom:16px;z-index:9000;width:48px;height:48px;border:0;border-radius:50%;background:linear-gradient(145deg,#168cff,#0752cf);color:#fff;font-size:22px;font-weight:900;cursor:pointer;box-shadow:0 10px 24px rgba(11,99,206,.35);opacity:0;pointer-events:none;transform:translateY(8px);transition:opacity .25s,transform .25s}
+#homsToTop.show{opacity:1;pointer-events:auto;transform:translateY(0)}
+</style>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"LocalBusiness","name":"HOMS TECH","description":"Lokale telefoonspecialist in Rotterdam en omgeving. Reparatie aan huis, refurbished toestellen en inkoop van uw oude telefoon. 1 jaar garantie.","url":"https://homs-tech.nl","telephone":"+31649033236","email":"mail@inbound.homs-tech.nl","address":{"@type":"PostalAddress","addressLocality":"Rotterdam","addressCountry":"NL"},"areaServed":"Rotterdam en omgeving","openingHours":"Mo-Fr 07:00-20:00"}
+</script>
 </head>
 
 <body>
@@ -842,5 +851,9 @@ main.dx{display:block;max-width:none!important;width:100%!important;margin:0!imp
   <script src="assets/homs-global-nav.js?v=20261208-srchA3"></script>
   <script src="assets/homs-ai-chat.js?v=20261206-chatb" defer></script>
 <script src="assets/homs-promos.js?v=20261206-p1" defer></script>
+<button type="button" id="homsToTop" aria-label="Terug naar boven" title="Terug naar boven">↑</button>
+<script>
+(function(){var b=document.getElementById("homsToTop");if(!b)return;function onScroll(){if(window.scrollY>600)b.classList.add("show");else b.classList.remove("show");}window.addEventListener("scroll",onScroll,{passive:true});onScroll();b.addEventListener("click",function(){window.scrollTo({top:0,behavior:"smooth"});});})();
+</script>
 </body>
 </html>

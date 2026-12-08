@@ -13,7 +13,9 @@
       content="telefoon reparatie, telefoon reparatie aan huis, iPhone reparatie, smartphone reparatie, telefoon reparatie Nederland"
     />
     <link rel="canonical" href="https://homs-tech.nl/" />
-    <style>
+    <style id="homs-consolidated-1">
+/* Consolidated 2026-12-08 from: (base), homs-topbar-marquee-final, homepage-gpu-motion, homepage-phone-image-background — same rules, same order, no visual change. */
+
       :root{
        --navy:#071d2d;--navy2:#102d42;--blue:#2563eb;--blue2:#60a5fa;
        --bg:#f7f7f4;--text:#172330;--muted:#667784;--white:#fff;--line:#e5e9ed
@@ -375,9 +377,7 @@
       @media(prefers-reduced-motion:reduce){
         #homeBuybackBanner .btn>b{transition:none}
       }
-    </style>
-
-    <style id="homs-topbar-marquee-final">
+    
       /* HOMS TECH TOPBAR — exactly four messages, one pass, left-to-right order */
       .ht-topbar,.topbar{height:42px!important;background:#071d2d!important;color:#eaf4ff!important;overflow:hidden!important;width:100%!important;}
       .ht-topbar .ht-container,.topbar .container,.topbar .wrap{height:100%!important;max-width:1180px!important;margin:0 auto!important;overflow:hidden!important;}
@@ -388,8 +388,7 @@
       @keyframes htMarqueeOneWay{from{transform:translateX(100vw)}to{transform:translateX(-100%)}}
       @media(max-width:700px){.ht-topbar,.topbar{height:38px!important}.ht-marquee,.top-info{gap:28px!important;animation-duration:13s!important}.ht-marquee-track{gap:28px!important}.ht-marquee-item,.top-info span{font-size:13px!important}}
       @media(prefers-reduced-motion:reduce){.ht-marquee,.top-info{animation:none!important;transform:none!important;margin:0 auto!important;justify-content:center!important;width:100%!important}}
-    </style>
-    <style id="homepage-gpu-motion">
+    
       #homePopularSection .products.auto-moving{
        overflow:hidden!important;
        display:block!important;
@@ -563,8 +562,7 @@
        #homePopularSection .home-phone-image{border-radius:18px!important;padding:9px!important}
        #homePopularSection .home-phone-open-link{border-radius:18px!important}
       }
-    </style>
-    <style id="homepage-phone-image-background">
+    
       /* Blend white image canvases into the site background; scoped to homepage phone photos only. */
       #homePopularSection .home-phone-image{background:var(--bg)!important}
       #homePopularSection .home-phone-image img{
@@ -582,7 +580,9 @@
     <link rel="stylesheet" href="assets/homs-homepage-hero.css?v=20261127-hero2" />
     <script src="assets/homs-analytics-consent.js?v=20261206-ads" defer></script>
 
-    <style id="homs-buyback-final-wave-layout">
+    <style id="homs-consolidated-2">
+/* Consolidated 2026-12-08 from: homs-buyback-final-wave-layout, homs-buyback-heading-layout — same rules, same order, no visual change. */
+
       /* HOMS TECH buyback card — approved mobile order, vivid 3D benefits and animated blue waves */
       #homeBuybackBanner .sell-home-copy>span:first-child{display:none!important}
       #homeBuybackBanner .sell-home-benefits{
@@ -698,9 +698,7 @@
       @media(prefers-reduced-motion:reduce){
         #homeBuybackBanner .sell-home-benefit:before,#homeBuybackBanner .sell-home-benefit:after{animation:none!important}
       }
-    </style>
-
-    <style id="homs-buyback-heading-layout">
+    
       /* Buyback title: one strong horizontal line on every screen size. */
       #homeBuybackBanner #buybackBannerTitle{
         display:flex!important;
@@ -792,7 +790,9 @@
 </style>
 <link rel="stylesheet" href="assets/homs-promos.css?v=20261206-p1">
 <link rel="stylesheet" href="assets/homs-typography.css?v=20261208-srchA">
-<style id="home-cleanup">
+<style id="homs-consolidated-3">
+/* Consolidated 2026-12-08 from: home-cleanup, homs-buyback-design2 — same rules, same order, no visual change. */
+
 #services .service{display:flex!important;flex-direction:row!important;align-items:center!important;gap:10px;text-align:left!important;text-decoration:none;color:#10243a;padding:12px!important;border-radius:14px!important}
 #services .service:hover{border-color:#1683f8}
 #services .service:last-child:nth-child(odd){grid-column:1/-1}
@@ -804,9 +804,7 @@
 #why .why-card{text-align:left!important;padding:14px!important;border-radius:14px!important}
 #why .why-card b{display:grid!important;place-items:center;width:40px;height:40px;border-radius:11px;background:#e7f1ff;color:#1683f8;margin-bottom:8px}
 #why .why-card small{display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
-</style>
 
-<style id="homs-buyback-design2">
 /* Design 2 — clean professional, chosen by user 2026-12-08. Image on top, full-bleed cover, no separate boxed art. Overrides v2 + wave layouts. */
 html body #homeBuybackBanner{display:grid!important;grid-template-columns:minmax(0,1fr)!important;grid-template-areas:"art" "title" "description" "benefits" "cta"!important;gap:0!important;align-content:start!important;min-height:0!important;padding:0!important;border:1px solid #dce8f6!important;border-radius:22px!important;background:#fff!important;box-shadow:0 14px 30px rgba(7,29,45,.10)!important;overflow:hidden!important}
 html body #homeBuybackBanner::before,html body #homeBuybackBanner::after{content:none!important}
