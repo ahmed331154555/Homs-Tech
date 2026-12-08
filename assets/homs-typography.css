@@ -36,3 +36,12 @@ html:root body .dx-search:focus-within{box-shadow:0 0 0 3px rgba(59,155,255,.55)
 .ht-topbar .ht-marquee-item b{color:#60a5fa!important}
 #homeTopBar .top-info{display:none!important}
 :where(body){margin:0}
+
+/* Header search (design A): calm grey field, magnifier left, no button. */
+html:root body form.ht-search,html:root body .homs-header-row form.ht-search{overflow:visible!important;height:48px!important;border-radius:14px!important;background:#f2f5f9!important;border:1.5px solid transparent!important;padding:0 14px!important;gap:10px!important;box-shadow:none!important}
+html:root body form.ht-search:focus-within,html:root body .homs-header-row form.ht-search:focus-within{background:#fff!important;border-color:#1683f8!important;box-shadow:0 0 0 3px rgba(22,131,248,.15)!important}
+html:root body form.ht-search>span{flex:0 0 20px!important;width:20px!important;height:20px!important;font-size:0!important;color:transparent!important;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2341536a' stroke-width='2.2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='M20 20l-3.5-3.5'/%3E%3C/svg%3E") center/20px no-repeat!important}
+html:root body form.ht-search>span svg{display:none!important}
+html:root body form.ht-search input{font-size:15.5px!important;color:#10243a!important}
+html:root body form.ht-search input::placeholder{color:#8a98ab!important;opacity:1}
+html:root body form.ht-search>button[type=submit]{position:absolute!important;width:1px!important;height:1px!important;min-width:0!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0 0 0 0)!important;border:0!important}
