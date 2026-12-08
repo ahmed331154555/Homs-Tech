@@ -99,6 +99,8 @@
   const onChange = () => document.querySelectorAll("footer.ht-site-footer--unified").forEach(syncFolds);
   if (mq.addEventListener) mq.addEventListener("change", onChange); else if (mq.addListener) mq.addListener(onChange);
   async function init() {
+    // Embedded flows (trade-in modal) show only the form, never the footer.
+    if(document.documentElement.classList.contains("tradein-embed")||new URLSearchParams(location.search).get("embed")==="1")return;
     installFooterStyles();
     const hosts=[...document.querySelectorAll("footer")].filter(host=>!host.closest("#homs-cookie-banner"));
     if(!hosts.length)return;
