@@ -639,3 +639,16 @@ textarea.rb-steps{min-height:0;padding:10px 14px;font-size:14px;line-height:1.5;
 
 /* Menus on phones: a bottom sheet, so nothing is cut off at the screen edge (LTR and RTL). */
 @media(max-width:700px){.menu-pop,.pd-pop{position:fixed!important;left:10px!important;right:10px!important;top:auto!important;bottom:10px!important;min-width:0!important;max-height:70vh;overflow:auto;z-index:400!important;box-shadow:0 -10px 40px #0f172a40!important;padding:8px!important}.menu-pop button,.pd-pop button{padding:13px 14px!important;font-size:15px!important;white-space:normal}}
+
+/* HOMS TECH admin nav polish (2026-12-08): grouped sections, icon tiles, clear logout. */
+.nav-head{margin:18px 12px 6px;padding-top:14px;border-top:1px solid rgba(255,255,255,.09);font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:#a9bcff}
+.nav a{min-height:42px;font-weight:650}
+.nav a>span:first-child{width:30px;height:30px;flex:0 0 30px;border-radius:9px;background:rgba(255,255,255,.09);display:grid;place-items:center}
+.nav a.on{font-weight:800}
+.nav a.on>span:first-child{background:rgba(255,255,255,.22)}
+.nav a .count{background:#3b82f6}
+.nav a.on .count{background:#fff;color:var(--brand)}
+.side .user{margin:12px 12px 10px}
+.logout-btn{width:calc(100% - 24px);margin:0 12px 14px;justify-content:flex-start;gap:10px;min-height:42px;border-radius:11px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);color:#dbe6ff;font-weight:700}
+.logout-btn:hover{background:rgba(255,255,255,.15)}
+.top h2{font-weight:800}
