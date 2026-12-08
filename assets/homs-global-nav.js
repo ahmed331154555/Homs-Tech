@@ -266,12 +266,17 @@
     +'.homs-suggest[hidden]{display:none}'
     +'.homs-suggest a{display:flex;align-items:center;gap:12px;padding:8px 10px;border-radius:11px;color:#0f2540;text-decoration:none;min-height:48px}'
     +'.homs-suggest a:hover,.homs-suggest a[aria-selected=true]{background:#eef4fb}'
+    +'html body .homs-suggest .hs-name{font-size:15px!important;font-weight:650!important;color:#0f2540!important}html body .homs-suggest .hs-meta{font-size:12.5px!important;font-weight:500!important;color:#64748b!important}'
     +'.homs-suggest .hs-img{flex:0 0 40px;width:40px;height:40px;border-radius:9px;background:#eef2f7 center/cover no-repeat}'
     +'.homs-suggest .hs-text{display:flex;flex-direction:column;min-width:0;flex:1}'
     +'.homs-suggest .hs-name{font-size:15px;font-weight:650;line-height:1.25;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}'
     +'.homs-suggest .hs-meta{font-size:12.5px;color:#64748b;line-height:1.3}'
     +'.homs-suggest .hs-all{border-top:1px solid #e6ecf3;border-radius:0 0 11px 11px;margin-top:4px;color:#0b63ce;font-weight:650;font-size:14px}'
-    +'.homs-suggest .hs-empty{padding:12px 12px;color:#64748b;font-size:14px}';
+    +'.homs-suggest .hs-empty{padding:12px 12px;color:#64748b;font-size:14px}'
+    +'.homs-suggest .hs-head{padding:8px 10px 4px;font-size:12px;font-weight:700;color:#64748b;letter-spacing:.02em}'
+    +'.homs-suggest .hs-chips{display:flex;flex-wrap:wrap;gap:6px;padding:4px 8px 8px}'
+    +'.homs-suggest a.hs-chip{display:inline-flex;min-height:34px;padding:6px 12px;border:1px solid #e3e8ef;border-radius:999px;font-size:13.5px;font-weight:600;color:#1f3550;gap:6px}'
+    +'.homs-suggest a.hs-chip:hover,.homs-suggest a.hs-chip[aria-selected=true]{background:#eef4fb;border-color:#cfe0f5}';
   function load(){
     if(cache)return Promise.resolve(cache);
     if(loading)return loading;
@@ -297,7 +302,7 @@
     var c=[p.image,p.imageUrl,Array.isArray(p.images)?p.images[0]:"",Array.isArray(p.photos)?p.photos[0]:""];
     for(var i=0;i<c.length;i++){
       var v=typeof c[i]==="string"?c[i]:(c[i]&&typeof c[i].url==="string"?c[i].url:"");
-      if(v&&!/^data:/i.test(v)&&/^(https?:\/\/|\/)/.test(v))return v;
+      if(v&&!/^(data|javascript):/i.test(v)&&/^(https?:\/\/|\/|[\w.-]+\/)/.test(v))return v;
     }
     return "";
   }
@@ -346,14 +351,27 @@
       all.textContent="Alle resultaten voor “"+q+"”";box.appendChild(all);
       box.hidden=false;active=-1;input.setAttribute("aria-expanded","true");
     }
+    /* Empty field: a few quick picks (newest phones + common repairs). */
+    function quick(data){
+      box.textContent="";
+      var head=document.createElement("div");head.className="hs-head";head.textContent="Populair";box.appendChild(head);
+      var wrap=document.createElement("div");wrap.className="hs-chips";
+      function chip(href,text){var a=document.createElement("a");a.className="hs-chip";a.href=href;a.setAttribute("role","option");a.tabIndex=-1;a.textContent=text;wrap.appendChild(a)}
+      data.phones.slice(0,3).forEach(function(p){chip("devices.html?search="+encodeURIComponent(p.name),p.name)});
+      chip("repair.html#reparatie-boeken","Scherm vervangen");
+      chip("repair.html#reparatie-boeken","Batterij vervangen");
+      chip("uw-toestel-verkopen.html","Toestel verkopen");
+      box.appendChild(wrap);
+      box.hidden=false;active=-1;input.setAttribute("aria-expanded","true");
+    }
     function update(){
       var q=input.value.trim();
-      if(q.length<2){hide();return}
+      if(q.length<2){if(document.activeElement===input&&!q){var my0=++seq;load().then(function(data){if(my0===seq&&!input.value.trim()&&document.activeElement===input)quick(data)})}else hide();return}
       var my=++seq;
       load().then(function(data){if(my===seq&&input.value.trim()===q)render(q,data)});
     }
     input.addEventListener("input",function(){clearTimeout(timer);timer=setTimeout(update,120)});
-    input.addEventListener("focus",function(){if(input.value.trim().length>=2)update();else load()});
+    input.addEventListener("focus",function(){update()});
     input.addEventListener("keydown",function(e){
       if(box.hidden)return;
       if(e.key==="ArrowDown"){e.preventDefault();setActive(active+1)}
