@@ -299,7 +299,8 @@
     return loading;
   }
   function pickImg(p){
-    var c=[p.image,p.imageUrl,Array.isArray(p.images)?p.images[0]:"",Array.isArray(p.photos)?p.photos[0]:""];
+    var g=p.colorGalleryImages&&typeof p.colorGalleryImages==="object"?Object.keys(p.colorGalleryImages).map(function(k){var a=p.colorGalleryImages[k];return Array.isArray(a)?a[0]:""}).filter(Boolean)[0]:"";
+    var c=[p.image,p.imageUrl,Array.isArray(p.images)?p.images[0]:"",Array.isArray(p.photos)?p.photos[0]:"",g];
     for(var i=0;i<c.length;i++){
       var v=typeof c[i]==="string"?c[i]:(c[i]&&typeof c[i].url==="string"?c[i].url:"");
       if(v&&!/^(data|javascript):/i.test(v)&&/^(https?:\/\/|\/|[\w.-]+\/)/.test(v))return v;
