@@ -686,6 +686,12 @@
   /* ---------- public hooks used by the rest of repair.html ---------- */
   window.RepairWizard = {
     /* Called by the hero buttons and service cards. */
+    /* Booking card toggle: remember the method without scrolling. */
+    setMethod: function (m) {
+      if (m !== "send" && m !== "home") return;
+      S.method = m;
+      if (catalog) render();
+    },
     open: function (opts) {
       opts = opts || {};
       if (opts.method === "send" || opts.method === "home") S.method = opts.method;
