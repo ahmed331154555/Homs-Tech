@@ -20,7 +20,7 @@
       .bottom{margin-top:20px;background:var(--navy);color:#d8e7f2;border-radius:18px;padding:20px 24px;display:flex;align-items:center;justify-content:space-between;gap:15px}.bottom strong{color:#fff}.bottom a{background:#1476ca;color:white;text-decoration:none;padding:11px 15px;border-radius:10px;font-weight:800;white-space:nowrap}
       .hp{position:absolute!important;left:-10000px!important;width:1px!important;height:1px!important;overflow:hidden!important}
       @media(max-width:760px){.top-inner{padding:15px 18px}.hero{padding:32px 18px}.hero p{font-size:14px}main{padding:0 14px;margin:18px auto 40px}.contact-grid{grid-template-columns:1fr}.card-head{padding:18px}.details{padding:13px}form{padding:18px}.fields{grid-template-columns:1fr}.field.full{grid-column:auto}.bottom{align-items:flex-start;flex-direction:column}.bottom a{width:100%;text-align:center}}
-    </style>
+    .contact-ids{display:block;margin-top:4px;color:#64748b;font-size:13px}</style>
     <script src="assets/homs-analytics-consent.js?v=20261206-ads" defer></script>
     <link
       rel="stylesheet"
@@ -241,12 +241,17 @@
         const response=await fetch("/api/site?view=footer",{headers:{"Accept":"application/json"}});
         if(response.ok){
          const data=await response.json(),f=data.homepage?.footer||{};
-         const email=String(f.email||"").trim(),phone=String(f.phone||data.phone||"").trim(),wa=String(f.whatsapp||data.whatsapp||"").trim();
+         const co0=data.company||{};
+         const email=String(f.email||co0.email||"").trim(),phone=String(f.phone||data.phone||co0.phone||"").trim(),wa=String(f.whatsapp||data.whatsapp||"").trim();
          if(email){byId("contactEmail").textContent=email;byId("contactEmail").href="mailto:"+email}else byId("emailCard").hidden=true;
          if(phone){byId("contactPhone").textContent=phone;byId("contactPhone").href="tel:"+phone.replace(/[^+0-9]/g,"")}else byId("phoneCard").hidden=true;
          if(cleanDigits(wa)){const link="https://wa.me/"+cleanDigits(wa);byId("contactWa").href=link;byId("bottomWa").href=link}else byId("waCard").hidden=true;
          if(f.hours)byId("contactHours").textContent=f.hours;
-         if(f.address)byId("contactAddress").textContent=f.address;else if(f.area)byId("contactAddress").textContent=f.area;else byId("addressCard").hidden=true;
+         const co=data.company||{},place=[co.postalCode,co.city].filter(Boolean).join(" ");
+         const fullAddress=co.address&&place?co.address+", "+place:(f.address||"");
+         if(fullAddress)byId("contactAddress").textContent=fullAddress;else if(f.area)byId("contactAddress").textContent=f.area;else byId("addressCard").hidden=true;
+         const ids=[co.kvkNumber?"KvK "+co.kvkNumber:"",co.vatId?"Btw "+co.vatId:""].filter(Boolean).join(" · ");
+         if(ids){const s=document.createElement("small");s.className="contact-ids";s.textContent=ids;byId("contactAddress").after(s)}
          if(f.mapUrl){byId("mapLink").href=f.mapUrl;byId("mapLink").hidden=false}
         }
        }catch(e){console.warn("Contact details could not be loaded",e)}
@@ -305,6 +310,6 @@
       </div>
     </footer>
     <script src="assets/homs-ai-chat.js?v=20261206-chatb" defer></script>
-    <script src="assets/homs-global-nav.js?v=20261208-srchA4" defer></script>
+    <script src="assets/homs-global-nav.js?v=20261210-co1" defer></script>
   </body>
 </html>

@@ -4,6 +4,7 @@
   var HT = window.HT, t = HT.t;
   /* [group, title, description, icon, route, permission] */
   var HUB = [
+    ["Bedrijf", "Bedrijfsgegevens", "KvK, btw, adres en controle voor de webshop", "invoice", "s-company", "site.save"],
     ["Website", "Homepage", "Hero, banners en teksten", "home", "s-general", "general.view"],
     ["Website", "Reparatiepagina", "Tekst en opbouw van de reparatiepagina", "wrench", "s-repair", "site.save"],
     ["Website", "Prijzenpagina", "Teksten en foto van de pagina Prijzen", "tag", "s-prices-page", "site.save"],
@@ -27,7 +28,7 @@
   HT.pages.settings = {
     render: function (view) {
       view.appendChild(HT.el("div.page-head", null, [HT.el("div", null, [HT.el("h1", { text: t("Instellingen") }), HT.el("p", { text: t("Beheer de algemene instellingen van je website en winkel.") })])]));
-      ["Website", "Diensten & catalogus", "Winkel", "Systeem"].forEach(function (g) {
+      ["Bedrijf", "Website", "Diensten & catalogus", "Winkel", "Systeem"].forEach(function (g) {
         var items = HUB.filter(function (h) { return h[0] === g && HT.can(h[5]); });
         if (!items.length) return;
         view.appendChild(HT.el("h3", { text: t(g), style: "margin:18px 0 10px" }));

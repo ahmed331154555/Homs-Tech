@@ -1588,7 +1588,7 @@ body .ht-order .cart-added{margin-top:10px}
           description?`<details><summary>Beschrijving</summary><div class="pd-acc-body">${esc(description)}</div></details>`:"",
           specRows.length?`<details><summary>Specificaties</summary><div class="pd-acc-body pd-specs">${specRows.join("")}</div></details>`:"",
           (Array.isArray(product.conditionOptions)&&product.conditionOptions.length)||familyVariantRows(product).length?`<button type="button" class="pd-acc-link" onclick="openConditionHelp()">Wat betekenen de condities?<span aria-hidden="true">›</span></button>`:"",
-          `<details><summary>Garantie &amp; voorwaarden</summary><div class="pd-acc-body">${warranty?`Op dit toestel krijg je ${esc(warranty)} garantie. `:""}Lees alles over garantie en voorwaarden op <a href="about.html">onze pagina Over ons</a>.</div></details>`
+          `<details><summary>Garantie &amp; voorwaarden</summary><div class="pd-acc-body">${warranty?`Op dit toestel krijg je ${esc(warranty)} garantie. `:""}Je hebt 14 dagen bedenktijd. Lees alles over <a href="voorwaarden.html#garantie">garantie</a> en <a href="voorwaarden.html#retourneren">retourneren</a>.</div></details>`
         ].join("");
         area.innerHTML=`<div class="product"><div class="gallery">${gallery}</div><div class="info">
           <div class="brand">${esc(product.brand||"HOMS TECH")}</div>
@@ -1777,7 +1777,7 @@ body .ht-order .cart-added{margin-top:10px}
       document.addEventListener("keydown",function(event){if(event.key==="Escape")closeTradeInModal();});
     </script>
 
-    <script src="assets/homs-global-nav.js?v=20261208-srchA4"></script>
+    <script src="assets/homs-global-nav.js?v=20261210-co1"></script>
     <script src="assets/homs-ai-chat.js?v=20261206-chatb" defer></script>
   </body>
 </html>

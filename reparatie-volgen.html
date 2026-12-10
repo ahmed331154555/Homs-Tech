@@ -81,7 +81,7 @@
       <div class="card">
         <form id="trackForm" novalidate>
           <label for="requestNo">Aanvraagnummer
-            <input id="requestNo" name="requestNo" inputmode="numeric" autocomplete="off" placeholder="bijv. 128" required />
+            <input id="requestNo" name="requestNo" autocomplete="off" placeholder="bijv. HT-00128" required />
           </label>
           <label for="email">E-mailadres
             <input id="email" name="email" type="email" autocomplete="email" placeholder="naam@voorbeeld.nl" required />
@@ -122,11 +122,11 @@
         function render(d) {
           box.textContent = "";
           var head = el("div", "head");
-          head.appendChild(el("h2", "", "Aanvraag #" + d.requestNo));
+          head.appendChild(el("h2", "", "Reparatie HT-" + String(d.requestNo).padStart(5, "0")));
           head.appendChild(el("span", pillClass(d.status), d.label));
           box.appendChild(head);
           box.appendChild(el("p", "meta", d.device + " · aangevraagd op " + when(d.createdAt)));
-          if (d.price) box.appendChild(el("p", "meta", "Prijs: \u20ac " + d.price));
+          if (d.price && isFinite(Number(d.price))) box.appendChild(el("p", "meta", "Prijs: " + new Intl.NumberFormat("nl-NL", { style: "currency", currency: "EUR" }).format(Number(d.price))));
           var list = el("ul", "tl");
           var lastStatus = -1;
           d.timeline.forEach(function (t, i) { if (t.type === "status") lastStatus = i; });
@@ -212,6 +212,6 @@
       </div>
     </footer>
     <script src="assets/homs-ai-chat.js?v=20261206-chatb" defer></script>
-    <script src="assets/homs-global-nav.js?v=20261208-srchA4" defer></script>
+    <script src="assets/homs-global-nav.js?v=20261210-co1" defer></script>
   </body>
 </html>

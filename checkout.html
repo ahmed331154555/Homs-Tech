@@ -1000,7 +1000,7 @@
             <div id="status" class="status"></div>
             <div class="checkout-submit-wrap">
               <button id="submitBtn" class="btn blue submit" type="submit">
-                <span>Doorgaan naar betaling</span
+                <span>Bestellen en betalen</span
                 ><svg
                   class="checkout-submit-lock"
                   viewBox="0 0 24 24"
@@ -1025,7 +1025,7 @@
                   />
                 </svg></button
               ><small
-                >U wordt doorgestuurd naar de beveiligde betaalomgeving.</small
+                >Met uw bestelling gaat u akkoord met onze <a href="voorwaarden.html" target="_blank" rel="noopener">algemene voorwaarden</a>. U heeft 14 dagen <a href="voorwaarden.html#herroeping" target="_blank" rel="noopener">bedenktijd</a>.</small
               >
             </div>
             <div class="payment-mollie-trust">
@@ -1359,7 +1359,7 @@
             }
           }catch(error){
             showStatus("✕ " + (error.message || "Bestelling kon niet worden aangemaakt."),"error");
-            setSubmitButtonState("Doorgaan naar betaling", false);
+            setSubmitButtonState("Bestellen en betalen", false);
           }
         }
 
@@ -1398,7 +1398,7 @@
             if(paymentAvailability.mollie) mollieInput.checked = true;
             else if(paymentAvailability.paypal) paypalInput.checked = true;
             else if(paymentAvailability.cashOnDelivery) cashInput.checked = true;
-            setSubmitButtonState("Doorgaan naar betaling", false);
+            setSubmitButtonState("Bestellen en betalen", false);
             if(note){
               const anyMethod = paymentAvailability.mollie || paymentAvailability.paypal || paymentAvailability.cashOnDelivery;
               note.textContent = anyMethod ? "" : "Online betalen is op dit moment niet beschikbaar. Neem contact met ons op om uw bestelling af te ronden.";
@@ -1410,7 +1410,7 @@
             document.getElementById("paymentMollie").disabled = true;
             document.getElementById("paymentPayPal").disabled = true;
             document.getElementById("cashOnDeliveryOption").hidden = true;
-            setSubmitButtonState("Doorgaan naar betaling", false);
+            setSubmitButtonState("Bestellen en betalen", false);
           }
         }
 
@@ -1520,7 +1520,7 @@
       </div>
     </footer>
 
-    <script src="assets/homs-global-nav.js?v=20261208-srchA4"></script>
+    <script src="assets/homs-global-nav.js?v=20261210-co1"></script>
     <script src="assets/homs-ai-chat.js?v=20261206-chatb" defer></script>
   </body>
 </html>

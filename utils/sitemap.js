@@ -18,6 +18,7 @@ const STATIC_PAGES = [
   "/about.html",
   "/contact.html",
   "/privacybeleid.html",
+  "/voorwaarden.html",
 ];
 
 function escapeXml(value) {

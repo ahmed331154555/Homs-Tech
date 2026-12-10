@@ -34,6 +34,8 @@ function createPaymentGatewayClients({
     if (!response.ok) {
       const error = new Error("Mollie kon de betaling niet verwerken.");
       error.statusCode = response.status;
+      // Mollie's own explanation (e.g. account not activated) for admins/logs.
+      error.detail = String(data.detail || data.title || "").slice(0, 300);
       throw error;
     }
     return data;

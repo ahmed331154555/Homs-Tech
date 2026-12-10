@@ -239,6 +239,19 @@
    if(type==='cart'&&countText){var badge=document.createElement('span');badge.className='homs-cart-badge';badge.textContent=countText;link.appendChild(badge)}
   }
   makeIcon(account,'account');makeIcon(cart,'cart');
+  /* One cart badge for every page, read from the stored cart (sum of quantities). */
+  function cartQty(){try{var a=JSON.parse(localStorage.getItem('homsTechCart')||'[]');return Array.isArray(a)?a.reduce(function(n,i){return n+Math.max(1,Number(i&&i.qty)||1)},0):0}catch(e){return 0}}
+  function syncCartBadge(){
+   var n=cartQty(),b=cart.querySelector('.homs-cart-badge');
+   if(!n){if(b)b.remove();return}
+   if(!b){b=document.createElement('span');b.className='homs-cart-badge';cart.appendChild(b)}
+   b.textContent=n>99?'99+':String(n);
+  }
+  syncCartBadge();
+  window.addEventListener('storage',function(e){if(!e.key||e.key==='homsTechCart')syncCartBadge()});
+  document.addEventListener('click',function(){setTimeout(syncCartBadge,250)},true);
+  document.addEventListener('visibilitychange',function(){if(!document.hidden)syncCartBadge()});
+  window.HomsSyncCartBadge=syncCartBadge;
  }else if(siteHeader){siteHeader.insertBefore(button,siteHeader.firstChild)}
  else{document.body.insertBefore(button,document.body.firstChild)}
  document.body.appendChild(backdrop);document.body.appendChild(drawer);
@@ -246,7 +259,7 @@
 // Shared footer renderer: one consistent, functional footer across the site.
 (function(){
  // Contact buttons first (one shared source), then the footer that reuses its request.
- ["/assets/homs-contact.js?v=20261125-c1","/assets/homs-site-footer.js?v=20261208-foot6"].forEach(function(src){
+ ["/assets/homs-contact.js?v=20261125-c1","/assets/homs-site-footer.js?v=20261210-foot7"].forEach(function(src){
   var script=document.createElement("script");
   script.src=src;
   script.async=false;

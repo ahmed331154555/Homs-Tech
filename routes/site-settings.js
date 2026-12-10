@@ -1,4 +1,5 @@
 "use strict";
+const { publicCompanyInfo } = require("../utils/company-info");
 
 const crypto = require("node:crypto");
 const { normalizePricesPage } = require("../utils/prices-page");
@@ -275,7 +276,8 @@ function registerSiteSettingsRoutes(app, deps) {
             data->'homepage'->'footer' AS footer,
             data->>'areas' AS areas,
             data->>'phone' AS phone,
-            data->>'whatsapp' AS whatsapp
+            data->>'whatsapp' AS whatsapp,
+            (SELECT data FROM invoice_settings WHERE id = 1) AS company
           FROM site_settings
           WHERE id = 1`,
           [],
@@ -285,8 +287,8 @@ function registerSiteSettingsRoutes(app, deps) {
           return res.status(404).json({ error: "Settings not found" });
         const row = result.rows[0];
         res.set("Cache-Control", "public, max-age=0, must-revalidate");
-        return res.json(
-          sanitizePublicSiteData({
+        return res.json({
+          ...sanitizePublicSiteData({
             homepage: {
               footer:
                 row.footer && typeof row.footer === "object" ? row.footer : {},
@@ -295,7 +297,8 @@ function registerSiteSettingsRoutes(app, deps) {
             phone: row.phone,
             whatsapp: row.whatsapp,
           }),
-        );
+          company: publicCompanyInfo(row.company),
+        });
       }
       if (view === "repair") {
         const result = await queryWithConnectionRetry(

@@ -280,7 +280,7 @@
       field("phone", "Telefoon (WhatsApp)", "tel", "tel", "06 12345678", 30) +
       field("email", "E-mail", "email", "email", "naam@voorbeeld.nl", 120) +
       '<label class="rw-field rw-wide"><span>Opmerking <em>(optioneel)</em></span><textarea data-field="notes" rows="3" maxlength="1000" placeholder="Bijv. scherm gebarsten na een val, touch werkt nog">' + esc(S.notes) + "</textarea></label></div>" +
-      '<label class="rw-consent"><input type="checkbox" data-field="consent"' + (S.consent ? " checked" : "") + '><span>Ik ga akkoord met de <a href="about.html" target="_blank" rel="noopener">voorwaarden</a> en het <a href="privacybeleid.html" target="_blank" rel="noopener">privacybeleid</a>.</span></label>' +
+      '<label class="rw-consent"><input type="checkbox" data-field="consent"' + (S.consent ? " checked" : "") + '><span>Ik ga akkoord met de <a href="voorwaarden.html#reparaties" target="_blank" rel="noopener">voorwaarden</a> en het <a href="privacybeleid.html" target="_blank" rel="noopener">privacybeleid</a>.</span></label>' +
       '<div class="rw-error" data-error role="alert"' + (S.error ? "" : " hidden") + ">" + esc(S.error) + "</div>" +
       '<div class="rw-actions"><button type="button" class="rw-back" data-back>Terug</button>' +
       '<button type="button" class="rw-primary rw-confirm" data-submit' + (S.sending ? " disabled" : "") + ">" + icon("check", 18) + (S.sending ? "Bezig met versturen…" : S.method === "home" ? "Afspraak bevestigen" : "Reparatie aanmelden") + "</button></div>" +
