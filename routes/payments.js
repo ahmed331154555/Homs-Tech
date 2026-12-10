@@ -214,6 +214,7 @@ function registerPaymentRoutes(
       console.error(
         "Mollie create payment error:",
         error.statusCode || error.message,
+        error.detail || "",
       );
       const status =
         error.statusCode === 401 || error.statusCode === 403 ? 503 : 500;
@@ -749,6 +750,42 @@ function registerPaymentRoutes(
       res.status(500).json({ error: "Betaling kon niet worden bijgewerkt." });
     }
   });
+
+  // Admin: check the Mollie connection and show Mollie's own reason on failure.
+  app.get(
+    "/api/admin/payments/mollie-test",
+    requirePermission("site.save"),
+    async (_req, res) => {
+      res.set("Cache-Control", "no-store");
+      try {
+        const key = String((await getMollieApiKey()) || "");
+        if (!key)
+          return res.json({
+            ok: false,
+            message: "Geen Mollie API-sleutel ingesteld.",
+          });
+        const mode = key.startsWith("test_") ? "test" : "live";
+        const data = await mollieRequest("/methods");
+        const methods = (data?._embedded?.methods || []).map((m) =>
+          String(m.description || m.id),
+        );
+        res.json({
+          ok: methods.length > 0,
+          mode,
+          methods,
+          message: methods.length
+            ? ""
+            : "Mollie gaf geen actieve betaalmethodes terug.",
+        });
+      } catch (error) {
+        res.json({
+          ok: false,
+          status: error.statusCode || 0,
+          message: error.detail || error.message || "Onbekende fout",
+        });
+      }
+    },
+  );
 
   app.get("/api/payment-methods/config", async (req, res) => {
     try {

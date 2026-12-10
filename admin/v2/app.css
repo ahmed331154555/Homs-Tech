@@ -639,3 +639,23 @@ textarea.rb-steps{min-height:0;padding:10px 14px;font-size:14px;line-height:1.5;
 
 /* Menus on phones: a bottom sheet, so nothing is cut off at the screen edge (LTR and RTL). */
 @media(max-width:700px){.menu-pop,.pd-pop{position:fixed!important;left:10px!important;right:10px!important;top:auto!important;bottom:10px!important;min-width:0!important;max-height:70vh;overflow:auto;z-index:400!important;box-shadow:0 -10px 40px #0f172a40!important;padding:8px!important}.menu-pop button,.pd-pop button{padding:13px 14px!important;font-size:15px!important;white-space:normal}}
+
+/* Bedrijfsgegevens */
+.co-grid{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:16px;align-items:start}
+.co-checks{display:flex;flex-direction:column;gap:8px}
+.co-progress{display:grid;grid-template-columns:auto 1fr;gap:4px 10px;align-items:baseline;margin-bottom:6px}
+.co-progress strong{font-size:22px}
+.co-progress span{color:var(--mut);font-size:13px}
+.co-progress i{grid-column:1/-1;height:8px;border-radius:99px;background:#e9eef5;overflow:hidden}
+.co-progress i b{display:block;height:100%;border-radius:99px;background:#16a34a;transition:width .2s}
+.co-check{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border:1px solid var(--line,#e3e9f1);border-radius:12px;background:#fff8ec}
+.co-check.ok{background:#f1fbf5}
+.co-check b{display:block;font-size:14px}
+.co-check small{display:block;color:var(--mut);font-size:12.5px;line-height:1.4;margin-top:2px}
+.co-dot{flex:0 0 20px;height:20px;border-radius:50%;border:2px solid #f59e0b;display:grid;place-items:center;color:#fff;margin-top:1px}
+.co-check.ok .co-dot{background:#16a34a;border-color:#16a34a}
+.co-mollie{display:flex;flex-direction:column;gap:10px;align-items:flex-start}
+.co-mollie-out{font-size:13.5px;line-height:1.45;color:var(--mut)}
+.co-mollie-out.ok{color:#15803d;font-weight:600}
+.co-mollie-out.bad{color:#b91c1c;font-weight:600}
+@media (max-width:900px){.co-grid{grid-template-columns:minmax(0,1fr)}}

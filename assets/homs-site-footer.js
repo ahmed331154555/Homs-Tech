@@ -52,13 +52,26 @@
   const groups = {
     about: [["Home","index.html"],["Over HOMS TECH","about.html"],["Contact","contact.html"]],
     services: [["Telefoons bekijken","devices.html"],["Telefoon repareren","repair.html"],["Uw toestel verkopen","uw-toestel-verkopen.html"],["Reparatieprijzen","prices.html"],["Reparatie volgen","reparatie-volgen.html"],["Klantbeoordelingen","reviews.html"]],
-    help: [["Garantie & voorwaarden","about.html"],["Privacybeleid","privacybeleid.html"],["Cookie-instellingen","#cookie-settings"]]
+    help: [["Algemene voorwaarden","voorwaarden.html"],["Garantie & retourneren","voorwaarden.html#garantie"],["Privacybeleid","privacybeleid.html"],["Cookie-instellingen","#cookie-settings"]]
   };
   const list = items => items.map(([label,url]) => '<li><a href="'+url+'"'+(url==="#cookie-settings"?' data-footer-cookie-settings':'')+'>'+esc(label)+'</a></li>').join("");
   /* Link groups are open on wide screens and fold away on phones. */
   const wide = () => window.matchMedia("(min-width:821px)").matches;
   function syncFolds(host) {
     host.querySelectorAll("details[data-fold]").forEach(d => { d.open = wide(); });
+  }
+  /* Company line (KvK, btw, address) from Admin › Bedrijfsgegevens; parts that are empty stay out. */
+  function legalLine(company) {
+    const c = company && typeof company === "object" ? company : {};
+    const name = clean(c.tradeName) || "HOMS TECH";
+    const place = [clean(c.postalCode), clean(c.city)].filter(Boolean).join(" ");
+    const address = [clean(c.address), place].filter(Boolean).join(", ");
+    const parts = ["© "+year+" "+name];
+    if (clean(c.kvkNumber)) parts.push("KvK "+clean(c.kvkNumber));
+    if (clean(c.vatId)) parts.push("Btw "+clean(c.vatId));
+    if (address && clean(c.kvkNumber)) parts.push(address);
+    if (parts.length === 1) parts.push("Refurbished · Reparatie · Service");
+    return parts.join(" · ");
   }
   function render(host, settings, site, reviewWidgets = []) {
     const description = clean(settings.description) || "Refurbished apparaten · Telefoonreparatie · Service";
@@ -81,10 +94,10 @@
           (tel?'<a class="hf-btn" href="tel:'+tel+'" aria-label="Bel ons" title="Bel ons">'+ICON_TEL+'</a>':'<a class="hf-btn" href="contact.html" aria-label="Contact" title="Contact">'+ICON_TEL+'</a>')+'</div></section>'+
         '<details data-fold><summary>Over ons</summary><ul>'+list(groups.about)+'</ul></details>'+
         '<details data-fold><summary>Onze diensten</summary><ul>'+list(groups.services)+'</ul></details>'+
-        '<details data-fold><summary>Service & contact</summary><ul>'+list(groups.help.slice(0,1))+contactLinks.map(([l,u])=>'<li><a href="'+esc(u)+'">'+esc(l)+'</a></li>').join("")+'</ul></details>'+
+        '<details data-fold><summary>Service & contact</summary><ul>'+list(groups.help.slice(0,2))+contactLinks.map(([l,u])=>'<li><a href="'+esc(u)+'">'+esc(l)+'</a></li>').join("")+'</ul></details>'+
       '</div>'+
-      '<div class="hf-bottom"><span>© '+year+' HOMS TECH · Refurbished · Reparatie · Service</span>'+
-        '<div class="hf-legal"><a href="privacybeleid.html">Privacybeleid</a><a href="#cookie-settings" data-footer-cookie-settings>Cookies</a></div></div>';
+      '<div class="hf-bottom"><span>'+esc(legalLine(site.company))+'</span>'+
+        '<div class="hf-legal"><a href="voorwaarden.html">Voorwaarden</a><a href="privacybeleid.html">Privacybeleid</a><a href="#cookie-settings" data-footer-cookie-settings>Cookies</a></div></div>';
     syncFolds(host);
     // Preserve existing review widget nodes across footer rebuilds.
     reviewWidgets.forEach(widget => host.appendChild(widget));

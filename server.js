@@ -26,6 +26,7 @@ const {
   registerAdminBuybackOrderRoutes,
 } = require("./routes/admin-buyback-orders");
 const { registerAdminInvoiceRoutes } = require("./routes/admin-invoices");
+const { registerCompanyRoutes } = require("./routes/company");
 const { registerAdminInventoryRoutes } = require("./routes/admin-inventory");
 const { registerAdminDiscountRoutes } = require("./routes/admin-discounts");
 const { registerAdminEmailRoutes } = require("./routes/admin-emails");
@@ -593,6 +594,8 @@ registerAdminInvoiceRoutes(app, {
   requirePermission,
   buildInvoicePdf,
 });
+
+registerCompanyRoutes(app, { pool, requirePermission });
 
 registerAdminInventoryRoutes(app, { pool, requirePermission });
 
