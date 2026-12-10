@@ -54,11 +54,19 @@ function registerPaymentRoutes(
     return result.rows[0]?.data?.mollie?.enabled === false;
   }
 
+  function looksLikeMollieKey(value) {
+    return /^(live|test)_[A-Za-z0-9]{20,}$/.test(String(value || "").trim());
+  }
+
   app.get("/api/mollie/config", async (req, res) => {
     res.set("Cache-Control", "no-store");
     try {
       res.json({
-        enabled: !!(await getMollieApiKey()) && !(await isMollieSwitchedOff()),
+        // Only offer iDEAL/Wero when the key is a real Mollie API key;
+        // a wrong value would let every checkout fail at the payment step.
+        enabled:
+          looksLikeMollieKey(await getMollieApiKey()) &&
+          !(await isMollieSwitchedOff()),
         provider: "Mollie",
       });
     } catch (error) {
@@ -763,6 +771,12 @@ function registerPaymentRoutes(
           return res.json({
             ok: false,
             message: "Geen Mollie API-sleutel ingesteld.",
+          });
+        if (!looksLikeMollieKey(key))
+          return res.json({
+            ok: false,
+            message:
+              "De opgeslagen sleutel is geen geldige Mollie API-sleutel. Plak de API-sleutel uit Mollie (begint met live_ of test_) bij Orderinstellingen. Tot die tijd wordt iDEAL / Wero niet getoond bij afrekenen.",
           });
         const mode = key.startsWith("test_") ? "test" : "live";
         const data = await mollieRequest("/methods");
