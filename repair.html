@@ -79,81 +79,6 @@
       .ht-header .ht-nav a{color:#334155!important;font-size:14px!important;font-weight:750!important;padding:9px 13px!important;border-radius:9px!important;white-space:nowrap!important}
       .ht-header .ht-nav a:hover,.ht-header .ht-nav a.active{background:#edf4ff!important;color:#2563eb!important}
 
-      /* Hero */
-      .repair-hero{
-        position:relative;
-        min-height:600px;
-        overflow:hidden;
-        color:#fff;
-        background:
-          linear-gradient(90deg,rgba(3,18,31,.97) 0%,rgba(3,18,31,.90) 42%,rgba(3,18,31,.34) 72%,rgba(3,18,31,.15) 100%),
-          linear-gradient(135deg,#102d42 0%,#173f57 55%,#0b2537 100%);
-      }
-      .repair-hero:after{
-        content:"";
-        position:absolute;inset:auto 0 0;
-        height:115px;
-        background:linear-gradient(to top,rgba(245,248,251,1),rgba(245,248,251,0));
-        pointer-events:none;
-      }
-      .hero-photo{
-        position:absolute;
-        inset:0 0 0 40%;
-        overflow:hidden;
-        background:#0a2234;
-      }
-      .hero-photo:after{
-        content:"";
-        position:absolute;
-        inset:0;
-        background:linear-gradient(
-          90deg,
-          rgba(3,18,31,.96) 0%,
-          rgba(3,18,31,.72) 18%,
-          rgba(3,18,31,.18) 55%,
-          rgba(3,18,31,.05) 100%
-        );
-        pointer-events:none;
-      }
-      .hero-photo img{
-        width:100%;
-        height:100%;
-        display:block;
-        object-fit:cover;
-        object-position:center;
-      }
-      .hero-photo img[src=""]{display:none}
-
-      .hero-inner{
-        position:relative;z-index:2;
-        max-width:1180px;margin:auto;padding:78px 18px 125px;
-        display:grid;grid-template-columns:1.05fr .95fr;align-items:center;
-      }
-      .eyebrow{
-        display:flex;align-items:center;gap:10px;
-        text-transform:uppercase;font-size:13px;font-weight:900;letter-spacing:.5px;
-        margin-bottom:22px;
-      }
-      .eyebrow i{display:block;width:42px;height:4px;border-radius:20px;background:var(--green)}
-      .hero-title{font-size:clamp(42px,5.1vw,72px);line-height:1.02;margin:0 0 20px;font-weight:900;letter-spacing:-2px}
-      .hero-title{color:#fff}
-      .hero-title span{color:#159eea}
-      .hero-sub{font-size:20px;max-width:570px;color:#d9e8f1;margin:0 0 27px}
-      .hero-checks{display:grid;gap:11px;margin-bottom:30px}
-      .hero-check{display:flex;align-items:center;gap:10px;font-weight:700;color:#f2f8fb}
-      .hero-check b{display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--green);color:#062116;font-size:14px}
-
-      .hero-actions{display:flex;gap:12px;flex-wrap:wrap}
-      .btn-main{
-        display:inline-flex;align-items:center;justify-content:center;gap:9px;
-        border:0;border-radius:14px;padding:14px 22px;font-weight:900;cursor:pointer;
-        transition:.2s;
-      }
-      .btn-green{background:var(--green);color:#042516;box-shadow:0 12px 25px rgba(25,214,107,.22)}
-      .btn-green:hover{background:var(--green2);transform:translateY(-2px)}
-      .btn-light{background:#fff;color:#12304a}
-      .btn-light:hover{background:#eef6fb}
-
       /* Main option cards */
       .wrap{max-width:1180px;margin:auto;padding:0 18px}
 
@@ -182,26 +107,12 @@
         .ht-header .ht-actions a:nth-child(1),.ht-header .ht-actions a:nth-child(2){display:none!important}
         .ht-header .ht-header-main{flex-wrap:wrap!important;padding:10px 0!important}
         .ht-header .ht-search{order:3!important;max-width:none!important;flex-basis:100%!important;margin:0 0 4px!important}
-        .hero-inner{grid-template-columns:1fr;padding-top:60px}
-        .hero-photo{inset:0;opacity:.62}
-        .hero-photo:after{
-          background:linear-gradient(
-            90deg,
-            rgba(3,18,31,.94) 0%,
-            rgba(3,18,31,.62) 55%,
-            rgba(3,18,31,.35) 100%
-          );
-        }
         .features{grid-template-columns:1fr 1fr}
         .feature:nth-child(2){border-right:0}
       }
       @media(max-width:600px){
         .ht-header .ht-brand img{width:138px!important}
         .ht-header .ht-nav a{font-size:12px!important;padding:8px 10px!important}
-        .repair-hero{min-height:650px}
-        .hero-inner{padding:52px 15px 120px}
-        .hero-title{font-size:42px}
-        .hero-sub{font-size:17px}
         .wrap{padding:0 14px}
         .section{padding:60px 0}
         .features{grid-template-columns:1fr;padding:22px}
@@ -239,150 +150,73 @@
         }
         .ht-header .ht-nav::-webkit-scrollbar { display: none; }
         .ht-header .ht-nav a { font-size: 12px !important; padding: 8px 10px !important; }
-        .repair-hero { min-height: 0 !important; }
-        .hero-inner { padding: 38px 18px 56px !important; }
-        .eyebrow { font-size: 11px !important; letter-spacing: .35px !important; margin-bottom: 18px !important; }
-        .hero-title {
-          font-size: clamp(33px, 8.8vw, 39px) !important;
-          line-height: 1.08 !important;
-          letter-spacing: -1.1px !important;
-          margin-bottom: 16px !important;
-          overflow-wrap: anywhere;
-        }
-        .hero-sub { font-size: 16px !important; line-height: 1.55 !important; margin-bottom: 22px !important; }
-        .hero-checks { gap: 10px !important; margin-bottom: 24px !important; }
-        .hero-check { align-items: flex-start !important; font-size: 14px !important; line-height: 1.4 !important; }
-        .hero-check b { flex: 0 0 22px !important; margin-top: 1px !important; }
-        .hero-actions { gap: 10px !important; }
-        .hero-actions a, .hero-actions button { width: 100% !important; justify-content: center !important; }
         .section { padding: 44px 0 !important; }
         .section-head h2 { font-size: clamp(26px, 7vw, 30px) !important; line-height: 1.15 !important; }
       }
 
 
-      /* HOMS TECH repair page — consolidated layout */
-      .repair-hero{
-        position:relative!important;
-        width:100%!important;
-        min-height:650px!important;
-        overflow:hidden!important;
+      /* Repair hero (design B): light intro, photo card with badges, booking card below. */
+      .rh{background:none;padding:40px 0 28px}
+      .rh-wrap{max-width:1180px;margin:0 auto;padding:0 18px;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:44px;align-items:center}
+      .rh-eyebrow{display:inline-flex;align-items:center;gap:7px;padding:7px 12px;border-radius:999px;background:#e8f3fd;color:#1366c9;font-size:12.5px;font-weight:700;line-height:1}
+      .rh-eyebrow svg{flex:none}
+      .rh-title{margin:16px 0 12px;font-size:clamp(30px,4.4vw,54px);line-height:1.06;font-weight:850;color:#0f2540;text-wrap:balance}
+      .rh-title .rh-accent{color:#1683f8}
+      .rh-sub{margin:0;max-width:540px;font-size:17px;line-height:1.55;color:#52647a}
+      .rh-checks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 18px;margin:22px 0 0;padding:0;list-style:none}
+      .rh-check{display:flex;align-items:flex-start;gap:9px;font-size:14.5px;font-weight:600;line-height:1.35;color:#1f3550}
+      .rh-check:before{content:"";flex:0 0 20px;height:20px;border-radius:50%;background:#e7f7ee url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2312a150' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 12 4 4 8-8'/%3E%3C/svg%3E") center/12px no-repeat}
+      .rh-actions{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:26px}
+      .rh-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:50px;padding:0 20px;border:0;border-radius:14px;font-size:15px;font-weight:700;cursor:pointer;text-decoration:none;transition:background .15s,transform .15s,box-shadow .15s}
+      .rh .rh-btn{min-height:50px!important;padding:0 20px!important;font-size:15px!important;font-weight:700!important;line-height:1.2!important;border-radius:14px!important}
+      .rh-btn:hover{transform:translateY(-1px)}
+      .rh-btn:focus-visible{outline:3px solid rgba(22,131,248,.4);outline-offset:2px}
+      .rh-btn.primary{background:#1683f8;color:#fff;box-shadow:0 10px 24px rgba(22,131,248,.25)}
+      .rh-btn.primary:hover{background:#0b6fde}
+      .rh-btn.ghost{background:#fff;color:#0f2540;border:1.5px solid #dbe4ee}
+      .rh-btn.ghost:hover{border-color:#b9cde3}
+      .rh-wa{display:inline-flex;align-items:center;gap:8px;padding:0 6px;min-height:50px;font-size:14.5px;font-weight:700;color:#128c4a;text-decoration:none}
+      .rh-wa:hover{color:#0d6e3a}
+      .rh-wa[hidden]{display:none}
+      .rh-photo{position:relative;margin:0;border-radius:26px;overflow:hidden;aspect-ratio:16/12;background:#dfe8f1;box-shadow:0 22px 48px rgba(15,37,64,.16)}
+      .rh-photo img{display:block;width:100%;height:100%;object-fit:cover;object-position:62% 45%}
+      .rh-photo img[src=""]{visibility:hidden}
+      .rh-badge{position:absolute;display:inline-flex;align-items:center;gap:7px;padding:9px 12px;border-radius:13px;background:#fff;color:#0f2540;font-size:13px;font-weight:700;line-height:1;box-shadow:0 10px 24px rgba(7,29,45,.18)}
+      .rh-badge[hidden]{display:none}
+      .rh-badge.tl{right:14px;top:14px}
+      .rh-badge.bl{left:14px;bottom:14px}
+      .rh-badge .rh-stars{color:#f5a400;letter-spacing:1px}
+      .rh-badge small{font-size:12px;font-weight:600;color:#5e6f86}
+      #reparatie-boeken.rw{margin-top:8px}
+      .rw .rw-search-box{background:#f2f5f9;border:1.5px solid transparent;border-radius:14px;transition:background .15s,border-color .15s}
+      .rw .rw-search-box:focus-within{background:#fff}
+      .rw .rw-search input{height:54px;border:0;background:transparent}
+      .rw .rw-search>button{height:57px;border-radius:14px;background:#1683f8;box-shadow:0 10px 22px rgba(22,131,248,.22)}
+      .rw .rw-search>button:hover{background:#0b6fde}
+      .rw-seg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;max-width:460px;margin-top:18px}
+      .rw-seg button{display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 12px;border:1.5px solid #dfe7f0;border-radius:13px;background:#fff;color:#1f3550;font-size:14.5px;font-weight:700;cursor:pointer;transition:border-color .15s,background .15s,color .15s}
+      .rw-seg button[aria-pressed="true"]{border-color:#1683f8;background:#f1f7ff;color:#0b63ce}
+      .rw-seg button:focus-visible{outline:3px solid rgba(22,131,248,.35);outline-offset:2px}
+      @media (max-width:900px){
+        .rh{padding:24px 0 18px}
+        .rh-wrap{grid-template-columns:minmax(0,1fr);gap:20px}
+        .rh-photo{aspect-ratio:16/10;border-radius:22px}
       }
-      .hero-photo{
-        position:absolute!important;
-        inset:0 0 0 27%!important;
-        width:auto!important;
-        overflow:hidden!important;
+      @media (max-width:600px){
+        .rh-wrap{padding:0 16px}
+        .rh-title{margin:12px 0 8px;font-size:clamp(29px,8.2vw,36px)}
+        .rh-sub{font-size:15px}
+        .rh-checks{gap:8px 12px;margin-top:16px}
+        .rh-check{font-size:13px}
+        .rh-actions{margin-top:16px}
+        .rh-actions .rh-btn{display:none}
+        .rh-wa{min-height:0;padding:0;font-size:14px}
+        .rh-badge{padding:8px 10px;font-size:12px}
+        .rh-badge.tl{right:10px;top:10px}
+        .rh-badge.bl{left:10px;bottom:10px}
+        .rw-seg{max-width:none;margin-top:14px}
       }
-      .hero-photo img{
-        width:100%!important;
-        height:100%!important;
-        object-fit:cover!important;
-        object-position:center 48%!important;
-        transform:none!important;
-      }
-      .hero-photo:after{
-        background:linear-gradient(90deg,
-          rgba(3,18,31,.99) 0%,
-          rgba(3,18,31,.90) 18%,
-          rgba(3,18,31,.52) 48%,
-          rgba(3,18,31,.12) 100%)!important;
-      }
-      .hero-inner{
-        box-sizing:border-box!important;
-        width:100%!important;
-        max-width:1320px!important;
-        min-height:650px!important;
-        margin:0 auto!important;
-        grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;
-        align-items:center!important;
-        gap:28px!important;
-        padding:76px 28px 112px!important;
-      }
-      .hero-inner>div{
-        max-width:650px!important;
-        min-width:0!important;
-      }
-      .hero-title{
-        max-width:650px!important;
-        text-wrap:balance!important;
-      }
-      .hero-sub{max-width:570px!important}
-      .hero-actions{
-        display:flex!important;
-        flex-wrap:wrap!important;
-        align-items:center!important;
-        gap:10px!important;
-      }
-      .hero-actions .btn-main{
-        display:inline-flex!important;
-        width:auto!important;
-        min-width:0!important;
-        min-height:50px!important;
-        align-items:center!important;
-        justify-content:center!important;
-        padding:12px 18px!important;
-        border-radius:12px!important;
-        font-size:14px!important;
-        line-height:1.25!important;
-        text-align:center!important;
-        text-decoration:none!important;
-        white-space:nowrap!important;
-      }
-      .hero-actions .btn-whatsapp{
-        background:#25d366!important;
-        color:#062d18!important;
-        box-shadow:0 8px 22px rgba(37,211,102,.22)!important;
-      }
-      .hero-actions .btn-whatsapp:hover{
-        background:#1fbd5b!important;
-        transform:translateY(-1px);
-      }
-      .hero-actions .btn-whatsapp[hidden]{display:none!important}
-      .section{
-        padding-top:64px!important;
-        padding-bottom:64px!important;
-      }
-      @media(max-width:900px){
-        .repair-hero{min-height:0!important}
-        .hero-photo{inset:0!important;opacity:.62!important}
-        .hero-photo:after{
-          background:linear-gradient(90deg,rgba(3,18,31,.96),rgba(3,18,31,.55))!important;
-        }
-        .hero-inner{
-          min-height:0!important;
-          max-width:100%!important;
-          grid-template-columns:minmax(0,1fr)!important;
-          gap:0!important;
-          padding:58px 22px 108px!important;
-        }
-        .hero-inner>div{max-width:720px!important}
-      }
-      @media(max-width:600px){
-        .hero-photo{inset:0!important;opacity:.55!important}
-        .hero-photo img{object-position:62% center!important}
-        .hero-inner{padding:40px 16px 78px!important}
-        .hero-title{
-          font-size:clamp(34px,9vw,42px)!important;
-          line-height:1.08!important;
-          letter-spacing:-1.2px!important;
-        }
-        .hero-sub{font-size:16px!important}
-        .hero-actions{
-          display:grid!important;
-          grid-template-columns:repeat(2,minmax(0,1fr))!important;
-          gap:9px!important;
-        }
-        .hero-actions .btn-main{
-          width:100%!important;
-          min-width:0!important;
-          min-height:48px!important;
-          padding:10px 8px!important;
-          font-size:13px!important;
-          white-space:normal!important;
-        }
-        .hero-actions .btn-green{grid-column:1/-1!important}
-        .section{padding:48px 0!important}
-      }
+
       /* Promo strip under the booking wizard: round photos, one line, one link. */
       .rp-promo{max-width:1180px;margin:22px auto 6px;padding:0 18px}
       .rp-promo-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
@@ -418,7 +252,7 @@
 <script>window.__repairReq=fetch("/api/site?view=repair",{headers:{Accept:"application/json"},credentials:"same-origin"}).catch(function(){return null});</script>
     <style id="repair-polish-2026-12">
       /* Headings: no squeezed letters, words stay apart (also on phones). */
-      html body h1,html body h2,html body h3,html body .hero-title{letter-spacing:-.01em!important;word-spacing:.04em}
+      html body h1,html body h2,html body h3,html body .rh-title{letter-spacing:-.01em!important;word-spacing:.04em}
       .rp-ico{display:block}
       .ficon{color:#1673d4}
       .ficon{color:#58c7ff}
@@ -475,54 +309,27 @@
     </header>
 
     <main>
-      <section class="repair-hero">
-        <!-- Upload the real van image to assets/repair-van-hero.webp -->
-        <div class="hero-photo" aria-hidden="true">
-          <img
-            id="repairHeroImage"
-            src="assets/repair-van-hero.webp"
-            alt=""
-            loading="eager"
-            fetchpriority="high"
-          />
-        </div>
-
-        <div class="hero-inner">
-          <div>
-            <div class="eyebrow">
-              <i></i
-              ><span id="repairHeroEyebrow"
-                >Snel / Betrouwbaar / Professioneel</span
-              >
-            </div>
-            <h1 class="hero-title">
+      <section class="rh" aria-labelledby="repairHeroHeading">
+        <div class="rh-wrap">
+          <div class="rh-text">
+            <span class="rh-eyebrow">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7l1-8Z"/></svg>
+              <span id="repairHeroEyebrow">Snel / Betrouwbaar / Professioneel</span>
+            </span>
+            <h1 class="rh-title" id="repairHeroHeading">
               <span id="repairHeroTitle">Uw telefoon kapot?</span><br />Wij
-              lossen het <span id="repairHeroAccent">voor u op.</span>
+              lossen het <span class="rh-accent" id="repairHeroAccent">voor u op.</span>
             </h1>
-            <p class="hero-sub" id="repairHeroSubtitle">
+            <p class="rh-sub" id="repairHeroSubtitle">
               Kies de reparatieservice die bij u past. Aan huis of stuur uw
               toestel veilig naar HOMS TECH.
             </p>
-
-            <div class="hero-checks" id="repairHeroChecks"></div>
-
-            <div class="hero-actions">
-              <button
-                class="btn-main btn-green"
-                type="button"
-                onclick="openRepair('home')"
-              >
-                Afspraak aan huis maken →
-              </button>
-              <button
-                class="btn-main btn-light"
-                type="button"
-                onclick="openRepair('send')"
-              >
-                Toestel opsturen
-              </button>
+            <ul class="rh-checks" id="repairHeroChecks"></ul>
+            <div class="rh-actions">
+              <button class="rh-btn primary" type="button" onclick="openRepair('home')">Afspraak aan huis →</button>
+              <button class="rh-btn ghost" type="button" onclick="openRepair('send')">Toestel opsturen</button>
               <a
-                class="btn-main btn-whatsapp"
+                class="rh-wa"
                 id="repairWhatsAppButton"
                 data-wa
                 data-wa-text="Hallo, ik wil graag informatie over een telefoonreparatie bij HOMS TECH."
@@ -530,10 +337,30 @@
                 target="_blank"
                 rel="noopener noreferrer"
               >
-                <svg class="wa-logo" viewBox="0 0 32 32" width="20" height="20" aria-hidden="true" focusable="false"><path fill="currentColor" d="M16.04 3C9.4 3 4.02 8.37 4.02 15c0 2.12.55 4.19 1.6 6.01L4 28l7.17-1.88A12 12 0 0 0 16.04 27C22.67 27 28.05 21.63 28.05 15S22.67 3 16.04 3Zm0 21.98c-1.8 0-3.56-.48-5.1-1.4l-.37-.22-4.25 1.11 1.14-4.14-.24-.38A9.94 9.94 0 0 1 6.05 15c0-5.5 4.49-9.98 9.99-9.98S26.03 9.5 26.03 15s-4.49 9.98-9.99 9.98Zm5.48-7.47c-.3-.15-1.78-.88-2.05-.98-.28-.1-.48-.15-.68.15-.2.3-.78.98-.95 1.18-.18.2-.35.22-.65.08-.3-.15-1.27-.47-2.42-1.5-.9-.8-1.5-1.78-1.67-2.08-.18-.3-.02-.46.13-.6.13-.13.3-.35.45-.52.15-.18.2-.3.3-.5.1-.2.05-.38-.02-.53-.08-.15-.68-1.63-.93-2.23-.24-.58-.49-.5-.68-.51h-.58c-.2 0-.53.08-.8.38-.28.3-1.05 1.03-1.05 2.5s1.08 2.9 1.23 3.1c.15.2 2.12 3.23 5.13 4.53.72.31 1.28.5 1.71.64.72.23 1.38.2 1.9.12.58-.09 1.78-.73 2.03-1.43.25-.7.25-1.3.18-1.43-.08-.13-.28-.2-.58-.35Z"/></svg> WhatsApp
+                <svg class="wa-logo" viewBox="0 0 32 32" width="20" height="20" aria-hidden="true" focusable="false"><path fill="currentColor" d="M16.04 3C9.4 3 4.02 8.37 4.02 15c0 2.12.55 4.19 1.6 6.01L4 28l7.17-1.88A12 12 0 0 0 16.04 27C22.67 27 28.05 21.63 28.05 15S22.67 3 16.04 3Zm0 21.98c-1.8 0-3.56-.48-5.1-1.4l-.37-.22-4.25 1.11 1.14-4.14-.24-.38A9.94 9.94 0 0 1 6.05 15c0-5.5 4.49-9.98 9.99-9.98S26.03 9.5 26.03 15s-4.49 9.98-9.99 9.98Zm5.48-7.47c-.3-.15-1.78-.88-2.05-.98-.28-.1-.48-.15-.68.15-.2.3-.78.98-.95 1.18-.18.2-.35.22-.65.08-.3-.15-1.27-.47-2.42-1.5-.9-.8-1.5-1.78-1.67-2.08-.18-.3-.02-.46.13-.6.13-.13.3-.35.45-.52.15-.18.2-.3.3-.5.1-.2.05-.38-.02-.53-.08-.15-.68-1.63-.93-2.23-.24-.58-.49-.5-.68-.51h-.58c-.2 0-.53.08-.8.38-.28.3-1.05 1.03-1.05 2.5s1.08 2.9 1.23 3.1c.15.2 2.12 3.23 5.13 4.53.72.31 1.28.5 1.71.64.72.23 1.38.2 1.9.12.58-.09 1.78-.73 2.03-1.43.25-.7.25-1.3.18-1.43-.08-.13-.28-.2-.58-.35Z"/></svg> Vragen? WhatsApp ons
               </a>
             </div>
           </div>
+          <figure class="rh-photo">
+            <img
+              id="repairHeroImage"
+              src="assets/repair-van-hero.webp"
+              alt="HOMS TECH reparatiebus"
+              loading="eager"
+              fetchpriority="high"
+              width="1200"
+              height="900"
+            />
+            <span class="rh-badge tl">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#1683f8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 5 6v5c0 4.5 3 8.3 7 10 4-1.7 7-5.5 7-10V6l-7-3Z"/><path d="m9 12 2 2 4-4"/></svg>
+              1 jaar garantie
+            </span>
+            <span class="rh-badge bl" id="repairHeroRating" hidden>
+              <span class="rh-stars" aria-hidden="true">★</span>
+              <span id="repairHeroAvg"></span>
+              <small id="repairHeroCount"></small>
+            </span>
+          </figure>
         </div>
       </section>
 
@@ -544,6 +371,10 @@
             <span class="rw-kicker">Reparatie boeken</span>
             <h2 id="rwTitle">Wat mag er gerepareerd worden?</h2>
             <p>Typ je toestel en wat er mis is. Je ziet direct de prijs en de eerste vrije tijd.</p>
+            <div class="rw-seg" role="group" aria-label="Hoe wil je repareren?">
+              <button type="button" data-rh-method="home" aria-pressed="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 11 9-7 9 7"/><path d="M5 10v10h14V10"/></svg>Aan huis</button>
+              <button type="button" data-rh-method="send" aria-pressed="false"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 8 12 3 3 8v8l9 5 9-5V8Z"/><path d="m3 8 9 5 9-5M12 13v8"/></svg>Opsturen</button>
+            </div>
           </div>
           <form class="rw-search" data-search role="search" autocomplete="off">
             <div class="rw-search-box">
@@ -693,7 +524,7 @@
               document.getElementById("repairHeroSubtitle").textContent=p.hero.subtitle;
               const heroImg=document.getElementById("repairHeroImage");
               if(heroImg) heroImg.src=p.hero.image||"assets/repair-van-hero.webp";
-              document.getElementById("repairHeroChecks").innerHTML=p.hero.checks.map(x=>`<div class="hero-check"><b>✓</b>${esc(x)}</div>`).join("");
+              document.getElementById("repairHeroChecks").innerHTML=p.hero.checks.map(x=>`<li class="rh-check">${esc(x)}</li>`).join("");
 
               /* Compact promo: round photo, title, one line, link into the booking wizard. */
               const promo=p.options.slice(0,2).map((o)=>{
@@ -778,7 +609,24 @@
             }
 
             /* Hero buttons and the promo strip open the booking wizard below the hero. */
+            function syncMethod(method){
+              document.querySelectorAll("[data-rh-method]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.rhMethod===method)));
+            }
+            document.querySelectorAll("[data-rh-method]").forEach(b=>b.addEventListener("click",()=>{
+              syncMethod(b.dataset.rhMethod);
+              window.RepairWizard?.setMethod?.(b.dataset.rhMethod);
+            }));
+            document.addEventListener("click",e=>{const m=e.target.closest&&e.target.closest(".rw-method[data-method]");if(m)syncMethod(m.dataset.method);});
+            fetch("/api/reviews",{headers:{Accept:"application/json"}}).then(r=>r.ok?r.json():null).then(d=>{
+              const sum=d&&d.summary||{},count=Number(sum.count)||0,avg=Number(sum.average)||0;
+              if(!count||!avg)return;
+              document.getElementById("repairHeroAvg").textContent=avg.toFixed(1).replace(".",",");
+              document.getElementById("repairHeroCount").textContent="· "+count+(count===1?" review":" reviews");
+              document.getElementById("repairHeroRating").hidden=false;
+            }).catch(()=>{});
+
             function openRepair(method="home"){
+              syncMethod(method);
               const open = ()=>window.RepairWizard?.open({method});
               if(window.RepairWizard) open(); else window.addEventListener("load", open, {once:true});
             }
@@ -787,7 +635,7 @@
     </script>
 
     <script src="assets/repair-search.js?v=20261205-rw1"></script>
-    <script src="assets/repair-wizard.js?v=20261206-q2"></script>
+    <script src="assets/repair-wizard.js?v=20261210-rh1"></script>
     <script src="assets/homs-global-nav.js?v=20261208-srchA4"></script>
     <script src="assets/homs-ai-chat.js?v=20261206-chatb" defer></script>
   <script src="assets/homs-promos.js?v=20261206-p1" defer></script>
