@@ -12,7 +12,7 @@ const DEFAULT_HOME_HERO = Object.freeze({
   kicker: "",
   titleTop: "Reparatie, refurbished",
   titleBottom: "en verkoop van telefoons",
-  text: "Professionele telefoonreparatie, refurbished iPhones, oude telefoons verkopen en eenvoudig je toestel naar ons opsturen.",
+  text: "Professionele telefoonreparatie, refurbished iPhones, oude telefoons verkopen en eenvoudig uw toestel naar ons opsturen.",
   button1Text: "Bekijk onze apparaten →",
   button1Link: "devices.html",
   button2Text: "Reparatie aanvragen →",

@@ -229,17 +229,17 @@
       return '<button type="button" class="rw-brand' + (S.brand === b && S.modelId !== "overig" ? " on" : "") + '" data-brand="' + esc(b) + '" aria-pressed="' + (S.brand === b) + '">' + esc(b) + "</button>";
     }).join("") + '<button type="button" class="rw-brand' + (S.modelId === "overig" ? " on" : "") + '" data-brand="__other">Ander merk</button></div>';
     if (S.modelId === "overig") {
-      html += '<label class="rw-field"><span>Welk toestel heb je?</span><input type="text" data-field="customDevice" maxlength="80" placeholder="Bijv. Xiaomi Redmi Note 12" value="' + esc(S.customDevice) + '" autocomplete="off"></label>' +
-        '<p class="rw-hint">Voor dit toestel maken we na de diagnose een prijsvoorstel. Je betaalt niets zonder akkoord.</p>';
+      html += '<label class="rw-field"><span>Welk toestel heeft u?</span><input type="text" data-field="customDevice" maxlength="80" placeholder="Bijv. Xiaomi Redmi Note 12" value="' + esc(S.customDevice) + '" autocomplete="off"></label>' +
+        '<p class="rw-hint">Voor dit toestel maken we na de diagnose een prijsvoorstel. U betaalt niets zonder akkoord.</p>';
     } else {
-      html += '<div class="rw-filter">' + icon("search", 18) + '<input type="search" data-field="modelFilter" placeholder="Zoek je model" aria-label="Zoek je model" value="' + esc(S.modelFilter) + '"></div>';
+      html += '<div class="rw-filter">' + icon("search", 18) + '<input type="search" data-field="modelFilter" placeholder="Zoek uw model" aria-label="Zoek uw model" value="' + esc(S.modelFilter) + '"></div>';
       html += '<div class="rw-models">' + (list.length ? list.map(function (m) {
         return '<button type="button" class="rw-model rw-model-card' + (S.modelId === m.id ? " on" : "") + '" data-model="' + esc(m.id) + '" aria-pressed="' + (S.modelId === m.id) + '"><span class="rw-model-ph' + (modelImage(m) ? "" : " empty") + '">' + modelThumb(m, 120) + '</span><span class="rw-model-name">' + esc(m.name) + "</span></button>";
-      }).join("") : '<p class="rw-empty">Geen model gevonden. Kies <b>Ander merk</b> en typ je toestel.</p>') + "</div>";
+      }).join("") : '<p class="rw-empty">Geen model gevonden. Kies <b>Ander merk</b> en typ uw toestel.</p>') + "</div>";
     }
     html += actions(1);
     var m = model();
-    return card(1, "Kies je toestel", m ? esc(m.name) : "", html);
+    return card(1, "Kies uw toestel", m ? esc(m.name) : "", html);
   }
 
   function step2() {
@@ -260,7 +260,7 @@
         '<span class="rw-repair-text"><b>' + esc(r.name) + "</b>" + (r.description ? '<small class="rw-desc">' + esc(r.description) + "</small>" : "") + "<small>" + (p && p.minutes ? icon("clock", 13) + " ca. " + minutesLabel(p.minutes) : "Duur na diagnose") + "</small></span>" +
         '<span class="rw-price">' + (price === null ? '<small>Prijs op aanvraag</small>' : on && both ? "<small>" + esc(optionName(r.id, q)) + "</small>" + euro(price) : (both ? "<small>vanaf</small>" : "") + euro(price)) + "</span>" +
         '<span class="rw-check">' + icon("check", 16) + "</span></button>" +
-        (on && both ? '<div class="rw-quality rw-qcards" role="radiogroup" aria-label="Kies je kwaliteit voor ' + esc(r.name) + '"><p class="rw-quality-label">Kies je kwaliteit</p><div class="rw-qgrid">' + choices.map(function (ql) {
+        (on && both ? '<div class="rw-quality rw-qcards" role="radiogroup" aria-label="Kies uw kwaliteit voor ' + esc(r.name) + '"><p class="rw-quality-label">Kies uw kwaliteit</p><div class="rw-qgrid">' + choices.map(function (ql) {
           return '<button type="button" role="radio" aria-checked="' + (q === ql.id) + '" class="rw-qcard' + (q === ql.id ? " on" : "") + '" data-quality="' + ql.id + '" data-for="' + r.id + '">' +
             '<span class="rw-qhead"><span class="rw-radio" aria-hidden="true"></span><b>' + esc(ql.name) + "</b></span>" +
             (ql.badge ? '<span class="rw-qbadge ' + badgeTone(ql) + '">' + esc(ql.badge) + "</span>" : "") +
@@ -270,7 +270,7 @@
         "</div>";
     }).join("") + "</div>";
     html += '<button type="button" class="rw-diagnose' + (S.diagnose ? " on" : "") + '" data-diagnose aria-pressed="' + S.diagnose + '">' +
-      '<span class="rw-ico">' + icon("help", 22) + '</span><span class="rw-repair-text"><b>Weet je niet wat er kapot is?</b><small>Kies diagnose. We bekijken je toestel en laten eerst weten wat de reparatie kost.</small></span><span class="rw-price"><small>Prijs na</small>diagnose</span><span class="rw-check">' + icon("check", 16) + "</span></button>";
+      '<span class="rw-ico">' + icon("help", 22) + '</span><span class="rw-repair-text"><b>Weet u niet wat er kapot is?</b><small>Kies diagnose. We bekijken uw toestel en laten eerst weten wat de reparatie kost.</small></span><span class="rw-price"><small>Prijs na</small>diagnose</span><span class="rw-check">' + icon("check", 16) + "</span></button>";
     html += actions(2);
     var q = quote();
     return card(2, "Wat moet er gebeuren?", q.items.map(function (i) { return esc(i.name); }).join(", "), html);
@@ -278,8 +278,8 @@
 
   function step3() {
     var html = '<div class="rw-methods">' +
-      method("home", "home", "Aan huis", "Onze monteur komt bij je thuis of op je werk.") +
-      method("send", "box", "Opsturen", "Stuur je toestel op. Je krijgt per e-mail een verzendinstructie.") + "</div>";
+      method("home", "home", "Aan huis", "Onze monteur komt bij u thuis of op uw werk.") +
+      method("send", "box", "Opsturen", "Stuur uw toestel op. U krijgt per e-mail een verzendinstructie.") + "</div>";
     html += '<div class="rw-address">' +
       '<label class="rw-field"><span>Postcode</span><input type="text" data-field="postcode" inputmode="text" autocomplete="postal-code" maxlength="7" placeholder="1234 AB" value="' + esc(S.postcode) + '"></label>' +
       '<label class="rw-field"><span>Huisnummer</span><input type="text" data-field="houseNumber" autocomplete="address-line2" maxlength="10" placeholder="12 A" value="' + esc(S.houseNumber) + '"></label>' +
@@ -289,7 +289,7 @@
       '<label class="rw-field"><span>Plaats</span><input type="text" data-field="city" autocomplete="address-level2" maxlength="80" value="' + esc(S.city) + '"></label></div>' +
       '<div class="rw-address-state" data-address-state aria-live="polite"></div>';
     if (S.method === "home") html += '<div class="rw-slots" data-slots></div>';
-    else html += '<ol class="rw-send-steps"><li><b>Verzendadres</b> Na je aanmelding zie je direct waar je je toestel naartoe stuurt. Je krijgt het ook per e-mail.</li><li><b>Opsturen</b> Je verstuurt het pakket zelf met track & trace. De verzendkosten zijn voor eigen rekening.</li><li><b>Reparatie</b> We laten weten wanneer je toestel binnen is en wanneer het klaar is.</li><li><b>Terug naar jou</b> We sturen je toestel terug naar dit adres.</li></ol>';
+    else html += '<ol class="rw-send-steps"><li><b>Verzendadres</b> Na uw aanmelding ziet u direct waar u uw toestel naartoe stuurt. U krijgt het ook per e-mail.</li><li><b>Opsturen</b> U verstuurt het pakket zelf met track & trace. De verzendkosten zijn voor eigen rekening.</li><li><b>Reparatie</b> We laten weten wanneer uw toestel binnen is en wanneer het klaar is.</li><li><b>Terug naar u</b> We sturen uw toestel terug naar dit adres.</li></ol>';
     html += actions(3);
     var sum = S.method === "home" ? (S.date ? "Aan huis · " + dayLabel(S.date) + ", " + S.time.slice(0, 5) : "Aan huis") : "Opsturen";
     return card(3, "Waar en wanneer", esc(sum), html);
@@ -309,8 +309,8 @@
       '<div class="rw-error" data-error role="alert"' + (S.error ? "" : " hidden") + ">" + esc(S.error) + "</div>" +
       '<div class="rw-actions"><button type="button" class="rw-back" data-back>Terug</button>' +
       '<button type="button" class="rw-primary rw-confirm" data-submit' + (S.sending ? " disabled" : "") + ">" + icon("check", 18) + (S.sending ? "Bezig met versturen…" : S.method === "home" ? "Afspraak bevestigen" : "Reparatie aanmelden") + "</button></div>" +
-      '<p class="rw-hint rw-center">Je ontvangt direct een bevestiging per e-mail met je ordernummer.</p>';
-    return card(4, "Je gegevens", "", html);
+      '<p class="rw-hint rw-center">U ontvangt direct een bevestiging per e-mail met uw ordernummer.</p>';
+    return card(4, "Uw gegevens", "", html);
   }
   function field(name, label, type, auto, ph, max) {
     return '<label class="rw-field"><span>' + label + '</span><input type="' + type + '" data-field="' + name + '" autocomplete="' + auto + '" maxlength="' + max + '" placeholder="' + ph + '" value="' + esc(S[name]) + '"></label>';
@@ -329,17 +329,17 @@
     }).join("") : '<div class="rw-sum-row"><span>Reparatie</span><b>—</b></div>';
     if (S.step >= 3 || S.date) rows += '<div class="rw-sum-row"><span>' + (S.method === "home" ? "Afspraak" : "Methode") + "</span><b>" + (S.method === "home" ? (S.date ? esc(dayLabel(S.date) + ", " + S.time.slice(0, 5)) : "Aan huis") : "Opsturen") + "</b></div>";
     var total = q.diagnose ? "Na diagnose" : q.items.length ? (q.complete ? euro(q.total) : q.total ? "vanaf " + euro(q.total) : "Op aanvraag") : "—";
-    return '<aside class="rw-summary" aria-label="Jouw reparatie"><h3>Jouw reparatie</h3>' + rows +
+    return '<aside class="rw-summary" aria-label="Uw reparatie"><h3>Uw reparatie</h3>' + rows +
       '<div class="rw-total"><span>Totaal</span><b>' + total + "</b></div>" +
       (q.minutes ? '<p class="rw-hint">' + icon("clock", 14) + " Reparatietijd ca. " + minutesLabel(q.minutes) + "</p>" : "") +
-      '<ul class="rw-usps"><li>' + icon("check", 15) + "Prijs vooraf duidelijk</li><li>" + icon("check", 15) + "Originele en hoogwaardige onderdelen</li><li>" + icon("check", 15) + "Status volgen met je ordernummer</li></ul></aside>";
+      '<ul class="rw-usps"><li>' + icon("check", 15) + "Prijs vooraf duidelijk</li><li>" + icon("check", 15) + "Originele en hoogwaardige onderdelen</li><li>" + icon("check", 15) + "Status volgen met uw ordernummer</li></ul></aside>";
   }
 
   function mobileBar() {
     if (S.step > 3) return "";
     var q = quote();
     var total = q.diagnose ? "Na diagnose" : q.items.length ? (q.complete ? euro(q.total) : "Op aanvraag") : "";
-    var titles = ["Kies je toestel", "Wat moet er gebeuren?", "Waar en wanneer"];
+    var titles = ["Kies uw toestel", "Wat moet er gebeuren?", "Waar en wanneer"];
     return '<div class="rw-bar"><div><small>Stap ' + S.step + " van 4" + (model() ? " · " + esc(model().name) : "") + "</small><b>" + (total || titles[S.step - 1]) + "</b></div>" +
       '<button type="button" class="rw-primary" data-next' + (stepReady(S.step) ? "" : " disabled") + ">Verder" + icon("arrow", 18) + "</button></div>";
   }
@@ -359,10 +359,10 @@
     var line = S.street ? esc(S.street + " " + S.houseNumber + ", " + S.city) : "";
     var html = "";
     if (S.address === "loading") html = '<p class="rw-note">Adres zoeken…</p>';
-    else if (S.address === "notfound") html = '<p class="rw-note warn">We vonden dit adres niet automatisch. Vul je straat en plaats in.</p>';
+    else if (S.address === "notfound") html = '<p class="rw-note warn">We vonden dit adres niet automatisch. Vul uw straat en plaats in.</p>';
     if (S.address === "found" || (S.manualAddress && S.street && S.city)) {
       if (S.method === "send") html = '<p class="rw-note ok">' + icon("pin", 16) + line + "</p>";
-      else if (S.covered === true) html = '<p class="rw-note ok">' + icon("check", 16) + line + " · we komen naar je toe</p>";
+      else if (S.covered === true) html = '<p class="rw-note ok">' + icon("check", 16) + line + " · we komen naar u toe</p>";
       else if (S.covered === false) html = '<div class="rw-note warn">' + icon("pin", 16) + "<span>" + line + "<br>Dit adres valt buiten ons werkgebied voor reparatie aan huis.</span>" + '<button type="button" class="rw-link" data-method="send">Kies opsturen</button></div>';
       else html = '<p class="rw-note">Werkgebied controleren…</p>';
     }
@@ -372,7 +372,7 @@
 
   function paintSlots() {
     var box = mount.querySelector("[data-slots]"); if (!box) return;
-    if (S.covered !== true) { box.innerHTML = '<p class="rw-hint">Vul je postcode en huisnummer in om de vrije tijden te zien.</p>'; return; }
+    if (S.covered !== true) { box.innerHTML = '<p class="rw-hint">Vul uw postcode en huisnummer in om de vrije tijden te zien.</p>'; return; }
     if (!schedule) { box.innerHTML = '<p class="rw-note">Vrije tijden laden…</p>'; return; }
     if (schedule.failed) { box.innerHTML = '<p class="rw-note warn">De agenda kon niet worden geladen. <button type="button" class="rw-link" data-reload-slots>Opnieuw proberen</button></p>'; return; }
     var days = schedule.days.filter(function (d) { return d.open; });
@@ -410,7 +410,7 @@
   function doneView() {
     var d = S.done, q = d.quote, m = d.model;
     return '<div class="rw-done"><span class="rw-done-icon">' + icon("check", 34) + "</span>" +
-      "<h3>" + (d.method === "home" ? "Je afspraak staat gepland" : "Je reparatie is aangemeld") + "</h3>" +
+      "<h3>" + (d.method === "home" ? "Uw afspraak staat gepland" : "Uw reparatie is aangemeld") + "</h3>" +
       '<p>Ordernummer <b class="rw-order">' + esc(d.orderNo) + "</b>. De bevestiging gaat naar " + esc(d.email) + ".</p>" +
       '<div class="rw-done-card"><div class="rw-sum-row"><span>Toestel</span><b>' + esc(m.name) + "</b></div>" +
       q.items.map(function (i) { return '<div class="rw-sum-row"><span>' + esc(i.name) + "</span><b>" + (i.price === null ? (i.name === "Diagnose" ? "na diagnose" : "op aanvraag") : euro(i.price)) + "</b></div>"; }).join("") +
@@ -423,14 +423,14 @@
   /* Send-in instructions after an "Opsturen" booking. */
   function shipView(d) {
     var sh = d.shipping;
-    if (!sh) return '<p class="rw-note">We sturen je zo snel mogelijk per e-mail het adres waar je je toestel naartoe kunt sturen.</p>';
+    if (!sh) return '<p class="rw-note">We sturen u zo snel mogelijk per e-mail het adres waar u uw toestel naartoe kunt sturen.</p>';
     var lines = [sh.name, sh.street, sh.postcode + " " + sh.city, "o.v.v. " + d.orderNo];
-    return '<div class="rw-ship"><h4>Zo stuur je je toestel op</h4>' +
+    return '<div class="rw-ship"><h4>Zo stuurt u uw toestel op</h4>' +
       '<div class="rw-ship-addr"><address>' + lines.map(esc).join("<br>") + "</address>" +
       '<button type="button" class="rw-back rw-copy" data-copy="' + esc(lines.join("\n")) + '">' + icon("box", 16) + "Kopieer adres</button></div>" +
       (sh.steps.length ? '<ol class="rw-ship-steps">' + sh.steps.map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") + "</ol>" : "") +
       (sh.note ? '<p class="rw-hint">' + esc(sh.note) + "</p>" : "") +
-      '<p class="rw-hint">Dit adres en deze stappen staan ook in je bevestigingsmail.</p></div>';
+      '<p class="rw-hint">Dit adres en deze stappen staan ook in uw bevestigingsmail.</p></div>';
   }
 
   /* ---------- actions ---------- */
@@ -530,7 +530,7 @@
 
   function submit() {
     var name = S.name.trim(), phone = S.phone.trim(), email = S.email.trim();
-    if (name.length < 2) return showError("Vul je naam in.");
+    if (name.length < 2) return showError("Vul uw naam in.");
     if (!/^[+0-9][0-9\s-]{7,}$/.test(phone)) return showError("Vul een geldig telefoonnummer in.");
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return showError("Vul een geldig e-mailadres in.");
     if (!S.consent) return showError("Ga akkoord met de voorwaarden om verder te gaan.");
@@ -620,7 +620,7 @@
     var html;
     if (!r.model) {
       var sug = Search.suggest(searchInput.value, catalog, 4);
-      html = '<div class="rw-result-head">' + icon("search", 20) + "<div><b>" + (r.repairs.length ? "Welk toestel heb je?" : "We herkennen je toestel nog niet") + "</b><small>" + (r.repairs.length ? "Kies je model, dan zie je direct de prijs." : "Typ bijvoorbeeld “iPhone 13 scherm” of kies hieronder stap voor stap.") + "</small></div></div>" +
+      html = '<div class="rw-result-head">' + icon("search", 20) + "<div><b>" + (r.repairs.length ? "Welk toestel heeft u?" : "We herkennen uw toestel nog niet") + "</b><small>" + (r.repairs.length ? "Kies uw model, dan ziet u direct de prijs." : "Typ bijvoorbeeld “iPhone 13 scherm” of kies hieronder stap voor stap.") + "</small></div></div>" +
         (sug.length ? '<div class="rw-result-models">' + sug.map(function (m) { return '<button type="button" class="rw-model" data-result-model="' + esc(m.id) + '">' + esc(m.name) + "</button>"; }).join("") + "</div>" : "") +
         '<div class="rw-result-actions"><button type="button" class="rw-back" data-result-steps>Kies stap voor stap</button></div>';
       S.pendingRepairs = r.repairs;
@@ -630,12 +630,12 @@
         var rep = repairById(rid), from = fromPrice(m, rid), p = m.prices[rid];
         return '<li><span class="rw-ico sm">' + icon(rep.icon, 18) + "</span><span><b>" + esc(rep.name) + "</b>" + (p && p.minutes ? "<small>ca. " + minutesLabel(p.minutes) + "</small>" : "") + "</span><b class=\"rw-price\">" + (from === null ? "<small>Prijs op aanvraag</small>" : (pricedOptions(m, rid).length > 1 ? "<small>vanaf</small>" : "") + euro(from)) + "</b></li>";
       }).join("");
-      html = '<div class="rw-result-head">' + icon(m.type === "tablet" ? "tablet" : "phone", 22) + "<div><b>" + esc(m.name) + "</b><small>" + (r.repairs.length ? "Gevonden voor jouw zoekopdracht" : "Alle reparaties voor dit toestel") + "</small></div></div>" +
+      html = '<div class="rw-result-head">' + icon(m.type === "tablet" ? "tablet" : "phone", 22) + "<div><b>" + esc(m.name) + "</b><small>" + (r.repairs.length ? "Gevonden voor uw zoekopdracht" : "Alle reparaties voor dit toestel") + "</small></div></div>" +
         '<ul class="rw-result-list">' + rows + "</ul>" +
         '<p class="rw-first" data-first>' + icon("clock", 16) + "Eerste vrije tijd aan huis laden…</p>" +
         '<div class="rw-result-actions">' +
         (r.repairs.length ? '<button type="button" class="rw-primary" data-result-book="' + esc(m.id) + '" data-repairs="' + r.repairs.join(",") + '">Kies een tijd' + icon("arrow", 18) + "</button>" : "") +
-        '<button type="button" class="' + (r.repairs.length ? "rw-back" : "rw-primary") + '" data-result-model="' + esc(m.id) + '" data-repairs="' + r.repairs.join(",") + '">' + (r.repairs.length ? "Andere reparatie kiezen" : "Kies je reparatie") + "</button></div>";
+        '<button type="button" class="' + (r.repairs.length ? "rw-back" : "rw-primary") + '" data-result-model="' + esc(m.id) + '" data-repairs="' + r.repairs.join(",") + '">' + (r.repairs.length ? "Andere reparatie kiezen" : "Kies uw reparatie") + "</button></div>";
       loadSchedule().then(function () {
         var el = resultBox.querySelector("[data-first]"); if (!el) return;
         var f = firstFree();

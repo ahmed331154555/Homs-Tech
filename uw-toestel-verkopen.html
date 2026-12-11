@@ -2029,7 +2029,7 @@
                 ><input
                   id="deviceSearch"
                   class="field"
-                  placeholder="Zoek jouw iPhone-model..."
+                  placeholder="Zoek uw iPhone-model..."
                 />
               </div>
             </div>
@@ -2045,8 +2045,8 @@
             <div id="familyGrid" class="family-grid"></div>
             <div id="modelHeader" class="model-header" style="display:none">
               <div>
-                <h3 id="modelHeaderTitle">Kies jouw model</h3>
-                <p id="modelHeaderSub">Selecteer je toestel.</p>
+                <h3 id="modelHeaderTitle">Kies uw model</h3>
+                <p id="modelHeaderSub">Selecteer uw toestel.</p>
               </div>
             </div>
             <div id="deviceGrid" class="device-grid"></div>
@@ -2447,7 +2447,7 @@
         const addChecklist=()=>{const sec=p.checklist;if(!sec||sec.active===false)return;(Array.isArray(sec.items)?sec.items:[]).filter(x=>x&&x.active!==false&&String(x.text||'').trim()).forEach((x,i)=>questions.push({id:protocol+'_check_'+i,label:String(x.text),type:'info',required:false,options:[]}));};
         const addFunctions=()=>{const sec=p.functions;if(!sec||sec.active===false)return;const yesPercent=Number(sec.yesPercent||0),noPercent=Number(sec.noPercent??-30);questions.push({id:protocol+'_functions',label:String(sec.label||'Werken alle functies van het toestel goed?'),type:'options',required:true,options:[{label:'Ja',priceDelta:0,pricePercent:yesPercent,active:true},{label:'Nee',priceDelta:0,pricePercent:noPercent,active:true}]});};
         const addBattery=()=>{const sec=p.battery;if(!sec||sec.active===false)return;const noPercent=Number(sec.noPercent??-10);questions.push({id:protocol+'_battery',label:String(sec.label||'Is de batterijcapaciteit minimaal 85%?'),type:'options',required:true,options:[{label:'Ja',priceDelta:0,pricePercent:0,active:true},{label:'Nee',priceDelta:0,pricePercent:noPercent,active:true}]});};
-        const maps={protocol3:[['connectivity','Connectiviteit'],['capacity','Capaciteit'],['condition','Wat is de staat van je Watch?']],protocol4:[['connectivity','Is je iPhone ontgrendeld of vergrendeld?'],['capacity','Opslagcapaciteit'],['condition','Wat is de staat van je iPhone?']],protocol5:[['connectivity','Connectiviteit'],['capacity','Capaciteit'],['condition','Wat is de staat van je iPad?']],protocol6:[['connectivity','Connectiviteit'],['capacity','Capaciteit'],['ram','Geheugen-grootte'],['condition','Wat is de staat van je Samsung Galaxy?']],protocol7:[['connectivity','Connectiviteit'],['capacity','Capaciteit'],['condition','Wat is de staat van je Samsung Tab?']],protocol8:[['screenSize','Schermgrootte'],['yearModel','Jaar en type'],['processor','Processor'],['storage','Opslag'],['memory','Geheugen'],['graphics','Grafische kaart'],['condition','Wat is de staat van je MacBook Pro?']]};
+        const maps={protocol3:[['connectivity','Connectiviteit'],['capacity','Capaciteit'],['condition','Wat is de staat van uw Watch?']],protocol4:[['connectivity','Is uw iPhone ontgrendeld of vergrendeld?'],['capacity','Opslagcapaciteit'],['condition','Wat is de staat van uw iPhone?']],protocol5:[['connectivity','Connectiviteit'],['capacity','Capaciteit'],['condition','Wat is de staat van uw iPad?']],protocol6:[['connectivity','Connectiviteit'],['capacity','Capaciteit'],['ram','Geheugen-grootte'],['condition','Wat is de staat van uw Samsung Galaxy?']],protocol7:[['connectivity','Connectiviteit'],['capacity','Capaciteit'],['condition','Wat is de staat van uw Samsung Tab?']],protocol8:[['screenSize','Schermgrootte'],['yearModel','Jaar en type'],['processor','Processor'],['storage','Opslag'],['memory','Geheugen'],['graphics','Grafische kaart'],['condition','Wat is de staat van uw MacBook Pro?']]};
         (maps[protocol]||[]).forEach(([key,label])=>addSection(key,label));if(protocol==='protocol4'){const lockQ=questions.find(q=>q.id==='protocol4_connectivity');if(lockQ&&!lockQ.options.some(o=>/vergrendeld|locked/i.test(String(o.label||''))))lockQ.options.push({label:'🔒 Vergrendeld',priceDelta:0,active:true});}addChecklist();addFunctions();addBattery();return questions;
       }
 
@@ -2661,7 +2661,7 @@
           const brokenPrice=getConditionBasePrice();
           box.innerHTML=`
             <div class="dynamic-question dynamic-question-complete">
-              <div class="dynamic-question-title">${esc(lockQ?.label||'Is je iPhone ontgrendeld of vergrendeld?')}</div>
+              <div class="dynamic-question-title">${esc(lockQ?.label||'Is uw iPhone ontgrendeld of vergrendeld?')}</div>
               <div class="dynamic-answer-summary"><strong>${esc(questionValue(lockQ)||'Vergrendeld')}</strong></div>
             </div>
             ${storageQ?(storageAnswer
@@ -2816,7 +2816,7 @@
           $('familyBack').style.display='none';
           $('modelHeader').style.display='flex';
           $('modelHeaderTitle').textContent=selectedFamily;
-          $('modelHeaderSub').textContent='Kies jouw exacte model';
+          $('modelHeaderSub').textContent='Kies uw exacte model';
         }else{
           $('familyGrid').style.display='grid';
           $('deviceGrid').style.display='none';
@@ -3148,7 +3148,7 @@
       // Legacy filter cleanup was removed; do not register an undefined callback.
     </script>
     <script src="assets/homs-global-nav.js?v=20261210-co1"></script>
-    <script src="assets/homs-ai-chat.js?v=20261211-chatc" defer></script>
+    <script src="assets/homs-ai-chat.js?v=20261212-u1" defer></script>
 
     <style id="homs-buyback-mobile-card-layout-v1">
       /* Mobile: estimate directly below the model title; summary chips share one row below it. */

@@ -9,37 +9,37 @@
 const DEFAULT_PRICES_PAGE = Object.freeze({
   hero: {
     kicker: "Reparatieprijzen",
-    title: "Wat kost jouw",
+    title: "Wat kost uw",
     highlight: "reparatie?",
     subtitle:
-      "Vertel ons wat er mis is. Je krijgt snel een vrijblijvend prijsvoorstel.",
+      "Vertel ons wat er mis is. U krijgt snel een vrijblijvend prijsvoorstel.",
     trust: ["Vrijblijvend", "Aan huis of opsturen", "Ervaren monteurs"],
     image: "assets/homs-iphone-showcase.webp",
   },
   stepsTitle: "Zo werkt het",
   steps: [
-    { title: "Beschrijf", text: "Je toestel en het probleem" },
+    { title: "Beschrijf", text: "Uw toestel en het probleem" },
     { title: "Wij bekijken", text: "Een monteur beoordeelt de schade" },
-    { title: "Prijsvoorstel", text: "Vrijblijvend, jij beslist zelf" },
+    { title: "Prijsvoorstel", text: "Vrijblijvend, u beslist zelf" },
   ],
-  formTitle: "Vraag je prijs aan",
+  formTitle: "Vraag uw prijs aan",
   faqTitle: "Veelgestelde vragen",
   faq: [
     {
       q: "Is een prijsvoorstel vrijblijvend?",
-      a: "Ja. Je zit nergens aan vast en beslist zelf of je de reparatie laat uitvoeren.",
+      a: "Ja. U zit nergens aan vast en beslist zelf of u de reparatie laat uitvoeren.",
     },
     {
       q: "Kan de reparatie bij mij thuis?",
-      a: "Ja, in ons werkgebied komt een monteur bij je thuis of op je werk. Je kunt een afspraak plannen op de [reparatiepagina](repair.html).",
+      a: "Ja, in ons werkgebied komt een monteur bij u thuis of op uw werk. U kunt een afspraak plannen op de [reparatiepagina](repair.html).",
     },
     {
       q: "Kan ik mijn toestel opsturen?",
-      a: "Ja. Meld je reparatie aan op de [reparatiepagina](repair.html) en kies ‘Opsturen’. Je krijgt dan het verzendadres en de stappen.",
+      a: "Ja. Meld uw reparatie aan op de [reparatiepagina](repair.html) en kies ‘Opsturen’. U krijgt dan het verzendadres en de stappen.",
     },
     {
       q: "Wat als mijn toestel er niet tussen staat?",
-      a: "Vul gewoon het formulier hierboven in met je merk en model. Kies bij merk ‘Anders’ als je merk er niet bij staat.",
+      a: "Vul gewoon het formulier hierboven in met uw merk en model. Kies bij merk ‘Anders’ als uw merk er niet bij staat.",
     },
   ],
   contact: {

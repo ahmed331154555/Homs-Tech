@@ -1178,7 +1178,7 @@
           if(!box || !totalEl) return;
 
           if(!items.length){
-            box.innerHTML = '<div style="padding:20px;background:#f8fafc;border-radius:12px">Je winkelwagen is leeg. <a href="devices.html" style="color:#2563eb;font-weight:800">Bekijk telefoons</a></div>';
+            box.innerHTML = '<div style="padding:20px;background:#f8fafc;border-radius:12px">Uw winkelwagen is leeg. <a href="devices.html" style="color:#2563eb;font-weight:800">Bekijk telefoons</a></div>';
             totalEl.textContent = "€0";
             return;
           }
@@ -1229,7 +1229,7 @@
 
             const note = document.getElementById("accountNote");
             if(note){
-              note.textContent = "Je bent ingelogd. We hebben je bekende gegevens alvast ingevuld.";
+              note.textContent = "U bent ingelogd. We hebben uw bekende gegevens alvast ingevuld.";
               note.classList.remove("hidden");
             }
           }catch(e){}
@@ -1521,6 +1521,6 @@
     </footer>
 
     <script src="assets/homs-global-nav.js?v=20261210-co1"></script>
-    <script src="assets/homs-ai-chat.js?v=20261211-chatc" defer></script>
+    <script src="assets/homs-ai-chat.js?v=20261212-u1" defer></script>
   </body>
 </html>

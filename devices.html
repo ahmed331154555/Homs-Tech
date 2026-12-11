@@ -409,8 +409,8 @@ main.dx{display:block;max-width:none!important;width:100%!important;margin:0!imp
   <section class="dx-hero">
     <div class="dx-hero-inner">
       <span class="dx-pill">Refurbished smartphones</span>
-      <h1>Vind jouw <span>nieuwe telefoon</span></h1>
-      <p>Kies je model, kleur en opslag. Elk toestel met garantie en persoonlijke service van HOMS TECH.</p>
+      <h1>Vind uw <span>nieuwe telefoon</span></h1>
+      <p>Kies uw model, kleur en opslag. Elk toestel met garantie en persoonlijke service van HOMS TECH.</p>
       <div class="dx-search-wrap">
       <label class="dx-search">
         <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
@@ -449,7 +449,7 @@ main.dx{display:block;max-width:none!important;width:100%!important;margin:0!imp
       <div class="dev-backdrop" id="devBackdrop"></div>
       <aside class="catalog-sidebar" id="devSheet" aria-label="Telefoonfilters">
         <div class="catalog-filters" id="devicesFilters">
-          <div class="dx-sheet-head"><b>Filters</b><span id="devicesFilterSummary">Verfijn je zoekopdracht</span><button type="button" class="dev-close" id="closeDevFilters" aria-label="Sluiten">✕</button></div>
+          <div class="dx-sheet-head"><b>Filters</b><span id="devicesFilterSummary">Verfijn uw zoekopdracht</span><button type="button" class="dev-close" id="closeDevFilters" aria-label="Sluiten">✕</button></div>
           <div class="catalog-filter-grid">
             <div class="catalog-field"><label for="filterBrand">Merk</label><select id="filterBrand"><option value="">Alle merken</option></select></div>
             <div class="catalog-field"><label for="filterStorage">Opslag</label><select id="filterStorage"><option value="">Alle opslag</option></select></div>
@@ -473,7 +473,7 @@ main.dx{display:block;max-width:none!important;width:100%!important;margin:0!imp
   <section class="dx-why" aria-label="Waarom HOMS TECH">
     <div><span>✓</span><b id="dxWarranty">Garantie</b><small>Op elk toestel</small></div>
     <div><span>⚡</span><b>Snel geleverd</b><small>Bestel eenvoudig online</small></div>
-    <a href="uw-toestel-verkopen.html"><span>↺</span><b>Inruilen</b><small>Verkoop je oude toestel</small></a>
+    <a href="uw-toestel-verkopen.html"><span>↺</span><b>Inruilen</b><small>Verkoop uw oude toestel</small></a>
     <a data-wa data-wa-text="Hallo HOMS TECH, ik zoek advies over een telefoon." href="contact.html" target="_blank"><span>☏</span><b>Persoonlijk advies</b><small>Via WhatsApp</small></a>
   </section>
 
@@ -482,8 +482,8 @@ main.dx{display:block;max-width:none!important;width:100%!important;margin:0!imp
 
   <!-- 6. Not listed -->
   <section class="dx-cta" aria-labelledby="dxCta">
-    <h2 id="dxCta">Staat jouw telefoon er niet bij?</h2>
-    <p>Vraag het ons. We zoeken graag het juiste toestel voor je.</p>
+    <h2 id="dxCta">Staat uw telefoon er niet bij?</h2>
+    <p>Vraag het ons. We zoeken graag het juiste toestel voor u.</p>
     <div class="dx-cta-btns">
       <a class="dx-btn dx-green" data-wa data-wa-text="Hallo HOMS TECH, ik zoek een telefoon die niet op de website staat." href="contact.html" target="_blank">WhatsApp</a>
       <a class="dx-btn dx-white" data-phone href="contact.html">Bel ons</a>
@@ -676,7 +676,7 @@ main.dx{display:block;max-width:none!important;width:100%!important;margin:0!imp
     more.textContent = "Toon meer " + noun[1];
     document.querySelectorAll("#dxView button").forEach(b => { const on = b.dataset.view === mode; b.classList.toggle("on", on); b.setAttribute("aria-pressed", String(on)); });
     grid.innerHTML = list.length ? list.map(cardHtml).join("") :
-      `<div class="dx-empty"><h3>Geen telefoons gevonden</h3><p>Pas je filters aan of vraag ons naar het actuele aanbod.</p><button type="button" class="dx-btn dx-ghost" id="dxReset">Wis filters</button></div>`;
+      `<div class="dx-empty"><h3>Geen telefoons gevonden</h3><p>Pas uw filters aan of vraag ons naar het actuele aanbod.</p><button type="button" class="dx-btn dx-ghost" id="dxReset">Wis filters</button></div>`;
   }
   function rerenderCard(card) {
     const u = results.find(x => x.key === card.dataset.m);
@@ -702,7 +702,7 @@ main.dx{display:block;max-width:none!important;width:100%!important;margin:0!imp
   function syncUi(f) {
     const n = ["filterBrand", "filterStorage", "filterColor", "filterCondition", "filterMinPrice", "filterMaxPrice"].filter(id => val(id)).length + (f.stock ? 1 : 0);
     const badge = $("devFilterBadge"); badge.hidden = !n; badge.textContent = n;
-    $("devicesFilterSummary").textContent = n ? n + (n === 1 ? " filter actief" : " filters actief") : "Verfijn je zoekopdracht";
+    $("devicesFilterSummary").textContent = n ? n + (n === 1 ? " filter actief" : " filters actief") : "Verfijn uw zoekopdracht";
     $("devApply").textContent = "Toon " + results.length + " resultaten";
   }
   function sheet(open) { document.body.classList.toggle("dev-sheet-open", open); }
@@ -840,7 +840,7 @@ main.dx{display:block;max-width:none!important;width:100%!important;margin:0!imp
 
 
   <script src="assets/homs-global-nav.js?v=20261210-co1"></script>
-  <script src="assets/homs-ai-chat.js?v=20261211-chatc" defer></script>
+  <script src="assets/homs-ai-chat.js?v=20261212-u1" defer></script>
 <script src="assets/homs-promos.js?v=20261206-p1" defer></script>
 </body>
 </html>

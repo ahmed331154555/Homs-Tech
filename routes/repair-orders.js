@@ -42,12 +42,12 @@ async function loadBookingSettings(pool) {
 /* Send-in instructions for the confirmation e-mail. */
 function shippingEmailHtml(ship, orderNo, escapeHtml) {
   if (!shippingComplete(ship)) {
-    return `<p>We sturen je zo snel mogelijk het adres waar je je toestel naartoe kunt sturen.</p>`;
+    return `<p>We sturen u zo snel mogelijk het adres waar u uw toestel naartoe kunt sturen.</p>`;
   }
   const steps = ship.steps
     .map((s) => `<li style="margin:0 0 6px">${escapeHtml(s)}</li>`)
     .join("");
-  return `<h3 style="margin:22px 0 8px">Zo stuur je je toestel op</h3>
+  return `<h3 style="margin:22px 0 8px">Zo stuurt u uw toestel op</h3>
     <div style="background:#f4f8fc;border:1px solid #dce7f2;border-radius:10px;padding:14px 16px;margin:0 0 12px">
       <b>${escapeHtml(ship.name)}</b><br>
       ${escapeHtml(ship.street)}<br>

@@ -310,9 +310,9 @@ function registerWebshopCheckoutRoutes(
                 reply_to: customerReplyTo(),
                 subject: `HOMS TECH — bevestiging van bestelling #${order.id}`,
                 html: `<div style="font-family:Arial,sans-serif;max-width:640px;margin:auto;padding:24px;color:#203449;line-height:1.6">
-              <h1 style="color:#0f2740">Bedankt voor je bestelling!</h1>
+              <h1 style="color:#0f2740">Bedankt voor uw bestelling!</h1>
               <p>Hallo ${escapeHtml(name)},</p>
-              <p>We hebben je bestelling bij HOMS TECH ontvangen. Hieronder vind je het overzicht.</p>
+              <p>We hebben uw bestelling bij HOMS TECH ontvangen. Hieronder vindt u het overzicht.</p>
               <p>
               <strong>Bestelnummer:</strong> #${escapeHtml(String(order.id))}</p>
               <h3>Bestelde producten</h3>
@@ -327,7 +327,7 @@ function registerWebshopCheckoutRoutes(
               <p>
               <strong>Verzendadres:</strong>
               <br>${escapeHtml(street)} ${escapeHtml(houseNumber)}<br>${escapeHtml(postcode)} ${escapeHtml(city)}</p>
-              <p>Bewaar deze e-mail als bevestiging van je bestelling. We sturen een update als de status verandert.</p>
+              <p>Bewaar deze e-mail als bevestiging van uw bestelling. We sturen een update als de status verandert.</p>
               <p>Met vriendelijke groet,<br>
               <strong>Team HOMS TECH</strong>
               </p>

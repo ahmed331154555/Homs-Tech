@@ -162,7 +162,7 @@ html.homs-chat-open #homs-ai-launch{display:none}
           <button class="hc-ibtn" type="button" data-close aria-label="Sluiten">${icon.x}</button>
         </div>
         <h2>Hoi 👋</h2>
-        <p>Hoe kunnen we je helpen?</p>
+        <p>Hoe kunnen we u helpen?</p>
         <div class="hc-status"><i></i><span data-hours>We reageren meestal binnen 10 minuten</span></div>
       </div>
       <div class="hc-list">
@@ -173,12 +173,12 @@ html.homs-chat-open #homs-ai-launch{display:none}
         </button>
         <a class="hc-card" href="/repair.html">
           <span class="hc-ic">${icon.tool}</span>
-          <span class="t"><strong>Reparatieprijs berekenen</strong><small>Direct de prijs voor jouw toestel</small></span>
+          <span class="t"><strong>Reparatieprijs berekenen</strong><small>Direct de prijs voor uw toestel</small></span>
           <span class="go">${icon.next}</span>
         </a>
         <a class="hc-card" href="/reparatie-volgen.html">
           <span class="hc-ic">${icon.track}</span>
-          <span class="t"><strong>Reparatie volgen</strong><small>Bekijk de status van je reparatie</small></span>
+          <span class="t"><strong>Reparatie volgen</strong><small>Bekijk de status van uw reparatie</small></span>
           <span class="go">${icon.next}</span>
         </a>
         <a class="hc-card" href="/uw-toestel-verkopen.html">
@@ -203,7 +203,7 @@ html.homs-chat-open #homs-ai-launch{display:none}
       </header>
       <div class="hc-msgs" role="log" aria-live="polite"></div>
       <form class="hc-form">
-        <textarea name="message" rows="1" maxlength="2000" placeholder="Typ je bericht…" aria-label="Bericht"></textarea>
+        <textarea name="message" rows="1" maxlength="2000" placeholder="Typ uw bericht…" aria-label="Bericht"></textarea>
         <button class="hc-send" type="submit" aria-label="Versturen">${icon.send}</button>
       </form>
       <div class="hc-closed" hidden>Dit gesprek is afgesloten.<br><button type="button" data-new>Nieuw gesprek starten</button></div>
@@ -332,7 +332,7 @@ html.homs-chat-open #homs-ai-launch{display:none}
     if (token || welcome) return;
     welcome = el("div");
     welcome.appendChild(
-      el("div", "hc-b bot", "Hallo! 👋 Waarmee kunnen we je helpen?"),
+      el("div", "hc-b bot", "Hallo! 👋 Waarmee kunnen we u helpen?"),
     );
     const chips = el("div", "hc-chips");
     [
@@ -362,7 +362,7 @@ html.homs-chat-open #homs-ai-launch{display:none}
   mailCard.innerHTML =
     '<button class="hc-x" type="button" aria-label="Sluiten">' +
     icon.x +
-    "</button><p>Wil je een e-mail ontvangen zodra we reageren?</p>" +
+    "</button><p>Wilt u een e-mail ontvangen zodra we reageren?</p>" +
     '<form><input type="email" required placeholder="naam@voorbeeld.nl" aria-label="E-mailadres"><button type="submit">Opslaan</button></form>';
   msgs.appendChild(mailCard);
   mailCard.querySelector(".hc-x").addEventListener("click", () => {
@@ -387,7 +387,7 @@ html.homs-chat-open #homs-ai-launch{display:none}
       if (!r.ok) throw Error(data.error || "Opslaan is mislukt.");
       hasEmail = true;
       mailCard.className = "hc-mail ok";
-      mailCard.textContent = "✓ We sturen je een e-mail zodra we reageren.";
+      mailCard.textContent = "✓ We sturen u een e-mail zodra we reageren.";
       setTimeout(() => (mailCard.hidden = true), 4000);
     } catch (error) {
       showError(error.message);
@@ -400,7 +400,7 @@ html.homs-chat-open #homs-ai-launch{display:none}
 
   function updateHome(lastText) {
     panel.querySelector("[data-chat-title]").textContent = token
-      ? "Ga verder met je gesprek"
+      ? "Ga verder met uw gesprek"
       : "Stuur ons een bericht";
     if (lastText) panel.querySelector("[data-chat-sub]").textContent = lastText;
   }

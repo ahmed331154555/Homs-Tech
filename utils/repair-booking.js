@@ -472,9 +472,9 @@ function normalizeAgenda(input) {
  * booking (page + e-mail), never in the public catalog. */
 const DEFAULT_SHIP_STEPS = [
   "Maak een back-up en zet ‘Zoek mijn iPhone’ / ‘Find My Device’ uit.",
-  "Verwijder je simkaart, geheugenkaart en hoesje.",
-  "Verpak je toestel in een stevige doos met vulmateriaal.",
-  "Leg een briefje met je ordernummer in de doos.",
+  "Verwijder uw simkaart, geheugenkaart en hoesje.",
+  "Verpak uw toestel in een stevige doos met vulmateriaal.",
+  "Leg een briefje met uw ordernummer in de doos.",
   "Verstuur het pakket met track & trace (verzendkosten zijn voor eigen rekening) en bewaar het verzendbewijs.",
 ];
 
