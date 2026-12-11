@@ -26,7 +26,7 @@
     { route: "repair-agenda", label: "Agenda", icon: "calendar", perm: "orders.view", page: HT.pages.agenda },
     { route: "buyback", label: "Inkoop", icon: "download", perm: "buyback_orders.view", badge: "buy", page: HT.pages.buyback },
     { head: "Klanten & contact" },
-    { route: "customers", label: "Klanten", icon: "users", perm: "customers.view", page: HT.pages.customers },
+    { route: "customers", label: "Klanten", icon: "users", perm: "customers.view", page: HT.pages.clients },
     { route: "analytics", label: "Klantanalyse", icon: "chart", perm: "webshop_orders.view", page: HT.pages.analytics },
     { route: "chat", label: "Live Chat", icon: "chat", perm: "orders.view", badge: "chat", page: HT.pages.liveChat },
     { route: "emails", label: "E-mail", icon: "mail", perm: "site.save", page: HT.pages.email },

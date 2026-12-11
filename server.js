@@ -21,6 +21,7 @@ app.use(sameOriginGuard());
 const { registerAdminOrderRoutes } = require("./routes/admin-orders");
 const { registerRepairWorkorderRoutes } = require("./routes/repair-workorders");
 const { registerRepairCalendarRoutes } = require("./routes/repair-calendar");
+const { registerCrmRoutes } = require("./routes/crm");
 const {
   registerAdminWebshopOrderRoutes,
 } = require("./routes/admin-webshop-orders");
@@ -635,6 +636,7 @@ registerAdminOrderRoutes(app, {
   getEnv: () => process.env,
 });
 registerRepairWorkorderRoutes(app, { pool, requirePermission });
+registerCrmRoutes(app, { pool, requirePermission });
 const repairCalendar = registerRepairCalendarRoutes(app, {
   pool,
   requirePermission,

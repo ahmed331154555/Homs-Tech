@@ -108,7 +108,9 @@ test("customers page: permissions gate edit and delete and the page is wired in"
     index = read("admin/index.html");
   assert.match(src, /HT\.can\("customers\.update"\)/);
   assert.match(src, /HT\.can\("customers\.delete"\)/);
-  assert.match(boot, /route: "customers"[^\n]*page: HT\.pages\.customers/);
+  // The Klanten route opens the CRM wrapper, whose "Accounts" tab renders this page.
+  assert.match(boot, /route: "customers"[^\n]*page: HT\.pages\.clients/);
+  assert.match(read("admin/v2/crm.js"), /HT\.pages\.customers\.render\(host\)/);
   assert.ok(
     index.indexOf("v2/customers.js") > -1 &&
       index.indexOf("v2/customers.js") < index.indexOf("v2/boot.js"),
