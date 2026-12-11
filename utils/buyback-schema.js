@@ -138,6 +138,10 @@ async function ensureBuybackOrdersTable(pool) {
   await pool.query(
     `ALTER TABLE buyback_orders ADD COLUMN IF NOT EXISTS account_holder_name TEXT NOT NULL DEFAULT ''`,
   );
+  // Seller identity and device check (opkopersregister), filled in by staff.
+  await pool.query(
+    `ALTER TABLE buyback_orders ADD COLUMN IF NOT EXISTS verification JSONB NOT NULL DEFAULT '{}'::jsonb`,
+  );
 }
 
 module.exports = { ensureBuybackOrdersTable };

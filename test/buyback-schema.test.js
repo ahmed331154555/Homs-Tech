@@ -13,7 +13,7 @@ test("buyback schema creates the table and applies compatibility migrations in o
     },
   };
   await ensureBuybackOrdersTable(pool);
-  assert.equal(queries.length, 33);
+  assert.equal(queries.length, 34);
   assert.match(queries[0], /CREATE TABLE IF NOT EXISTS buyback_orders/);
   assert.match(queries[0], /order_no TEXT NOT NULL UNIQUE/);
   assert.ok(queries[1].includes("ADD COLUMN IF NOT EXISTS order_no TEXT"));
@@ -60,6 +60,9 @@ test("buyback schema creates the table and applies compatibility migrations in o
   assert.ok(queries[31].includes("trade_in_quote_expires_at <= NOW()"));
   assert.ok(
     queries[32].includes("ADD COLUMN IF NOT EXISTS account_holder_name TEXT"),
+  );
+  assert.ok(
+    queries[33].includes("ADD COLUMN IF NOT EXISTS verification JSONB"),
   );
 });
 
