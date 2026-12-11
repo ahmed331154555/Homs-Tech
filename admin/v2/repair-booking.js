@@ -196,7 +196,7 @@
 
   HT.pages.repairPrices = {
     render: function (view) {
-      var data = null, images = {}, st = { tab: "models", type: "telefoon", brand: "", q: "", filter: "" };
+      var data = null, images = {}, saleImgs = {}, st = { tab: "models", type: "telefoon", brand: "", q: "", filter: "" };
       var save = saver(view, function () { return { repairPrices: data }; }, function () { paintGrid(); });
       var fileIn = HT.el("input", { type: "file", accept: ".csv,text/csv", hidden: true });
       var preview = HT.el("a.btn", { href: "/repair.html#reparatie-boeken", target: "_blank", rel: "noopener", html: HT.icon("ext", 16) + "<span>" + esc(t("Bekijk op de site")) + "</span>" });
@@ -267,7 +267,7 @@
         return data.models.filter(function (m) {
           if (m.type !== st.type || (st.brand && m.brand !== st.brand)) return false;
           if (q && (m.name + " " + m.aliases.join(" ")).toLowerCase().indexOf(q) < 0) return false;
-          if (st.filter === "nophoto" && images[m.id]) return false;
+          if (st.filter === "nophoto" && photoOf(m)) return false;
           if (st.filter === "empty") { var c = coverage(m, data.repairs); if (c.filled >= c.total) return false; }
           return true;
         });
@@ -275,7 +275,7 @@
       var grid = null, countsEl = null;
       function paintModels() {
         var ofType = data.models.filter(function (m) { return m.type === st.type; });
-        var noPhoto = ofType.filter(function (m) { return !images[m.id]; }).length;
+        var noPhoto = ofType.filter(function (m) { return !photoOf(m); }).length;
         var empty = ofType.filter(function (m) { var c = coverage(m, data.repairs); return c.filled < c.total; }).length;
         var seg = HT.el("div.seg.rp-seg");
         TYPES.forEach(function (ty) { seg.appendChild(HT.el("button" + (st.type === ty[0] ? ".on" : ""), { type: "button", text: t(ty[1]), onclick: function () { st.type = ty[0]; st.brand = ""; st.filter = ""; paintModels(); } })); });
@@ -298,8 +298,10 @@
         );
         paintGrid();
       }
+      function normName(v) { return String(v || "").toLowerCase().replace(/[^a-z0-9]+/g, ""); }
+      function photoOf(m) { return images[m.id] || saleImgs[normName(m.name)] || ""; }
       function photoBox(m, cls) {
-        var src = images[m.id];
+        var src = photoOf(m);
         return HT.el("span." + cls + (src ? "" : ".empty"), { html: src ? '<img src="' + esc(src) + '" alt="" loading="lazy" decoding="async">' : HT.icon("phone", 26) });
       }
       function paintGrid() {
@@ -314,7 +316,7 @@
             HT.el("span.rp-name", { text: m.name }),
             HT.el("span.rp-meta", null, [
               HT.el("span.rb-count." + tone, { text: c.filled === c.total ? "✓ " + t("Compleet") : c.filled + "/" + c.total }),
-              images[m.id] ? null : HT.el("span.rp-nophoto", { text: t("Geen foto") })
+              photoOf(m) ? null : HT.el("span.rp-nophoto", { text: t("Geen foto") })
             ])
           ]));
         });
@@ -353,16 +355,16 @@
         var pick = HT.el("input", { type: "file", accept: "image/jpeg,image/png,image/webp", hidden: true });
         function paintPhoto() {
           ph.textContent = "";
-          var src = images[m.id];
+          var own = images[m.id], src = photoOf(m);
           var box = HT.el("div.rp-photo-box" + (src ? "" : ".empty"), { html: src ? '<img src="' + esc(src) + '" alt="">' : HT.icon("phone", 40) + "<small>" + esc(t("Nog geen foto")) + "</small>" });
           box.addEventListener("click", function () { pick.click(); });
           var acts = HT.el("div.rp-photo-acts", null, [
-            HT.el("button.btn.btn-sm", { type: "button", html: HT.icon("plus", 14) + "<span>" + esc(t(src ? "Foto vervangen" : "Foto kiezen")) + "</span>", onclick: function () { pick.click(); } }),
-            src ? HT.el("button.btn.btn-sm.rp-ghost", { type: "button", html: HT.icon("trash", 14) + "<span>" + esc(t("Verwijderen")) + "</span>", onclick: function () {
+            HT.el("button.btn.btn-sm", { type: "button", html: HT.icon("plus", 14) + "<span>" + esc(t(own ? "Foto vervangen" : "Foto kiezen")) + "</span>", onclick: function () { pick.click(); } }),
+            own ? HT.el("button.btn.btn-sm.rp-ghost", { type: "button", html: HT.icon("trash", 14) + "<span>" + esc(t("Verwijderen")) + "</span>", onclick: function () {
               HT.api(IMG_API + "/" + encodeURIComponent(m.id), { method: "DELETE" }).then(function () { delete images[m.id]; paintPhoto(); HT.toast(t("Foto verwijderd."), "ok"); }).catch(function (e) { HT.toast(e.message, "bad"); });
             } }) : null
           ]);
-          ph.append(box, acts, HT.el("small.hint", { text: t("Liefst een foto met witte of lichte achtergrond. Wordt direct opgeslagen.") }), pick);
+          ph.append(box, acts, HT.el("small.hint", { text: t(!own && src ? "Deze foto komt uit Telefoons & prijzen. Kies een eigen foto om hem te vervangen." : "Liefst een foto met witte of lichte achtergrond. Wordt direct opgeslagen.") }), pick);
         }
         pick.addEventListener("change", function () {
           var f = pick.files && pick.files[0]; pick.value = ""; if (!f) return;
@@ -527,7 +529,15 @@
 
       HT.api(API).then(function (r) {
         data = r.repairPrices;
-        return HT.api(IMG_API).then(function (x) { images = (x && x.images) || {}; }, function () { images = {}; });
+        var sale = fetch("/api/site?view=devices", { headers: { Accept: "application/json" } }).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
+          ((d && d.phones) || []).forEach(function (p) {
+            var g = p && p.colorGalleryImages, img = "";
+            if (g && typeof g === "object") Object.keys(g).some(function (k) { var a = g[k]; if (Array.isArray(a) && typeof a[0] === "string" && a[0].indexOf("/api/") === 0) { img = a[0]; return true; } return false; });
+            var key = normName(p && p.name);
+            if (img && key && !saleImgs[key]) saleImgs[key] = img;
+          });
+        }).catch(function () {});
+        return Promise.all([HT.api(IMG_API).then(function (x) { images = (x && x.images) || {}; }, function () { images = {}; }), sale]);
       }).then(function () { paintTab(); })
         .catch(function (e) { loadError(view, e); });
     }
