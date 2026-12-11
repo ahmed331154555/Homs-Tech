@@ -20,6 +20,7 @@ app.use(securityHeaders({ production: process.env.NODE_ENV === "production" }));
 app.use(sameOriginGuard());
 const { registerAdminOrderRoutes } = require("./routes/admin-orders");
 const { registerRepairWorkorderRoutes } = require("./routes/repair-workorders");
+const { registerRepairCalendarRoutes } = require("./routes/repair-calendar");
 const {
   registerAdminWebshopOrderRoutes,
 } = require("./routes/admin-webshop-orders");
@@ -634,6 +635,22 @@ registerAdminOrderRoutes(app, {
   getEnv: () => process.env,
 });
 registerRepairWorkorderRoutes(app, { pool, requirePermission });
+const repairCalendar = registerRepairCalendarRoutes(app, {
+  pool,
+  requirePermission,
+  fetchImpl: fetch,
+  getEnv: () => process.env,
+});
+if (process.env.NODE_ENV !== "test") {
+  const reminderTimer = setInterval(
+    () =>
+      repairCalendar
+        .runReminders()
+        .catch((error) => console.warn("[REMINDERS]", error.message)),
+    30 * 60 * 1000,
+  );
+  if (reminderTimer.unref) reminderTimer.unref();
+}
 registerRepairTrackingRoutes(app, {
   pool,
   requirePermission,

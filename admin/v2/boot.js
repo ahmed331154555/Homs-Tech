@@ -23,7 +23,7 @@
     { route: "shop-orders", label: "Shop bestellingen", icon: "cart", perm: "webshop_orders.view", hidden: true, page: HT.pages.shopOrders },
     { route: "repairs", label: "Reparaties", icon: "wrench", perm: "orders.view", badge: "repair", page: HT.pages.repairs },
     { route: "repair-prices", label: "Reparatieprijzen", icon: "tag", perm: "site.save", page: HT.pages.repairPrices },
-    { route: "repair-agenda", label: "Agenda", icon: "calendar", perm: "site.save", page: HT.pages.repairAgenda },
+    { route: "repair-agenda", label: "Agenda", icon: "calendar", perm: "orders.view", page: HT.pages.agenda },
     { route: "buyback", label: "Inkoop", icon: "download", perm: "buyback_orders.view", badge: "buy", page: HT.pages.buyback },
     { head: "Klanten & contact" },
     { route: "customers", label: "Klanten", icon: "users", perm: "customers.view", page: HT.pages.customers },

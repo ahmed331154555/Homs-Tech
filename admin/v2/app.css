@@ -828,3 +828,53 @@ textarea.rb-steps{min-height:0;padding:10px 14px;font-size:14px;line-height:1.5;
 .rp-bar2 .rp-techf{width:auto;flex:0 0 200px;min-height:40px}
 .rp-bar2 .rp-mode{flex:0 0 auto;min-width:0}
 @media (max-width:700px){.rp-bar2 .rp-techf{flex:1 1 0}.rp-bar2 .rp-mode{flex:1 1 100%}}
+
+/* Agenda › Planning */
+.cal-bar{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-bottom:12px}
+.cal-nav{display:flex;gap:6px}
+.cal-nav .btn{min-width:40px;justify-content:center;font-size:16px}
+.cal-label{font-size:16px}.cal-label::first-letter{text-transform:uppercase}
+.cal-mode{min-width:150px}
+.cal-sum{display:flex;gap:16px;flex-wrap:wrap;margin-bottom:10px;font-size:13.5px;color:var(--mut)}
+.cal-sum b{color:var(--ink);font-size:15px}
+.cal-scroll{overflow-x:auto;border:1px solid var(--line);border-radius:16px;background:#fff}
+.cal-week{display:grid;min-width:760px}
+.cal-corner,.cal-dh{position:sticky;top:0;background:#fff;z-index:1;border-bottom:1px solid var(--line)}
+.cal-dh{display:flex;flex-direction:column;align-items:center;gap:1px;padding:8px 4px;border:0;border-bottom:1px solid var(--line);border-left:1px solid var(--line);font:inherit;color:var(--ink);cursor:pointer;position:relative}
+.cal-dh small{text-transform:uppercase;font-size:11px;font-weight:700;color:var(--mut);letter-spacing:.05em}
+.cal-dh b{font-size:18px}
+.cal-dh i{position:absolute;top:6px;right:8px;font-style:normal;font-size:11px;font-weight:800;background:var(--brand);color:#fff;border-radius:999px;padding:0 6px}
+.cal-dh.today b{background:var(--brand);color:#fff;border-radius:50%;width:30px;height:30px;display:grid;place-items:center}
+.cal-time{padding:8px 8px 0;font-size:12px;font-weight:700;color:var(--mut);text-align:right;border-top:1px solid var(--line)}
+.cal-wcell{min-height:56px;padding:4px;border-top:1px solid var(--line);border-left:1px solid var(--line);display:flex;flex-direction:column;gap:4px}
+.cal-wcell.off{background:repeating-linear-gradient(135deg,#f8fafc 0 6px,#f1f5f9 6px 12px)}
+.cal-wcell.today{background-color:#f7fbff}
+.cal-wduecell{padding:4px;border-top:1px solid var(--line);border-left:1px solid var(--line);display:flex;flex-direction:column;gap:4px;background:#fffaf0}
+.cal-duet{background:#fffaf0}
+.cal-appt{display:flex;flex-direction:column;gap:2px;width:100%;text-align:start;padding:7px 8px;border:1px solid #cfe1fb;border-left:4px solid var(--brand);border-radius:10px;background:#f1f7ff;font:inherit;color:var(--ink);cursor:pointer}
+.cal-appt:hover{background:#e6f0ff}
+.cal-appt.cancel{opacity:.5;text-decoration:line-through;border-left-color:#94a3b8;background:#f8fafc}
+.cal-appt strong{font-size:13px;line-height:1.25}
+.cal-appt small{font-size:12px;color:var(--mut);line-height:1.35}
+.cal-t{font-size:11.5px;font-weight:800;color:var(--brand-2)}
+.cal-t i{font-style:normal;color:#16a34a}
+.cal-st{display:flex;gap:4px;flex-wrap:wrap;margin-top:2px}
+.cal-week .cal-st{display:none}
+.cal-due{display:flex;flex-direction:column;padding:5px 7px;border-radius:8px;background:#fff;border:1px solid #f6d9a8;text-decoration:none;color:var(--ink);font-size:11.5px;line-height:1.3}
+.cal-due b{font-size:11px;color:#92400e}
+.cal-day{display:flex;flex-direction:column;gap:8px}
+.cal-row{display:grid;grid-template-columns:56px minmax(0,1fr);gap:10px;align-items:start}
+.cal-row .cal-time{border:0;padding-top:12px}
+.cal-cell{display:flex;flex-direction:column;gap:6px;min-height:48px}
+.cal-free{display:flex;align-items:center;min-height:48px;padding:0 14px;border:1.5px dashed var(--line);border-radius:12px;color:var(--mut);font-size:13px}
+.cal-day .cal-appt{padding:11px 12px}
+.cal-day .cal-appt strong{font-size:15px}
+.cal-duebox{display:flex;flex-direction:column;gap:6px;padding:10px;border-radius:14px;background:#fffaf0;border:1px solid #f6d9a8}
+.cal-duebox small{font-weight:800;font-size:12px;color:#92400e;text-transform:uppercase;letter-spacing:.05em}
+.cal-closed{padding:10px 14px;border-radius:12px;background:#fef2f2;color:#991b1b;font-weight:700}
+.cal-info .cal-when{font-size:17px;font-weight:800;text-transform:capitalize;margin-bottom:8px}
+.cal-quick{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.cal-actions{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;margin-top:12px}
+.rp-tabs+div .page-head h1{display:none}
+@media (max-width:700px){.cal-label{order:3;flex:1 1 100%;font-size:15px}.cal-mode{min-width:120px}}
+@media (max-width:700px){.rp-tab{white-space:normal;line-height:1.2;text-align:center;min-height:44px}}
