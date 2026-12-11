@@ -815,12 +815,12 @@ body .ht-order .cart-added{margin-top:10px}
             return '<div class="ht-product-tradein-feature"><strong class="ht-product-tradein-feature-title">'+esc(label)+'</strong><span class="ht-product-tradein-answer '+answerClass+'">'+esc(value)+'</span></div>';
           }
           return '<div class="ht-product-tradein-spec'+(fullWidth?' is-wide':'')+'"><strong class="ht-product-tradein-spec-title">'+esc(label)+'</strong><span class="ht-product-tradein-answer '+answerClass+'">'+esc(value)+'</span></div>';
-        }).join("")+'</div>':'<div class="ht-product-tradein-specs"><div class="ht-product-tradein-spec is-wide"><span>De ingevulde toestelinformatie wordt bij je aanvraag bewaard.</span></div></div>';
+        }).join("")+'</div>':'<div class="ht-product-tradein-specs"><div class="ht-product-tradein-spec is-wide"><span>De ingevulde toestelinformatie wordt bij uw aanvraag bewaard.</span></div></div>';
         return '<section id="tradeInProductSummary" class="ht-product-tradein-summary" aria-live="polite">'+
-          '<div class="ht-product-tradein-heading"><span class="ht-product-tradein-check">✓</span><div><strong>Je oude telefoon is aangemeld</strong><small>Inruil bij aankoop van dit toestel</small></div><button type="button" class="ht-product-tradein-edit" onclick="openTradeInPage()">Wijzigen</button></div>'+
+          '<div class="ht-product-tradein-heading"><span class="ht-product-tradein-check">✓</span><div><strong>Uw oude telefoon is aangemeld</strong><small>Inruil bij aankoop van dit toestel</small></div><button type="button" class="ht-product-tradein-edit" onclick="openTradeInPage()">Wijzigen</button></div>'+
           '<div class="ht-product-tradein-device"><div class="ht-product-tradein-image">'+imageHtml+'</div><div class="ht-product-tradein-identity"><strong class="ht-product-tradein-model">'+esc(device)+'</strong><small>Geschatte inruilwaarde</small><strong class="ht-product-tradein-value">'+money(credit)+'</strong></div></div>'+specsHtml+
           '<div class="ht-product-tradein-math"><div class="ht-product-tradein-math-row"><span>Prijs nieuwe telefoon</span><strong>'+money(newPhoneTotal)+'</strong></div><div class="ht-product-tradein-math-row credit"><span>Geschatte inruilwaarde</span><strong>− '+money(credit)+'</strong></div><div class="ht-product-tradein-math-row net"><span>Effectieve prijs na uitbetaling</span><strong>'+money(net)+'</strong></div></div>'+
-          '<p class="ht-product-tradein-note">Je betaalt nu de volledige prijs van je nieuwe telefoon ('+money(newPhoneTotal)+'). Nadat we je oude telefoon hebben ontvangen en gecontroleerd, bevestigen we de definitieve inruilwaarde en maken we dit bedrag aan je over. De uiteindelijke waarde kan na inspectie afwijken.</p></section>';
+          '<p class="ht-product-tradein-note">U betaalt nu de volledige prijs van uw nieuwe telefoon ('+money(newPhoneTotal)+'). Nadat we uw oude telefoon hebben ontvangen en gecontroleerd, bevestigen we de definitieve inruilwaarde en maken we dit bedrag aan u over. De uiteindelijke waarde kan na inspectie afwijken.</p></section>';
       }
       function activeProductDiscount(){
         const discounts=Array.isArray(currentData?.shopDiscounts)?currentData.shopDiscounts:[];
@@ -1588,7 +1588,7 @@ body .ht-order .cart-added{margin-top:10px}
           description?`<details><summary>Beschrijving</summary><div class="pd-acc-body">${esc(description)}</div></details>`:"",
           specRows.length?`<details><summary>Specificaties</summary><div class="pd-acc-body pd-specs">${specRows.join("")}</div></details>`:"",
           (Array.isArray(product.conditionOptions)&&product.conditionOptions.length)||familyVariantRows(product).length?`<button type="button" class="pd-acc-link" onclick="openConditionHelp()">Wat betekenen de condities?<span aria-hidden="true">›</span></button>`:"",
-          `<details><summary>Garantie &amp; voorwaarden</summary><div class="pd-acc-body">${warranty?`Op dit toestel krijg je ${esc(warranty)} garantie. `:""}Je hebt 14 dagen bedenktijd. Lees alles over <a href="voorwaarden.html#garantie">garantie</a> en <a href="voorwaarden.html#retourneren">retourneren</a>.</div></details>`
+          `<details><summary>Garantie &amp; voorwaarden</summary><div class="pd-acc-body">${warranty?`Op dit toestel krijgt u ${esc(warranty)} garantie. `:""}U heeft 14 dagen bedenktijd. Lees alles over <a href="voorwaarden.html#garantie">garantie</a> en <a href="voorwaarden.html#retourneren">retourneren</a>.</div></details>`
         ].join("");
         area.innerHTML=`<div class="product"><div class="gallery">${gallery}</div><div class="info">
           <div class="brand">${esc(product.brand||"HOMS TECH")}</div>
@@ -1666,7 +1666,7 @@ body .ht-order .cart-added{margin-top:10px}
           <div class="info"><div class="brand">${brand}</div><h1>${name}</h1>
           ${price!==""?`<div class="price">${esc(String(price).includes("€")?String(price):"€"+price)}</div>`:""}
           ${description?`<div class="description">${description}</div>`:""}
-          <p class="status">De productopties konden niet volledig worden geladen. Je kunt teruggaan naar het overzicht of contact met HOMS TECH opnemen.</p>
+          <p class="status">De productopties konden niet volledig worden geladen. U kunt teruggaan naar het overzicht of contact met HOMS TECH opnemen.</p>
           <div class="buttons"><a class="btn gray" href="devices.html">← Apparaten</a><a class="btn blue" href="repair.html">Contact / Reparatie</a></div></div></div>`;
       }
       async function load(){
@@ -1678,7 +1678,7 @@ body .ht-order .cart-added{margin-top:10px}
       }catch(e){
         console.error("HOMS TECH product data load failed:",e);
         document.getElementById("productArea").innerHTML=
-          `<div class="empty"><h2>Productgegevens konden niet worden opgehaald</h2><p>Controleer je internetverbinding en probeer het opnieuw.</p><button class="btn blue" type="button" onclick="location.reload()">Opnieuw proberen</button></div>`;
+          `<div class="empty"><h2>Productgegevens konden niet worden opgehaald</h2><p>Controleer uw internetverbinding en probeer het opnieuw.</p><button class="btn blue" type="button" onclick="location.reload()">Opnieuw proberen</button></div>`;
         return;
       }
       const footerName=document.getElementById("footerName");
@@ -1778,6 +1778,6 @@ body .ht-order .cart-added{margin-top:10px}
     </script>
 
     <script src="assets/homs-global-nav.js?v=20261210-co1"></script>
-    <script src="assets/homs-ai-chat.js?v=20261211-chatc" defer></script>
+    <script src="assets/homs-ai-chat.js?v=20261212-u1" defer></script>
   </body>
 </html>

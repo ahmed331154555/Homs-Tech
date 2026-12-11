@@ -29,14 +29,14 @@ function createCustomerEmails({
       body: JSON.stringify({
         from,
         to: [customer.email],
-        subject: "Bevestig je HOMS TECH-account",
+        subject: "Bevestig uw HOMS TECH-account",
         html: `
           <div style="font-family:Arial,sans-serif;max-width:600px;margin:auto;padding:24px;color:#222;line-height:1.6">
-            <h1 style="color:#0f2740">Bevestig je e-mailadres</h1>
+            <h1 style="color:#0f2740">Bevestig uw e-mailadres</h1>
             <p>Hallo ${escapeHtml(customer.name || "klant")},</p>
-            <p>Bedankt dat je een account bij HOMS TECH aanmaakt. Vul deze code in op de accountpagina om je account te activeren:</p>
+            <p>Bedankt dat u een account bij HOMS TECH aanmaakt. Vul deze code in op de accountpagina om uw account te activeren:</p>
             <p style="font-size:32px;font-weight:800;letter-spacing:8px;background:#f1f5f9;padding:18px;text-align:center;border-radius:12px">${escapeHtml(code)}</p>
-            <p>De code is 15 minuten geldig. Heb je dit account niet aangevraagd? Negeer deze e-mail dan.</p>
+            <p>De code is 15 minuten geldig. Heeft u dit account niet aangevraagd? Negeer deze e-mail dan.</p>
             <p><strong>Team HOMS TECH</strong></p>
             <p style="font-size:12px;color:#64748b">https://homs-tech.nl</p>
           </div>
@@ -76,10 +76,10 @@ function createCustomerEmails({
           <div style="font-family:Arial,sans-serif;max-width:600px;margin:auto;padding:24px;color:#222;line-height:1.6">
             <h1 style="margin-bottom:8px;color:#0f2740">Welkom bij HOMS TECH 👋</h1>
             <p>Hallo ${escapeHtml(customer.name)},</p>
-            <p>Bedankt voor je registratie bij HOMS TECH!</p>
-            <p>Je account is succesvol aangemaakt. Je kunt nu smartphones bekijken en je bestellingen volgen vanuit je account.</p>
+            <p>Bedankt voor uw registratie bij HOMS TECH!</p>
+            <p>Uw account is succesvol aangemaakt. U kunt nu smartphones bekijken en uw bestellingen volgen vanuit uw account.</p>
             <p style="margin:24px 0"><a href="https://homs-tech.nl" style="display:inline-block;background:#2563eb;color:#fff;text-decoration:none;padding:12px 20px;border-radius:8px;font-weight:bold">Bezoek HOMS TECH</a></p>
-            <p>Wil je je wachtwoord wijzigen of ben je het vergeten? Ga naar de accountpagina en kies <strong>Wachtwoord vergeten</strong> om veilig een resetlink te ontvangen.</p>
+            <p>Wilt u uw wachtwoord wijzigen of bent u het vergeten? Ga naar de accountpagina en kies <strong>Wachtwoord vergeten</strong> om veilig een resetlink te ontvangen.</p>
             <p style="margin-top:28px"><strong>Team HOMS TECH</strong><br>Telefoonservice & smartphones</p>
             <hr style="border:0;border-top:1px solid #e5e7eb;margin:24px 0">
             <p style="font-size:12px;color:#64748b">Website: <a href="https://homs-tech.nl" style="color:#2563eb">https://homs-tech.nl</a></p>

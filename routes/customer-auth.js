@@ -113,7 +113,7 @@ function registerCustomerAuthRoutes(
         success: true,
         verificationRequired: true,
         email: customer.email,
-        message: "We hebben een bevestigingscode naar je e-mailadres gestuurd.",
+        message: "We hebben een bevestigingscode naar uw e-mailadres gestuurd.",
       });
     } catch (error) {
       if (error.code === "23505")
@@ -135,7 +135,7 @@ function registerCustomerAuthRoutes(
       if (!email || !/^\d{6}$/.test(code))
         return res
           .status(400)
-          .json({ error: "Vul je e-mailadres en de code van 6 cijfers in." });
+          .json({ error: "Vul uw e-mailadres en de code van 6 cijfers in." });
       const codeHash = crypto.createHash("sha256").update(code).digest("hex");
       const result = await pool.query(
         `UPDATE customers
@@ -177,7 +177,7 @@ function registerCustomerAuthRoutes(
       res.json({
         success: true,
         customer,
-        message: "Je e-mailadres is bevestigd en je account is nu actief.",
+        message: "Uw e-mailadres is bevestigd en uw account is nu actief.",
       });
     } catch (error) {
       console.error("Customer email verification error:", error);
@@ -214,7 +214,7 @@ function registerCustomerAuthRoutes(
       ) {
         return res.status(429).json({
           error:
-            "De huidige code is nog geldig. Controleer je e-mail of vraag een nieuwe code aan zodra deze is verlopen.",
+            "De huidige code is nog geldig. Controleer uw e-mail of vraag een nieuwe code aan zodra deze is verlopen.",
         });
       }
       const code = String(crypto.randomInt(100000, 1000000));
@@ -234,7 +234,7 @@ function registerCustomerAuthRoutes(
       }
       res.json({
         success: true,
-        message: "We hebben een nieuwe code naar je e-mailadres gestuurd.",
+        message: "We hebben een nieuwe code naar uw e-mailadres gestuurd.",
       });
     } catch (error) {
       console.error("Resend customer verification error:", error);
@@ -245,7 +245,7 @@ function registerCustomerAuthRoutes(
   // Request a password reset. Always return the same response to avoid exposing registered emails.
   app.post("/api/customer/forgot-password", async (req, res) => {
     const genericMessage =
-      "Als dit e-mailadres bij ons bekend is, ontvang je een e-mail met een link om je wachtwoord opnieuw in te stellen.";
+      "Als dit e-mailadres bij ons bekend is, ontvangt u een e-mail met een link om uw wachtwoord opnieuw in te stellen.";
     try {
       const email = String((req.body || {}).email || "")
         .trim()
@@ -294,9 +294,9 @@ function registerCustomerAuthRoutes(
             <div style="font-family:Arial,sans-serif;max-width:600px;margin:auto;padding:24px;color:#222;line-height:1.6">
               <h1 style="color:#0f2740">Wachtwoord opnieuw instellen</h1>
               <p>Hallo ${escapeHtml(customer.name)},</p>
-              <p>Je hebt gevraagd om je HOMS TECH-wachtwoord opnieuw in te stellen.</p>
+              <p>U heeft gevraagd om uw HOMS TECH-wachtwoord opnieuw in te stellen.</p>
               <p><a href="${resetUrl}" style="display:inline-block;background:#2563eb;color:#fff;text-decoration:none;padding:12px 20px;border-radius:8px;font-weight:bold">Nieuw wachtwoord instellen</a></p>
-              <p>Deze link is één uur geldig en kan maar één keer worden gebruikt. Heb je dit niet aangevraagd? Negeer deze e-mail dan.</p>
+              <p>Deze link is één uur geldig en kan maar één keer worden gebruikt. Heeft u dit niet aangevraagd? Negeer deze e-mail dan.</p>
               <p style="margin-top:28px"><strong>Team HOMS TECH</strong></p>
               <p style="font-size:12px;color:#64748b">Website: <a href="https://homs-tech.nl">https://homs-tech.nl</a></p>
             </div>
@@ -375,7 +375,7 @@ function registerCustomerAuthRoutes(
       }
       res.json({
         success: true,
-        message: "Je wachtwoord is gewijzigd. Je kunt nu inloggen.",
+        message: "Uw wachtwoord is gewijzigd. U kunt nu inloggen.",
       });
     } catch (error) {
       console.error("Reset password error:", error.message);
@@ -425,7 +425,7 @@ function registerCustomerAuthRoutes(
       if (!customer.email_verified) {
         return res.status(403).json({
           error:
-            "Bevestig eerst je e-mailadres met de code die we hebben gestuurd.",
+            "Bevestig eerst uw e-mailadres met de code die we hebben gestuurd.",
         });
       }
 

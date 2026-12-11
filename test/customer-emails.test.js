@@ -69,7 +69,7 @@ test("verification email sends escaped customer details using configured sender"
   assert.deepEqual(body.to, ["customer@example.test"]);
   assert.match(body.html, /&lt;Customer&gt;/);
   assert.match(body.html, /&lt;123456&gt;/);
-  assert.equal(body.subject, "Bevestig je HOMS TECH-account");
+  assert.equal(body.subject, "Bevestig uw HOMS TECH-account");
 });
 
 test("verification email reports provider errors with status and response data", async () => {

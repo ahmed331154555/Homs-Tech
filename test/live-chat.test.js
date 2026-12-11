@@ -6,7 +6,7 @@ const { allowLiveChat, liveChatFirstReply } = require("../utils/live-chat");
 
 test("live chat first reply thanks the customer and promises a team member follow-up", () => {
   const reply = liveChatFirstReply();
-  assert.match(reply, /Bedankt voor je bericht/);
+  assert.match(reply, /Bedankt voor uw bericht/);
   assert.match(reply, /medewerker van HOMS TECH/);
   assert.match(reply, /hier in de chat/);
 });

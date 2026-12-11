@@ -10,7 +10,7 @@ const allowLiveChat = createBoundedRateLimiter({
 });
 
 function liveChatFirstReply() {
-  return "Bedankt voor je bericht! Een medewerker van HOMS TECH reageert zo snel mogelijk hier in de chat.";
+  return "Bedankt voor uw bericht! Een medewerker van HOMS TECH reageert zo snel mogelijk hier in de chat.";
 }
 
 function normalizeChatEmail(value) {
@@ -66,7 +66,7 @@ function createChatReplyNotifier({
       body: JSON.stringify({
         from: env.RESEND_FROM_EMAIL || "onboarding@resend.dev",
         to: [email],
-        subject: "HOMS TECH heeft op je bericht gereageerd",
+        subject: "HOMS TECH heeft op uw bericht gereageerd",
         html:
           '<div style="font-family:Arial,sans-serif;max-width:560px;margin:auto;padding:24px;color:#172330;line-height:1.6">' +
           '<h2 style="margin:0 0 12px;color:#071d2d">Nieuw antwoord van HOMS TECH</h2>' +

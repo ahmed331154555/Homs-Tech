@@ -220,7 +220,7 @@
         <form id="forgotForm" style="display:none">
           <h2 style="margin-bottom:10px">Wachtwoord vergeten?</h2>
           <p class="subtitle">
-            Vul je e-mailadres in. Als het bij ons bekend is, sturen we je een
+            Vul uw e-mailadres in. Als het bij ons bekend is, sturen we u een
             veilige resetlink.
           </p>
           <div class="form">
@@ -326,7 +326,7 @@
             <button class="btn green" type="submit">Account maken</button>
           </div>
           <p class="subtitle" style="margin:14px 0 0;font-size:13px">
-            Je ontvangt een bevestigingscode per e-mail om je account te
+            U ontvangt een bevestigingscode per e-mail om uw account te
             activeren.
           </p>
         </form>
@@ -336,7 +336,7 @@
           <p class="subtitle">
             We hebben een code van 6 cijfers gestuurd naar
             <strong id="verificationEmailLabel"></strong>. Vul de code hieronder
-            in om je account te activeren.
+            in om uw account te activeren.
           </p>
           <div class="form">
             <div class="field full">
@@ -480,7 +480,7 @@
         const data=await api("/api/customer/forgot-password",{method:"POST",body:JSON.stringify({
           email:document.getElementById("forgotEmail").value.trim()
         })});
-        showMessage(data.message||"Als het e-mailadres bij ons bekend is, ontvang je een resetlink.","success");
+        showMessage(data.message||"Als het e-mailadres bij ons bekend is, ontvangt u een resetlink.","success");
       }catch(err){showMessage(err.message);}
       });
 
@@ -493,7 +493,7 @@
         const data=await api("/api/customer/reset-password",{method:"POST",body:JSON.stringify({
           token:resetToken,password
         })});
-        showMessage(data.message||"Je wachtwoord is gewijzigd.","success");
+        showMessage(data.message||"Uw wachtwoord is gewijzigd.","success");
         window.history.replaceState({},document.title,window.location.pathname);
         resetForm.reset();
         setTimeout(showLogin,1200);
@@ -522,7 +522,7 @@
       })});
       if(data.verificationRequired){
       showVerification(data.email||email);
-      showMessage(data.message||"Controleer je e-mail voor de bevestigingscode.","success");
+      showMessage(data.message||"Controleer uw e-mail voor de bevestigingscode.","success");
       return;
       }
       showMessage("Registratie is gelukt, maar de verificatiestap ontbreekt. Probeer opnieuw.");
@@ -530,7 +530,7 @@
       const errorText=String(err.message||"");
       if(errorText.toLowerCase().includes("nog niet bevestigd")){
       showVerification(email);
-      showMessage("Je account is al aangemaakt maar nog niet bevestigd. Vul de code in die je per e-mail hebt ontvangen. Werkt de code niet, kies dan ‘Nieuwe code aanvragen’.","success");
+      showMessage("Uw account is al aangemaakt maar nog niet bevestigd. Vul de code in die u per e-mail heeft ontvangen. Werkt de code niet, kies dan ‘Nieuwe code aanvragen’.","success");
       return;
       }
       showMessage(errorText);
@@ -544,7 +544,7 @@
       email:pendingVerificationEmail,
       code:document.getElementById("verificationCode").value.trim()
       })});
-      showMessage(data.message||"Je account is geactiveerd.","success");
+      showMessage(data.message||"Uw account is geactiveerd.","success");
       showAccount(data.customer);
       }catch(err){showMessage(err.message);}
       });
@@ -552,7 +552,7 @@
       document.getElementById("resendVerificationBtn").addEventListener("click",async()=>{
       try{
       const data=await api("/api/customer/resend-verification",{method:"POST",body:JSON.stringify({email:pendingVerificationEmail})});
-      showMessage(data.message||"Als er een onbevestigd account bestaat, ontvang je een nieuwe code.","success");
+      showMessage(data.message||"Als er een onbevestigd account bestaat, ontvangt u een nieuwe code.","success");
       }catch(err){showMessage(err.message);}
       });
 
@@ -608,6 +608,6 @@
     </footer>
 
     <script src="assets/homs-global-nav.js?v=20261210-co1"></script>
-    <script src="assets/homs-ai-chat.js?v=20261211-chatc" defer></script>
+    <script src="assets/homs-ai-chat.js?v=20261212-u1" defer></script>
   </body>
 </html>
