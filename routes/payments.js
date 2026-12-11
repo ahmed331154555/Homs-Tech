@@ -1,4 +1,7 @@
 "use strict";
+const {
+  sendCustomerOrderConfirmation,
+} = require("../utils/webshop-order-email");
 
 const { moneyNumber } = require("../utils/money");
 const {
@@ -27,6 +30,17 @@ function registerPaymentRoutes(
   },
 ) {
   async function notifyPaidTradeInOrder(orderId) {
+    // Every paid order: customer confirmation (once; trade-ins are skipped
+    // there and get their own e-mail below).
+    await sendCustomerOrderConfirmation({
+      pool,
+      orderId,
+      fetchImpl,
+      getEnv,
+      escapeHtml,
+    }).catch((error) =>
+      console.error("Paid order confirmation failed:", orderId, error.message),
+    );
     try {
       await sendPaidWebshopOrderNotifications({
         pool,
