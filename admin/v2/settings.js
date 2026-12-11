@@ -5,6 +5,7 @@
   /* [group, title, description, icon, route, permission] */
   var HUB = [
     ["Bedrijf", "Bedrijfsgegevens", "KvK, btw, adres en controle voor de webshop", "invoice", "s-company", "site.save"],
+    ["Bedrijf", "SEO & Google", "Titels, omschrijvingen en zoekwoorden voor Google", "search", "s-seo", "site.save"],
     ["Website", "Homepage", "Hero, banners en teksten", "home", "s-general", "general.view"],
     ["Website", "Reparatiepagina", "Tekst en opbouw van de reparatiepagina", "wrench", "s-repair", "site.save"],
     ["Website", "Prijzenpagina", "Teksten en foto van de pagina Prijzen", "tag", "s-prices-page", "site.save"],
