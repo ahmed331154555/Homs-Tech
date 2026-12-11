@@ -15,7 +15,7 @@
   /* Chips input: type and press Enter or comma. */
   function tagInput(list, placeholder, onChange) {
     var box = HT.el("div.seo-tags");
-    var input = HT.el("input", { type: "text", placeholder: t(placeholder), "aria-label": t(placeholder), maxlength: 40 });
+    var input = HT.el("input", { type: "text", placeholder: t(placeholder), "aria-label": t(placeholder), maxlength: 60 });
     function paint() {
       box.textContent = "";
       list.forEach(function (tag, i) {
@@ -29,7 +29,7 @@
     function add() {
       input.value.split(",").forEach(function (raw) {
         var v = raw.trim().toLowerCase();
-        if (v.length >= 2 && list.indexOf(v) < 0 && list.length < 30) list.push(v);
+        if (v.length >= 2 && list.indexOf(v) < 0) list.push(v);
       });
       input.value = ""; paint(); onChange(); input.focus();
     }

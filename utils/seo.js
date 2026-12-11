@@ -79,7 +79,7 @@ function normalizeSeo(raw) {
     pages[page.key] = {
       title: text(p.title, 80),
       description: text(p.description, 200),
-      keywords: tags(p.keywords, 15, 40),
+      keywords: tags(p.keywords, 200, 60),
     };
   }
   const biz =
@@ -87,7 +87,7 @@ function normalizeSeo(raw) {
   return {
     pages,
     business: {
-      areas: tags(biz.areas, 30, 40).map((a) =>
+      areas: tags(biz.areas, 200, 60).map((a) =>
         a.replace(/\b\w/g, (c) => c.toUpperCase()),
       ),
       priceRange: text(biz.priceRange, 10) || "€€",
