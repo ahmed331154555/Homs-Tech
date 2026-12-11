@@ -236,6 +236,9 @@ async function initializeDatabaseSchema(pool) {
     `ALTER TABLE service_orders ADD COLUMN IF NOT EXISTS due_at TIMESTAMPTZ`,
   );
   await pool.query(
+    `ALTER TABLE service_orders ADD COLUMN IF NOT EXISTS appointment_reminded_at TIMESTAMPTZ`,
+  );
+  await pool.query(
     `ALTER TABLE service_orders ADD COLUMN IF NOT EXISTS workorder JSONB NOT NULL DEFAULT '{}'::jsonb`,
   );
   await pool.query(`
