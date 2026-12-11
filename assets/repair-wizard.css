@@ -262,3 +262,25 @@
 .rw-repair-text b{overflow-wrap:normal;word-break:normal;hyphens:manual}
 .rw-price small{white-space:normal;max-width:90px;margin-left:auto}
 @media(max-width:560px){.rw-repair-main{gap:10px;padding:12px}.rw-price{font-size:15px}}
+
+/* Model tiles with photo (design A): photo on top, name below. */
+.rw-models{grid-template-columns:repeat(auto-fill,minmax(122px,1fr));gap:10px;max-height:470px;padding:2px 4px 2px 2px;align-content:start;overscroll-behavior:contain}
+.rw-model.rw-model-card{display:flex;flex-direction:column;align-items:stretch;gap:8px;min-height:0;padding:8px 8px 10px;text-align:center;border-radius:14px;transition:border-color .15s,box-shadow .15s,transform .15s}
+.rw-model.rw-model-card:hover{transform:translateY(-1px);box-shadow:0 8px 18px rgba(15,37,64,.08);color:var(--rw-ink)}
+.rw-model.rw-model-card.on{box-shadow:0 0 0 2px var(--rw-blue) inset}
+.rw-model-ph{display:grid;place-items:center;height:96px;border-radius:10px;background:#f3f6fa;overflow:hidden;color:#a3b2c4}
+.rw-model-ph img{width:100%;height:100%;object-fit:contain;mix-blend-mode:multiply;padding:6px}
+.rw-model.on .rw-model-ph{background:#e9f2ff}
+.rw-model-name{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:2.5em;font-size:13.5px;font-weight:700;line-height:1.25;color:var(--rw-ink)}
+.rw-model.on .rw-model-name{color:var(--rw-blue)}
+.rw-sum-device{display:flex;align-items:center;gap:12px;padding:4px 0 12px;border-bottom:1px solid var(--rw-line);margin-bottom:6px}
+.rw-sum-ph{flex:0 0 56px;height:56px;border-radius:12px;background:#f3f6fa;display:grid;place-items:center;overflow:hidden}
+.rw-sum-ph img{width:100%;height:100%;object-fit:contain;mix-blend-mode:multiply;padding:4px}
+.rw-sum-device small{display:block;font-size:12px;color:var(--rw-mut,#64748b)}
+.rw-sum-device b{font-size:15px}
+@media (max-width:600px){
+  .rw-models{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;max-height:440px}
+  .rw-model.rw-model-card{padding:6px 6px 8px;gap:6px}
+  .rw-model-ph{height:78px}
+  .rw-model-name{font-size:12.5px}
+}

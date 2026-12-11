@@ -1,4 +1,8 @@
 "use strict";
+const {
+  loadModelImageVersions,
+  modelImageUrl,
+} = require("./repair-model-images");
 
 const { customerReplyTo } = require("../utils/reply-to");
 const {
@@ -98,8 +102,13 @@ function registerRepairOrderRoutes(
   app.get("/api/repair/catalog", async (req, res) => {
     try {
       const { prices } = await loadBookingSettings(pool);
+      const catalog = publicCatalog(prices);
+      const images = await loadModelImageVersions(pool);
+      catalog.models.forEach((m) => {
+        if (images[m.id]) m.image = modelImageUrl(m.id, images[m.id]);
+      });
       res.set("Cache-Control", "public, max-age=60");
-      return res.json({ success: true, ...publicCatalog(prices) });
+      return res.json({ success: true, ...catalog });
     } catch (error) {
       console.error("Repair catalog error:", error);
       return res

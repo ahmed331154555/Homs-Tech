@@ -44,6 +44,9 @@ const { registerWebshopCheckoutRoutes } = require("./routes/webshop-checkout");
 const { registerPartnerApiRoutes } = require("./routes/partner-api");
 const { registerRepairQuoteRoutes } = require("./routes/repair-quote-requests");
 const { registerRepairOrderRoutes } = require("./routes/repair-orders");
+const {
+  registerRepairModelImageRoutes,
+} = require("./routes/repair-model-images");
 const { registerCustomerReviewRoutes } = require("./routes/customer-reviews");
 const { registerCustomerAuthRoutes } = require("./routes/customer-auth");
 const { registerPaymentRoutes } = require("./routes/payments");
@@ -596,6 +599,8 @@ registerAdminInvoiceRoutes(app, {
 });
 
 registerCompanyRoutes(app, { pool, requirePermission });
+
+registerRepairModelImageRoutes(app, { pool, requirePermission });
 
 registerAdminInventoryRoutes(app, { pool, requirePermission });
 
