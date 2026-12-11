@@ -47,7 +47,7 @@
   /* Settings sub-pages: reachable from the hub, highlighted under "Instellingen". */
   (HT.settingsHub || []).forEach(function (h) {
     var route = h[4], isFile = { "s-bars": "announcement-bars.html", "s-strip": "benefits-strip.html", "s-reviews": "reviews.html" }[route];
-    var native = { "s-prices-page": HT.pages.pricesPage, "s-about-page": HT.pages.aboutPage, "s-repair": HT.pages.repairPage, "s-company": HT.pages.company }[route];
+    var native = { "s-prices-page": HT.pages.pricesPage, "s-about-page": HT.pages.aboutPage, "s-repair": HT.pages.repairPage, "s-company": HT.pages.company, "s-seo": HT.pages.seo }[route];
     var page = native || (isFile ? { flush: true, render: function (view) { view.appendChild(HT.el("iframe.legacy-frame", { src: isFile, title: h[1] })); } } : legacy(route.slice(2)));
     NAV.push({ route: route, label: h[1], hidden: true, perm: h[5], page: page, parent: "settings" });
   });

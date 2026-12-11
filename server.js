@@ -27,6 +27,9 @@ const {
 } = require("./routes/admin-buyback-orders");
 const { registerAdminInvoiceRoutes } = require("./routes/admin-invoices");
 const { registerCompanyRoutes } = require("./routes/company");
+const { registerSeoRoutes } = require("./routes/seo");
+const { SEO_PAGES, normalizeSeo, applySeo } = require("./utils/seo");
+const { publicCompanyInfo } = require("./utils/company-info");
 const { registerAdminInventoryRoutes } = require("./routes/admin-inventory");
 const { registerAdminDiscountRoutes } = require("./routes/admin-discounts");
 const { registerAdminEmailRoutes } = require("./routes/admin-emails");
@@ -293,13 +296,67 @@ app.get(["/", "/index.html"], async (req, res, next) => {
     res.set("Cache-Control", "no-cache");
     res.type("html");
     return res.send(
-      renderAnnouncementBar(
-        renderHomeHero(homeHtmlTemplate, hero, hero.image),
-        homeHeroCache.bar,
+      await seoHtml(
+        renderAnnouncementBar(
+          renderHomeHero(homeHtmlTemplate, hero, hero.image),
+          homeHeroCache.bar,
+        ),
+        "home",
       ),
     );
   } catch (error) {
     console.warn("[HOME HERO] Static fallback:", error.message);
+    return next();
+  }
+});
+
+// SEO & Google (Admin › SEO): page titles, descriptions, keywords and
+// LocalBusiness data are written into the page HTML. Cached briefly.
+let seoCache = { at: 0, seo: null, company: null };
+const seoHtmlCache = new Map();
+async function loadSeoSettings() {
+  if (seoCache.seo && Date.now() - seoCache.at < 30 * 1000) return seoCache;
+  const result = await pool.query(
+    `SELECT data->'seo' AS seo,
+            (SELECT data FROM invoice_settings WHERE id = 1) AS company
+       FROM site_settings WHERE id = 1`,
+  );
+  const row = result.rows[0] || {};
+  seoCache = {
+    at: Date.now(),
+    seo: normalizeSeo(row.seo),
+    company: publicCompanyInfo(row.company),
+  };
+  return seoCache;
+}
+async function seoHtml(html, key) {
+  try {
+    const { seo, company } = await loadSeoSettings();
+    return applySeo(html, key, seo, company);
+  } catch (error) {
+    console.warn("[SEO] Page sent without SEO settings:", error.message);
+    return html;
+  }
+}
+const SEO_BY_PATH = new Map();
+SEO_PAGES.forEach((page) => {
+  SEO_BY_PATH.set(page.path, page);
+  if (page.path === "/") SEO_BY_PATH.set("/index.html", page);
+});
+app.get([...SEO_BY_PATH.keys()], async (req, res, next) => {
+  const page = SEO_BY_PATH.get(req.path);
+  if (!page) return next();
+  try {
+    let html = seoHtmlCache.get(page.file);
+    if (!html) {
+      html = fs.readFileSync(path.join(__dirname, page.file), "utf8");
+      seoHtmlCache.set(page.file, html);
+    }
+    res.set("Cache-Control", "no-cache");
+    res.type("html");
+    return res.send(await seoHtml(html, page.key));
+  } catch (error) {
+    console.warn("[SEO] Static fallback:", error.message);
     return next();
   }
 });
@@ -599,6 +656,8 @@ registerAdminInvoiceRoutes(app, {
 });
 
 registerCompanyRoutes(app, { pool, requirePermission });
+
+registerSeoRoutes(app, { requirePermission, rootDir: __dirname });
 
 registerRepairModelImageRoutes(app, { pool, requirePermission });
 
