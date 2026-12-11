@@ -35,6 +35,7 @@
     { route: "s-phones-legacy", label: "Telefoons & prijzen", icon: "phone", perm: "phones.view", hidden: true, parent: "prices", page: legacy("phones") },
     { route: "products", label: "Shopproducten", icon: "box", perm: "site.save", page: HT.pages.products },
     { route: "stock", label: "Voorraad", icon: "layers", perm: "site.save", page: HT.pages.stock },
+    { route: "devices", label: "Toestellen", icon: "phone", perm: "device_register.view", page: HT.pages.devices },
     { head: "Administratie" },
     { route: "invoices", label: "Facturen", icon: "invoice", perm: "site.save", page: HT.pages.invoices },
     { route: "home-hero", label: "Homepage-banner", icon: "home", perm: "site.save", page: HT.pages.homeHero },

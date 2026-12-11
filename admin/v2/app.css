@@ -920,3 +920,19 @@ a.crm-it:hover{background:var(--soft)}
 .crm-dupp b{display:block;font-size:14px}
 .crm-dupp span{font-size:12.5px;color:var(--mut)}
 @media (max-width:700px){.crm-kpis,.crm-tiles{grid-template-columns:repeat(2,minmax(0,1fr))}.crm-it{grid-template-columns:34px minmax(0,1fr)}.crm-right{grid-column:2;justify-content:flex-start}}
+
+/* Catalogus › Toestellen */
+.dv-chips{padding-top:2px}
+.dv-list{display:flex;flex-direction:column;gap:8px}
+.dv-row{display:grid;grid-template-columns:minmax(0,2fr) 150px repeat(3,minmax(90px,1fr));gap:12px;align-items:center;width:100%;padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:#fff;text-align:start;font:inherit;color:var(--ink);cursor:pointer}
+.dv-row:hover{border-color:#b9cde3;box-shadow:0 6px 16px rgba(15,27,61,.06)}
+.dv-main strong{display:block;font-size:15px}
+.dv-main small{display:block;font-size:12.5px;color:var(--mut)}
+.dv-id{font-family:ui-monospace,Menlo,monospace;font-size:12px!important}
+.dv-id.warn{color:#b45309!important;font-family:inherit}
+.dv-st{display:flex;flex-direction:column;gap:3px;align-items:flex-start}
+.dv-st small{font-size:11.5px;color:var(--mut)}
+.dv-num small{display:block;font-size:11.5px;color:var(--mut);font-weight:600}
+.dv-num b{font-size:15px}
+.dv-num b.pos{color:#15803d}.dv-num b.neg{color:var(--bad)}
+@media (max-width:800px){.dv-row{grid-template-columns:minmax(0,1fr) auto;row-gap:8px}.dv-main{grid-column:1/-1}.dv-st{grid-column:1/-1;flex-direction:row;align-items:center;gap:8px}.dv-num{grid-column:auto}}

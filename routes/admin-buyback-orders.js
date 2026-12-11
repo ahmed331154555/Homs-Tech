@@ -197,7 +197,7 @@ function registerAdminBuybackOrderRoutes(
           `
         SELECT b.id,b.order_no,b.name,b.email,b.phone,b.address,b.device,b.brand,b.model,b.storage,b.condition,
                b.face_id,b.battery,b.screen,b.offered_price,b.iban,b.account_holder_name,b.payment_method,b.answers,b.trade_in,
-               b.trade_in_linked_order_id,b.final_offer,b.final_offer_sent_at,b.status,b.created_at,
+               b.trade_in_linked_order_id,b.final_offer,b.final_offer_sent_at,b.status,b.created_at,b.verification,
                b.sale_inspected_value,b.sale_inspection_reason,b.sale_approval_expires_at,
                b.sale_approval_decision_at,b.sale_settlement_note,b.sale_settled_at,b.sale_payout_email_sent_at,
                b.postnl_tracking_number,b.shipping_label_filename,b.shipping_label_uploaded_at,b.shipping_label_email_sent_at,
@@ -403,7 +403,7 @@ function registerAdminBuybackOrderRoutes(
         await ensureBuybackOrdersTable(client);
         await client.query("BEGIN");
         const found = await client.query(
-          "SELECT id,order_no,device,brand,model,storage,condition,sale_inspected_value,status,trade_in FROM buyback_orders WHERE id=$1 FOR UPDATE",
+          "SELECT id,order_no,device,brand,model,storage,condition,sale_inspected_value,status,trade_in,verification FROM buyback_orders WHERE id=$1 FOR UPDATE",
           [id],
         );
         if (
@@ -428,15 +428,32 @@ function registerAdminBuybackOrderRoutes(
               "De definitieve inspectiewaarde ontbreekt. Sla eerst de inspectie op.",
           });
         }
+        // Use the checked IMEI/serial as the register identifier when known
+        // (unless that device is already registered).
+        const v =
+          order.verification && typeof order.verification === "object"
+            ? order.verification
+            : {};
+        let verifiedImei = /^[A-Z0-9]{6,20}$/.test(String(v.imei || ""))
+          ? String(v.imei)
+          : "";
+        const verifiedKind = v.imeiKind === "imei" ? "imei" : "serial";
+        if (verifiedImei) {
+          const taken = await client.query(
+            "SELECT 1 FROM device_register WHERE identifier_type=$1 AND identifier_value=$2",
+            [verifiedKind, verifiedImei],
+          );
+          if (taken.rows.length) verifiedImei = "";
+        }
         const registered = await client.query(
           `INSERT INTO device_register (
           device_type,identifier_type,identifier_value,model,brand,status,
           purchase_cost,sale_price,source_buyback_order_id,storage,color,device_condition
-        ) VALUES ('commercial','barcode',$1,$2,$3,'تم الشراء',$4,0,$5,$6,$7,$8)
+        ) VALUES ('commercial',$9,$1,$2,$3,'تم الشراء',$4,0,$5,$6,$7,$8)
         ON CONFLICT (source_buyback_order_id) WHERE source_buyback_order_id IS NOT NULL DO NOTHING
         RETURNING id,identifier_value,model,brand,status,purchase_cost`,
           [
-            "HT-BUYBACK-" + order.id,
+            verifiedImei || "HT-BUYBACK-" + order.id,
             String(order.model || order.device || "Telefoon")
               .trim()
               .slice(0, 120),
@@ -452,6 +469,7 @@ function registerAdminBuybackOrderRoutes(
             String(order.condition || "")
               .trim()
               .slice(0, 80),
+            verifiedImei ? verifiedKind : "barcode",
           ],
         );
         if (registered.rows.length) {

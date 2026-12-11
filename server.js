@@ -23,6 +23,9 @@ const { registerRepairWorkorderRoutes } = require("./routes/repair-workorders");
 const { registerRepairCalendarRoutes } = require("./routes/repair-calendar");
 const { registerCrmRoutes } = require("./routes/crm");
 const {
+  registerBuybackVerificationRoutes,
+} = require("./routes/buyback-verification");
+const {
   registerAdminWebshopOrderRoutes,
 } = require("./routes/admin-webshop-orders");
 const {
@@ -637,6 +640,7 @@ registerAdminOrderRoutes(app, {
 });
 registerRepairWorkorderRoutes(app, { pool, requirePermission });
 registerCrmRoutes(app, { pool, requirePermission });
+registerBuybackVerificationRoutes(app, { pool, requirePermission });
 const repairCalendar = registerRepairCalendarRoutes(app, {
   pool,
   requirePermission,

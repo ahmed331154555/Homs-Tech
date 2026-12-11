@@ -257,6 +257,53 @@
     return ol;
   }
 
+  /* IBAN is shown masked; staff can reveal it when they pay out. */
+  function maskIban(v) {
+    var s = String(v || "").replace(/\s/g, "");
+    return s.length > 8 ? s.slice(0, 4) + " •••• •••• " + s.slice(-4) : s;
+  }
+  if (typeof document !== "undefined" && typeof document.addEventListener === "function") document.addEventListener("click", function (e) {
+    var b = e.target.closest && e.target.closest(".iban-show");
+    if (!b) return;
+    var span = b.previousElementSibling;
+    if (!span) return;
+    var shown = b.getAttribute("data-on") === "1";
+    span.textContent = shown ? maskIban(span.getAttribute("data-iban")) : span.getAttribute("data-iban").replace(/(.{4})/g, "$1 ").trim();
+    b.setAttribute("data-on", shown ? "0" : "1");
+    b.textContent = t(shown ? "Toon" : "Verberg");
+  });
+
+  /* Seller check for the opkopersregister: ID, IMEI and stolen check. */
+  function verificationCard(o, canEdit, ctx) {
+    var v = o.verification && typeof o.verification === "object" ? o.verification : {};
+    var complete = !!(v.idType && v.idNumber && v.imei && v.stolenCheck);
+    var idType = HT.el("select.input", { disabled: !canEdit }, [["", "Kies document"], ["paspoort", "Paspoort"], ["id-kaart", "ID-kaart"], ["rijbewijs", "Rijbewijs"], ["verblijfsdocument", "Verblijfsdocument"]].map(function (x) { return HT.el("option", { value: x[0], text: t(x[1]), selected: v.idType === x[0] }); }));
+    var idNo = HT.el("input.input", { value: v.idNumber || "", maxlength: 30, placeholder: t("Documentnummer"), disabled: !canEdit, autocomplete: "off" });
+    var idExp = HT.el("input.input", { type: "date", value: v.idExpiry || "", disabled: !canEdit });
+    var imei = HT.el("input.input", { value: v.imei || "", maxlength: 40, placeholder: "IMEI / serienummer", disabled: !canEdit, autocomplete: "off", inputmode: "text" });
+    var stolen = HT.el("input", { type: "checkbox", checked: !!v.stolenCheck, disabled: !canEdit });
+    var notes = HT.el("input.input", { value: v.notes || "", maxlength: 500, placeholder: t("Opmerking (optioneel)"), disabled: !canEdit });
+    var btn = HT.el("button.btn.btn-primary", { type: "button", disabled: !canEdit, text: t("Controle opslaan"), onclick: function () {
+      btn.disabled = true;
+      HT.api("/api/admin/buyback-orders/" + o.id + "/verification", { method: "PUT", body: { idType: idType.value, idNumber: idNo.value, idExpiry: idExp.value, imei: imei.value, stolenCheck: stolen.checked, notes: notes.value } })
+        .then(function (r) { HT.toast(t(r.complete ? "Controle compleet opgeslagen." : "Opgeslagen, maar nog niet compleet."), r.complete ? "ok" : "bad"); return ctx.reload(); })
+        .catch(function (e) { btn.disabled = false; HT.toast(e.message, "bad"); });
+    } });
+    var c = card("Controle verkoper", [
+      HT.el("p.hint", { html: esc(t("Verplicht voor opkopers: leg het identiteitsbewijs en het IMEI vast en controleer of het toestel niet als gestolen staat geregistreerd.")) + ' <a href="https://www.stopheling.nl" target="_blank" rel="noopener">stopheling.nl</a>' }),
+      HT.el("div", { html: complete ? HT.pill(t("Compleet") + (v.checkedBy ? " · " + v.checkedBy : "") + (v.checkedAt ? " · " + HT.date(v.checkedAt) : ""), "ok") : HT.pill(t("Nog niet gecontroleerd"), "warn"), style: "margin-bottom:10px" }),
+      HT.el("div.wo-grid", null, [
+        HT.el("label.field", null, [HT.el("span", { text: t("Identiteitsbewijs") }), idType]),
+        HT.el("label.field", null, [HT.el("span", { text: t("Documentnummer") }), idNo]),
+        HT.el("label.field", null, [HT.el("span", { text: t("Geldig tot") }), idExp]),
+        HT.el("label.field", null, [HT.el("span", { text: "IMEI / serienummer" }), imei])
+      ]),
+      HT.el("label", { style: "display:flex;gap:8px;align-items:center;margin:4px 0 10px;font-size:13.5px" }, [stolen, HT.el("span", { text: t("Gecontroleerd: niet als gestolen geregistreerd") })]),
+      notes, HT.el("div.wo-actions", null, [btn])
+    ]);
+    return c;
+  }
+
   function detail(o, ctx) {
     var wrap = HT.el("div.detail"),
       main = HT.el("div.stack"),
@@ -386,11 +433,12 @@
         HT.el("div", {
           html:
             kv("Methode", HT.payChip(o.payment_method || "bank")) +
-            kv("IBAN", esc(o.iban || "—")) +
+            kv("IBAN", o.iban ? '<span class="iban-mask" data-iban="' + esc(o.iban) + '">' + esc(maskIban(o.iban)) + '</span> <button type="button" class="btn btn-sm iban-show">' + esc(t("Toon")) + "</button>" : "—") +
             kv("Naam rekeninghouder", esc(o.account_holder_name || "—")),
         }),
       ]),
     );
+    main.appendChild(verificationCard(o, canEdit, ctx));
     if (o.trade_in)
       main.appendChild(
         card("Inruil bij bestelling", [
@@ -585,6 +633,8 @@
               style: "margin-top:8px",
               text: t("Uitbetaald en afronden"),
               onclick: function (e) {
+                var vv = o.verification || {};
+                if (!(vv.idType && vv.idNumber && vv.imei && vv.stolenCheck) && !window.confirm(t("De controle van de verkoper (ID, IMEI, gestolen-check) is nog niet compleet. Toch afronden?"))) return;
                 if (note.value.trim().length < 5) {
                   HT.toast(
                     t(
