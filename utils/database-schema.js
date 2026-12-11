@@ -505,6 +505,14 @@ async function initializeDatabaseSchema(pool) {
       ALTER TABLE manual_invoices ADD COLUMN IF NOT EXISTS seller_snapshot JSONB NOT NULL DEFAULT '{}'::jsonb;
     `);
   await pool.query(`
+      CREATE TABLE IF NOT EXISTS repair_model_images (
+        model_id TEXT PRIMARY KEY,
+        mime TEXT NOT NULL,
+        data BYTEA NOT NULL,
+        updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+      )
+    `);
+  await pool.query(`
       CREATE TABLE IF NOT EXISTS invoice_settings (
         id SMALLINT PRIMARY KEY CHECK (id=1),
         data JSONB NOT NULL DEFAULT '{}'::jsonb,

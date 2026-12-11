@@ -171,24 +171,291 @@
   }
 
   /* ============ Reparatieprijzen ============ */
+  /* Layout: tabs (Modellen · Reparatiesoorten · Prijsaanpassing). Modellen is a
+   * photo grid; clicking a model opens a tidy editor with photo, details and
+   * one card per repair. Photos are stored separately (repair-model-images). */
+  var IMG_API = "/api/admin/repair-model-images";
+  function shrinkPhoto(file) {
+    return new Promise(function (resolve, reject) {
+      if (!/^image\/(jpeg|png|webp)$/i.test(file.type)) return reject(new Error(t("Gebruik een JPG-, PNG- of WEBP-afbeelding.")));
+      var url = URL.createObjectURL(file), img = new Image();
+      img.onload = function () {
+        URL.revokeObjectURL(url);
+        var k = Math.min(1, 520 / Math.max(img.width, img.height));
+        var c = document.createElement("canvas");
+        c.width = Math.max(1, Math.round(img.width * k)); c.height = Math.max(1, Math.round(img.height * k));
+        c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+        var out = c.toDataURL("image/webp", 0.86);
+        if (out.indexOf("data:image/webp") !== 0) out = c.toDataURL("image/png");
+        resolve(out);
+      };
+      img.onerror = function () { URL.revokeObjectURL(url); reject(new Error(t("De afbeelding kon niet worden gelezen."))); };
+      img.src = url;
+    });
+  }
+
   HT.pages.repairPrices = {
     render: function (view) {
-      var data = null, st = { type: "telefoon", brand: "", q: "", sel: "" };
-      var save = saver(view, function () { return { repairPrices: data }; });
+      var data = null, images = {}, st = { tab: "models", type: "telefoon", brand: "", q: "", filter: "" };
+      var save = saver(view, function () { return { repairPrices: data }; }, function () { paintGrid(); });
       var fileIn = HT.el("input", { type: "file", accept: ".csv,text/csv", hidden: true });
-      var importBtn = HT.el("button.btn", { type: "button", html: HT.icon("download", 16) + "<span>" + esc(t("CSV importeren")) + "</span>", onclick: function () { fileIn.click(); } });
-      var exportBtn = HT.el("button.btn", { type: "button", html: HT.icon("invoice", 16) + "<span>" + esc(t("CSV exporteren")) + "</span>", onclick: exportCsv });
       var preview = HT.el("a.btn", { href: "/repair.html#reparatie-boeken", target: "_blank", rel: "noopener", html: HT.icon("ext", 16) + "<span>" + esc(t("Bekijk op de site")) + "</span>" });
-      head(view, "Reparatieprijzen", "De prijzen die klanten direct zien in de zoekbalk en stap 2 van de reparatiepagina.", [preview, importBtn, exportBtn, fileIn, save.el]);
+      var csvBtn = HT.el("button.btn", { type: "button", html: HT.icon("invoice", 16) + "<span>CSV</span>", "aria-haspopup": "menu" });
+      var csvPop = HT.el("div.menu-pop", { role: "menu", hidden: true }, [
+        HT.el("button", { type: "button", role: "menuitem", html: HT.icon("download", 16) + "<span>" + esc(t("CSV importeren")) + "</span>", onclick: function () { csvPop.hidden = true; fileIn.click(); } }),
+        HT.el("button", { type: "button", role: "menuitem", html: HT.icon("invoice", 16) + "<span>" + esc(t("CSV exporteren")) + "</span>", onclick: function () { csvPop.hidden = true; exportCsv(); } })
+      ]);
+      var csvMenu = HT.el("div.menu", null, [csvBtn, csvPop]);
+      csvBtn.addEventListener("click", function (e) { e.stopPropagation(); csvPop.hidden = !csvPop.hidden; });
+      document.addEventListener("click", function (e) { if (!csvMenu.contains(e.target)) csvPop.hidden = true; });
+      head(view, "Reparatieprijzen", "Modellen, foto's en prijzen die klanten zien bij het boeken van een reparatie.", [preview, csvMenu, fileIn, save.el]);
 
-      var kpis = HT.el("div.kpis"), layout = HT.el("div.rb-layout"), side = HT.el("section.card.rb-models"), main = HT.el("section.card.rb-matrix");
+      var tabs = HT.el("div.rp-tabs", { role: "tablist" });
+      var body = HT.el("div.rp-body");
+      view.append(tabs, body);
       var repairsCard = HT.el("section.card.rb-repairs");
-      var adjustCard = HT.el("section.card.rb-adjust");
-      layout.append(side, main);
-      view.append(kpis, adjustCard, layout, repairsCard);
-      /* Shop-wide percentage on top of all repair prices (stored prices stay unchanged). */
+
+      fileIn.addEventListener("change", function () {
+        var f = fileIn.files && fileIn.files[0]; if (!f) return;
+        f.text().then(function (txt) {
+          var r = applyCsv(data, txt);
+          fileIn.value = "";
+          if (r.error) { HT.toast(t(r.error), "bad"); return; }
+          save.mark(); paintTab();
+          HT.toast(r.prices + " " + t("prijsregels ingelezen") + (r.models ? ", " + r.models + " " + t("nieuwe modellen") : "") + (r.skipped.length ? ". " + t("Overgeslagen") + ": " + r.skipped.slice(0, 3).join(", ") : "") + ". " + t("Vergeet niet op te slaan."), r.skipped.length ? "bad" : "ok");
+        });
+      });
+      function exportCsv() {
+        var blob = new Blob(["\ufeff" + toCsv(data)], { type: "text/csv;charset=utf-8" });
+        var a = HT.el("a", { href: URL.createObjectURL(blob), download: "homs-reparatieprijzen.csv" });
+        document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+      }
+      function field(label, input, hint) {
+        return HT.el("label.field", null, [HT.el("span", { text: t(label) }), input, hint ? HT.el("small.hint", { text: t(hint) }) : null]);
+      }
+      function confirmInline(btn, msg) {
+        if (btn.dataset.armed) return true;
+        btn.dataset.armed = "1"; var old = btn.innerHTML; btn.textContent = msg;
+        setTimeout(function () { delete btn.dataset.armed; btn.innerHTML = old; }, 3000);
+        return false;
+      }
+
+
+      function paintTabs() {
+        tabs.textContent = "";
+        [["models", "Modellen", "phone"], ["repairs", "Reparatiesoorten", "wrench"], ["adjust", "Prijsaanpassing", "tag"]].forEach(function (x) {
+          tabs.appendChild(HT.el("button.rp-tab" + (st.tab === x[0] ? ".on" : ""), { type: "button", role: "tab", "aria-selected": String(st.tab === x[0]), html: HT.icon(x[2], 16) + "<span>" + esc(t(x[1])) + "</span>", onclick: function () { st.tab = x[0]; paintTab(); } }));
+        });
+      }
+      function paintTab() {
+        paintTabs(); body.textContent = "";
+        if (st.tab === "repairs") { body.appendChild(repairsCard); paintRepairs(); }
+        else if (st.tab === "adjust") paintAdjust();
+        else paintModels();
+      }
+      function paintAll() { paintTab(); }
+      function paintMain() {}
+
+      /* ---- Modellen ---- */
+      function brandsOf(type) {
+        var seen = {}, out = [];
+        data.models.forEach(function (m) { if (m.type === type && !seen[m.brand]) { seen[m.brand] = 1; out.push(m.brand); } });
+        return out;
+      }
+      function visibleModels() {
+        var q = st.q.toLowerCase();
+        return data.models.filter(function (m) {
+          if (m.type !== st.type || (st.brand && m.brand !== st.brand)) return false;
+          if (q && (m.name + " " + m.aliases.join(" ")).toLowerCase().indexOf(q) < 0) return false;
+          if (st.filter === "nophoto" && images[m.id]) return false;
+          if (st.filter === "empty") { var c = coverage(m, data.repairs); if (c.filled >= c.total) return false; }
+          return true;
+        });
+      }
+      var grid = null, countsEl = null;
+      function paintModels() {
+        var ofType = data.models.filter(function (m) { return m.type === st.type; });
+        var noPhoto = ofType.filter(function (m) { return !images[m.id]; }).length;
+        var empty = ofType.filter(function (m) { var c = coverage(m, data.repairs); return c.filled < c.total; }).length;
+        var seg = HT.el("div.seg.rp-seg");
+        TYPES.forEach(function (ty) { seg.appendChild(HT.el("button" + (st.type === ty[0] ? ".on" : ""), { type: "button", text: t(ty[1]), onclick: function () { st.type = ty[0]; st.brand = ""; st.filter = ""; paintModels(); } })); });
+        var search = HT.el("input.input.rp-search", { type: "search", placeholder: t("Zoek model"), "aria-label": t("Zoek model"), value: st.q });
+        search.addEventListener("input", function () { st.q = search.value; paintGrid(); });
+        var add = HT.el("button.btn.btn-primary", { type: "button", html: HT.icon("plus", 16) + "<span>" + esc(t("Model toevoegen")) + "</span>", onclick: addModel });
+        var chips = HT.el("div.rp-chips");
+        [""].concat(brandsOf(st.type)).forEach(function (b) {
+          chips.appendChild(HT.el("button.rb-chip" + (st.brand === b ? ".on" : ""), { type: "button", text: b || t("Alle merken"), onclick: function () { st.brand = b; paintModels(); } }));
+        });
+        var filters = HT.el("div.rp-filters");
+        [["", t("Alle") + " · " + ofType.length], ["nophoto", t("Zonder foto") + " · " + noPhoto], ["empty", t("Lege prijzen") + " · " + empty]].forEach(function (f) {
+          filters.appendChild(HT.el("button.rp-filter" + (st.filter === f[0] ? ".on" : "") + (f[0] && f[1].slice(-4) !== " · 0" ? ".warn" : ""), { type: "button", text: f[1], onclick: function () { st.filter = st.filter === f[0] ? "" : f[0]; paintModels(); } }));
+        });
+        grid = HT.el("div.rp-grid");
+        body.textContent = "";
+        body.append(
+          HT.el("section.card.rp-bar", null, [HT.el("div.rp-bar-top", null, [seg, search, add]), chips, filters]),
+          grid
+        );
+        paintGrid();
+      }
+      function photoBox(m, cls) {
+        var src = images[m.id];
+        return HT.el("span." + cls + (src ? "" : ".empty"), { html: src ? '<img src="' + esc(src) + '" alt="" loading="lazy" decoding="async">' : HT.icon("phone", 26) });
+      }
+      function paintGrid() {
+        if (!grid) return;
+        grid.textContent = "";
+        var ms = visibleModels();
+        if (!ms.length) { grid.appendChild(HT.el("p.empty.rp-none", { text: t("Geen modellen gevonden.") })); return; }
+        ms.forEach(function (m) {
+          var c = coverage(m, data.repairs), tone = c.filled === 0 ? "bad" : c.filled < c.total ? "warn" : "ok";
+          grid.appendChild(HT.el("button.rp-card", { type: "button", onclick: function () { openModel(m); } }, [
+            photoBox(m, "rp-ph"),
+            HT.el("span.rp-name", { text: m.name }),
+            HT.el("span.rp-meta", null, [
+              HT.el("span.rb-count." + tone, { text: c.filled === c.total ? "✓ " + t("Compleet") : c.filled + "/" + c.total }),
+              images[m.id] ? null : HT.el("span.rp-nophoto", { text: t("Geen foto") })
+            ])
+          ]));
+        });
+      }
+
+      function addModel() {
+        var d = HT.drawer(t("Model toevoegen"));
+        d.body.parentNode.classList.add("rp-drawer-sm");
+        var brand = HT.el("input.input", { value: st.brand || "", placeholder: "Apple" });
+        var name = HT.el("input.input", { placeholder: "iPhone 17 Pro" });
+        var type = HT.el("select.input", null, TYPES.map(function (ty) { return HT.el("option", { value: ty[0], text: t(ty[1].replace(/s$/, "")), selected: ty[0] === st.type }); }));
+        var go = HT.el("button.btn.btn-primary", { type: "button", text: t("Toevoegen") });
+        go.addEventListener("click", function () {
+          var n = name.value.trim(); if (n.length < 2) { name.focus(); return; }
+          if (data.models.some(function (m) { return m.name.toLowerCase() === n.toLowerCase(); })) { HT.toast(t("Dit model bestaat al."), "bad"); return; }
+          var m = { id: uniqueId(data, n), brand: brand.value.trim() || "Overig", type: type.value, name: n, aliases: [], prices: {} };
+          data.models.unshift(m); st.type = m.type; st.brand = m.brand; st.q = ""; st.filter = "";
+          save.mark(); d.close(); paintModels(); openModel(m);
+        });
+        d.body.append(field("Merk", brand), field("Model", name), field("Soort", type), HT.el("div", { style: "margin-top:16px" }, [go]));
+        setTimeout(function () { name.focus(); }, 50);
+      }
+
+      /* ---- Model editor ---- */
+      function openModel(m) {
+        var d = HT.drawer(m.name, function () { paintModels(); });
+        d.body.parentNode.classList.add("rp-drawer");
+        var dSave = HT.el("button.btn.btn-primary.btn-sm", { type: "button", html: HT.icon("check", 15) + "<span>" + esc(t("Opslaan")) + "</span>", onclick: function () { var b = view.querySelector(".rb-save .btn-primary"); if (b && !b.disabled) b.click(); } });
+        d.top.insertBefore(dSave, d.top.lastChild);
+        var wrap = HT.el("div.rp-edit");
+        d.body.appendChild(wrap);
+        function mark() { save.mark(); }
+
+        /* Photo + details */
+        var ph = HT.el("div.rp-photo");
+        var pick = HT.el("input", { type: "file", accept: "image/jpeg,image/png,image/webp", hidden: true });
+        function paintPhoto() {
+          ph.textContent = "";
+          var src = images[m.id];
+          var box = HT.el("div.rp-photo-box" + (src ? "" : ".empty"), { html: src ? '<img src="' + esc(src) + '" alt="">' : HT.icon("phone", 40) + "<small>" + esc(t("Nog geen foto")) + "</small>" });
+          box.addEventListener("click", function () { pick.click(); });
+          var acts = HT.el("div.rp-photo-acts", null, [
+            HT.el("button.btn.btn-sm", { type: "button", html: HT.icon("plus", 14) + "<span>" + esc(t(src ? "Foto vervangen" : "Foto kiezen")) + "</span>", onclick: function () { pick.click(); } }),
+            src ? HT.el("button.btn.btn-sm.rp-ghost", { type: "button", html: HT.icon("trash", 14) + "<span>" + esc(t("Verwijderen")) + "</span>", onclick: function () {
+              HT.api(IMG_API + "/" + encodeURIComponent(m.id), { method: "DELETE" }).then(function () { delete images[m.id]; paintPhoto(); HT.toast(t("Foto verwijderd."), "ok"); }).catch(function (e) { HT.toast(e.message, "bad"); });
+            } }) : null
+          ]);
+          ph.append(box, acts, HT.el("small.hint", { text: t("Liefst een foto met witte of lichte achtergrond. Wordt direct opgeslagen.") }), pick);
+        }
+        pick.addEventListener("change", function () {
+          var f = pick.files && pick.files[0]; pick.value = ""; if (!f) return;
+          ph.classList.add("busy");
+          shrinkPhoto(f).then(function (url) { return HT.api(IMG_API + "/" + encodeURIComponent(m.id), { method: "PUT", body: { image: url } }); })
+            .then(function (r) { images[m.id] = r.url; paintPhoto(); HT.toast(t("Foto opgeslagen."), "ok"); })
+            .catch(function (e) { HT.toast(e.message || t("Upload mislukt."), "bad"); })
+            .then(function () { ph.classList.remove("busy"); });
+        });
+        paintPhoto();
+
+        var nameIn = HT.el("input.input", { value: m.name });
+        nameIn.addEventListener("change", function () { var v = nameIn.value.trim(); if (v.length >= 2) { m.name = v; d.setTitle(v); mark(); } else nameIn.value = m.name; });
+        var brandIn = HT.el("input.input", { value: m.brand });
+        brandIn.addEventListener("change", function () { m.brand = brandIn.value.trim() || "Overig"; mark(); });
+        var alias = HT.el("input.input", { value: m.aliases.join(", "), placeholder: t("Bijv. ip13, iphone13") });
+        alias.addEventListener("change", function () { m.aliases = alias.value.split(",").map(function (x) { return x.trim(); }).filter(Boolean).slice(0, 10); mark(); });
+        var statusEl = HT.el("div.rp-status");
+        function paintStatus() {
+          var c = coverage(m, data.repairs);
+          statusEl.innerHTML = HT.pill(c.filled === c.total ? "Compleet" : (c.total - c.filled) + " " + t("zonder prijs"), c.filled === c.total ? "ok" : "warn");
+        }
+        paintStatus();
+        wrap.appendChild(HT.el("section.card.rp-top", null, [ph, HT.el("div.rp-fields", null, [
+          HT.el("div.rp-two", null, [field("Modelnaam", nameIn), field("Merk", brandIn)]),
+          field("Zoekwoorden", alias, "Andere namen waarmee klanten dit toestel zoeken."),
+          statusEl
+        ])]));
+
+        /* One card per repair */
+        var list = HT.el("div.rp-repairs");
+        data.repairs.forEach(function (r) {
+          var p = m.prices[r.id] || { minutes: 60, active: true };
+          function ensure() { if (!m.prices[r.id]) m.prices[r.id] = p; }
+          var cardEl = HT.el("section.rp-rcard" + (p.active === false ? ".off" : ""));
+          var on = HT.el("input", { type: "checkbox", checked: p.active !== false, "aria-label": r.name + " " + t("online") });
+          on.addEventListener("change", function () { ensure(); p.active = on.checked; cardEl.classList.toggle("off", !on.checked); mark(); paintStatus(); });
+          var mins = HT.el("input.input.rb-min", { type: "number", min: "5", step: "5", value: p.minutes || 60, "aria-label": r.name + " " + t("minuten") });
+          mins.addEventListener("change", function () { var v = Math.round(Number(mins.value)); if (v >= 5) { ensure(); p.minutes = v; mark(); } else mins.value = p.minutes; });
+          var opts = HT.el("div.rp-opts");
+          r.options.forEach(function (o) {
+            var inp = HT.el("input.input.rb-money", { inputmode: "decimal", value: fmtNum(p[o.id]), placeholder: "—", "aria-label": r.name + " " + o.name });
+            function tone() { inp.classList.toggle("is-empty", p.active !== false && typeof p[o.id] !== "number"); }
+            inp.addEventListener("change", function () {
+              var v = num(inp.value);
+              if (inp.value.trim() && v === null) { inp.classList.add("bad"); return; }
+              inp.classList.remove("bad"); ensure(); p[o.id] = v; inp.value = fmtNum(v); tone(); mark(); paintStatus();
+            });
+            tone();
+            opts.appendChild(HT.el("label.rp-opt", null, [HT.el("span", { text: o.name, title: o.note || o.name }), HT.el("div.rb-euro", null, [HT.el("span", { text: "€" }), inp])]));
+          });
+          cardEl.append(
+            HT.el("div.rp-rhead", null, [
+              HT.el("span.rb-ico", { html: HT.icon("wrench", 16) }),
+              HT.el("strong", { text: r.name }),
+              HT.el("div.rb-dur", null, [mins, HT.el("small", { text: t("min") })]),
+              HT.el("label.rb-switch", { title: t("Online") }, [on, HT.el("i")])
+            ]),
+            opts
+          );
+          list.appendChild(cardEl);
+        });
+        wrap.appendChild(HT.el("section.card.rp-prices", null, [
+          HT.el("div.card-head", null, [HT.el("div", null, [HT.el("h3", { text: t("Prijzen") }), HT.el("p.hint", { text: t("Leeg = niet aangeboden. Alles leeg = ‘Prijs op aanvraag’. Schakelaar uit = niet tonen voor dit model.") })])]),
+          list
+        ]));
+
+        /* Bulk change (folded) */
+        var pct = HT.el("input.input", { type: "number", step: "1", value: "5", "aria-label": t("Percentage") });
+        var scope = HT.el("select.input", { "aria-label": t("Toepassen op") }, [["model", "Dit model"], ["brand", "Alle " + m.brand + "-modellen"], ["all", "Alle modellen"]].map(function (o) { return HT.el("option", { value: o[0], text: t(o[1]) }); }));
+        var round = HT.el("input", { type: "checkbox" });
+        var apply = HT.el("button.btn.btn-sm", { type: "button", text: t("Toepassen"), onclick: function () {
+          var pv = Number(pct.value); if (!isFinite(pv) || !pv || Math.abs(pv) > 90) { pct.focus(); return; }
+          var set = scope.value === "model" ? [m] : scope.value === "brand" ? data.models.filter(function (x) { return x.brand === m.brand; }) : data.models;
+          var n = bump(set, pv, round.checked); mark(); d.close(); openModel(m);
+          HT.toast(n + " " + t("prijzen aangepast. Vergeet niet op te slaan."), "ok");
+        } });
+        wrap.appendChild(HT.el("details.card.rp-more", null, [
+          HT.el("summary", { text: t("Prijzen in één keer aanpassen") }),
+          HT.el("div.rb-bulk", null, [HT.el("div.rb-pct", null, [pct, HT.el("b", { text: "%" })]), scope, HT.el("label.rb-round", null, [round, HT.el("span", { text: t("afronden op hele euro’s eindigend op 9") })]), apply])
+        ]));
+
+        var del = HT.el("button.btn.btn-danger", { type: "button", html: HT.icon("trash", 15) + "<span>" + esc(t("Model verwijderen")) + "</span>", onclick: function () {
+          if (!confirmInline(del, t("Zeker weten? Klik nog een keer"))) return;
+          data.models = data.models.filter(function (x) { return x !== m; }); mark(); d.close();
+          HT.toast(t("Model verwijderd. Vergeet niet op te slaan."), "ok");
+        } });
+        wrap.appendChild(HT.el("div.rp-foot", null, [del, HT.el("button.btn.btn-primary", { type: "button", text: t("Klaar"), onclick: function () { d.close(); } })]));
+      }
+
+      /* ---- Prijsaanpassing ---- */
       function paintAdjust() {
-        adjustCard.textContent = "";
+        var card = HT.el("section.card.rb-adjust");
         var pctIn = HT.el("input.input", { type: "number", step: "1", min: "-50", max: "100", value: String(data.adjustPercent || 0), "aria-label": t("Prijsaanpassing in procent") });
         var example = HT.el("small.rb-adjust-ex");
         function sync() {
@@ -199,177 +466,11 @@
         }
         pctIn.addEventListener("input", function () { sync(); save.mark(); });
         sync();
-        adjustCard.append(
+        card.append(
           HT.el("div.rb-adjust-text", null, [HT.el("h3", { text: t("Prijsaanpassing voor alle reparaties") }), HT.el("p.hint", { text: t("Verhoog of verlaag alle reparatieprijzen tegelijk. De prijzen hieronder blijven zoals ingevuld; klanten zien de aangepaste prijs (afgerond op hele euro’s).") })]),
           HT.el("div.rb-adjust-ctl", null, [HT.el("div.rb-pct", null, [pctIn, HT.el("b", { text: "%" })]), example])
         );
-      }
-
-      fileIn.addEventListener("change", function () {
-        var f = fileIn.files && fileIn.files[0]; if (!f) return;
-        f.text().then(function (txt) {
-          var r = applyCsv(data, txt);
-          fileIn.value = "";
-          if (r.error) { HT.toast(t(r.error), "bad"); return; }
-          save.mark(); paintAll();
-          HT.toast(r.prices + " " + t("prijsregels ingelezen") + (r.models ? ", " + r.models + " " + t("nieuwe modellen") : "") + (r.skipped.length ? ". " + t("Overgeslagen") + ": " + r.skipped.slice(0, 3).join(", ") : "") + ". " + t("Vergeet niet op te slaan."), r.skipped.length ? "bad" : "ok");
-        });
-      });
-      function exportCsv() {
-        var blob = new Blob(["﻿" + toCsv(data)], { type: "text/csv;charset=utf-8" });
-        var a = HT.el("a", { href: URL.createObjectURL(blob), download: "homs-reparatieprijzen.csv" });
-        document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 500);
-      }
-
-      function kpi(label, value, ico, tone) {
-        return HT.el("div.card.kpi", null, [HT.el("span.ico." + tone, { html: HT.icon(ico, 24) }), HT.el("div", null, [HT.el("small", { text: t(label) }), HT.el("strong", { text: String(value) })])]);
-      }
-      function paintKpis() {
-        var filled = 0, missing = 0;
-        data.models.forEach(function (m) { var c = coverage(m, data.repairs); filled += c.filled; if (c.filled < c.total) missing++; });
-        kpis.textContent = "";
-        kpis.append(kpi("Modellen", data.models.length, "phone", "blue"), kpi("Prijzen ingevuld", filled, "check", "teal"),
-          kpi("Modellen met lege prijzen", missing, "tag", "sky"), kpi("Reparatiesoorten", data.repairs.length, "wrench", "purple"));
-      }
-      function brandsOf(type) {
-        var seen = {}, out = [];
-        data.models.forEach(function (m) { if (m.type === type && !seen[m.brand]) { seen[m.brand] = 1; out.push(m.brand); } });
-        return out;
-      }
-      function visibleModels() {
-        var q = st.q.toLowerCase();
-        return data.models.filter(function (m) { return m.type === st.type && (!st.brand || m.brand === st.brand) && (!q || (m.name + " " + m.aliases.join(" ")).toLowerCase().indexOf(q) > -1); });
-      }
-
-      function paintSide() {
-        side.textContent = "";
-        var seg = HT.el("div.seg");
-        TYPES.forEach(function (ty) { seg.appendChild(HT.el("button" + (st.type === ty[0] ? ".on" : ""), { type: "button", text: t(ty[1]), onclick: function () { st.type = ty[0]; st.brand = ""; st.sel = ""; paintAll(); } })); });
-        var chips = HT.el("div.rb-chips");
-        [""].concat(brandsOf(st.type)).forEach(function (b) {
-          chips.appendChild(HT.el("button.rb-chip" + (st.brand === b ? ".on" : ""), { type: "button", text: b || t("Alle"), onclick: function () { st.brand = b; paintSide(); } }));
-        });
-        var search = HT.el("input.input", { type: "search", placeholder: t("Zoek model"), "aria-label": t("Zoek model"), value: st.q });
-        search.addEventListener("input", function () { st.q = search.value; paintList(); });
-        var list = HT.el("div.rb-list");
-        side.append(seg, chips, search, list, HT.el("button.btn.rb-add", { type: "button", html: HT.icon("plus", 16) + "<span>" + esc(t("Model toevoegen")) + "</span>", onclick: addModel }));
-        function paintList() {
-          list.textContent = "";
-          var ms = visibleModels();
-          if (!ms.length) { list.appendChild(HT.el("p.empty", { text: t("Geen modellen gevonden.") })); return; }
-          ms.forEach(function (m) {
-            var c = coverage(m, data.repairs), tone = c.filled === 0 ? "bad" : c.filled < c.total ? "warn" : "ok";
-            list.appendChild(HT.el("button.rb-item" + (st.sel === m.id ? ".on" : ""), { type: "button", onclick: function () { st.sel = m.id; paintSide(); paintMain(); } }, [
-              HT.el("span", { text: m.name }), HT.el("span.rb-count." + tone, { text: c.filled + "/" + c.total })
-            ]));
-          });
-        }
-        paintList();
-      }
-
-      function addModel() {
-        var d = HT.drawer(t("Model toevoegen"));
-        var brand = HT.el("input.input", { value: st.brand || "", placeholder: "Apple" });
-        var name = HT.el("input.input", { placeholder: "iPhone 17 Pro" });
-        var type = HT.el("select.input", null, TYPES.map(function (ty) { return HT.el("option", { value: ty[0], text: t(ty[1].replace(/s$/, "")), selected: ty[0] === st.type }); }));
-        var go = HT.el("button.btn.btn-primary", { type: "button", text: t("Toevoegen") });
-        go.addEventListener("click", function () {
-          var n = name.value.trim(); if (n.length < 2) { name.focus(); return; }
-          if (data.models.some(function (m) { return m.name.toLowerCase() === n.toLowerCase(); })) { HT.toast(t("Dit model bestaat al."), "bad"); return; }
-          var m = { id: uniqueId(data, n), brand: brand.value.trim() || "Overig", type: type.value, name: n, aliases: [], prices: {} };
-          data.models.push(m); st.type = m.type; st.brand = m.brand; st.sel = m.id; st.q = "";
-          save.mark(); d.close(); paintAll();
-        });
-        d.body.append(field("Merk", brand), field("Model", name), field("Soort", type), HT.el("div", { style: "margin-top:16px" }, [go]));
-        setTimeout(function () { name.focus(); }, 50);
-      }
-      function field(label, input, hint) {
-        return HT.el("label.field", null, [HT.el("span", { text: t(label) }), input, hint ? HT.el("small.hint", { text: t(hint) }) : null]);
-      }
-
-      function paintMain() {
-        main.textContent = "";
-        var m = data.models.filter(function (x) { return x.id === st.sel; })[0];
-        if (!m) {
-          main.appendChild(HT.el("div.rb-empty", null, [HT.el("span", { html: HT.icon("phone", 34) }), HT.el("strong", { text: t("Kies links een model") }), HT.el("p", { text: t("Vul per reparatie de prijs in. Lege prijzen tonen we als ‘Prijs op aanvraag’.") })]));
-          return;
-        }
-        var c = coverage(m, data.repairs);
-        var nameIn = HT.el("input.input.rb-title", { value: m.name, "aria-label": t("Modelnaam") });
-        nameIn.addEventListener("change", function () { var v = nameIn.value.trim(); if (v.length >= 2) { m.name = v; save.mark(); paintSide(); } else nameIn.value = m.name; });
-        var del = HT.el("button.btn.btn-sm.btn-danger", { type: "button", html: HT.icon("trash", 15) + "<span>" + esc(t("Verwijderen")) + "</span>", onclick: function () {
-          if (!confirmInline(del, t("Zeker weten?"))) return;
-          data.models = data.models.filter(function (x) { return x !== m; }); st.sel = ""; save.mark(); paintAll();
-        } });
-        main.appendChild(HT.el("div.rb-mhead", null, [
-          HT.el("div.rb-mtitle", null, [nameIn, HT.el("span", { html: HT.pill(c.filled === c.total ? "Compleet" : (c.total - c.filled) + " " + t("zonder prijs"), c.filled === c.total ? "ok" : "warn") })]),
-          del
-        ]));
-        var alias = HT.el("input.input", { value: m.aliases.join(", "), placeholder: t("Bijv. ip13, iphone13") });
-        alias.addEventListener("change", function () { m.aliases = alias.value.split(",").map(function (x) { return x.trim(); }).filter(Boolean).slice(0, 10); save.mark(); });
-        var brandIn = HT.el("input.input", { value: m.brand });
-        brandIn.addEventListener("change", function () { m.brand = brandIn.value.trim() || "Overig"; save.mark(); paintSide(); });
-        main.appendChild(HT.el("div.rb-meta", null, [field("Merk", brandIn), field("Zoekwoorden", alias, "Andere namen waarmee klanten dit toestel zoeken.")]));
-
-        /* Bulk change */
-        var pct = HT.el("input.input", { type: "number", step: "1", value: "5", "aria-label": t("Percentage") });
-        var scope = HT.el("select.input", { "aria-label": t("Toepassen op") }, [["model", "Dit model"], ["brand", "Alle " + m.brand + "-modellen"], ["all", "Alle modellen"]].map(function (o) { return HT.el("option", { value: o[0], text: t(o[1]) }); }));
-        var round = HT.el("input", { type: "checkbox" });
-        var apply = HT.el("button.btn.btn-sm", { type: "button", text: t("Toepassen"), onclick: function () {
-          var p = Number(pct.value); if (!isFinite(p) || !p || Math.abs(p) > 90) { pct.focus(); return; }
-          var set = scope.value === "model" ? [m] : scope.value === "brand" ? data.models.filter(function (x) { return x.brand === m.brand; }) : data.models;
-          var n = bump(set, p, round.checked); save.mark(); paintMain(); paintKpis();
-          HT.toast(n + " " + t("prijzen aangepast. Vergeet niet op te slaan."), "ok");
-        } });
-        main.appendChild(HT.el("div.rb-bulk", null, [HT.el("span", { text: t("Prijzen aanpassen met") }), HT.el("div.rb-pct", null, [pct, HT.el("b", { text: "%" })]), scope,
-          HT.el("label.rb-round", null, [round, HT.el("span", { text: t("afronden op ,99 → hele euro’s eindigend op 9") })]), apply]));
-
-        /* One row per repair; each repair shows its own options (1 to 4). */
-        var list = HT.el("div.rb-prices");
-        list.appendChild(HT.el("div.rb-phead", null, [HT.el("span", { text: t("Reparatie") }), HT.el("span", { text: t("Opties en prijzen") }), HT.el("span", { text: t("Duur") }), HT.el("span", { text: t("Online") })]));
-        data.repairs.forEach(function (r) {
-          var p = m.prices[r.id] || { minutes: 60, active: true };
-          function ensure() { if (!m.prices[r.id]) m.prices[r.id] = p; }
-          var noPrice = function () { return !r.options.some(function (o) { return typeof p[o.id] === "number"; }); };
-          var opts = HT.el("div.rb-opts");
-          r.options.forEach(function (o) {
-            var inp = HT.el("input.input.rb-money", { inputmode: "decimal", value: fmtNum(p[o.id]), placeholder: "—", "aria-label": r.name + " " + o.name });
-            inp.addEventListener("change", function () {
-              var v = num(inp.value);
-              if (inp.value.trim() && v === null) { inp.classList.add("bad"); return; }
-              inp.classList.remove("bad"); ensure(); p[o.id] = v; inp.value = fmtNum(v); save.mark(); paintKpis(); paintSideCounts(); markEmpty();
-            });
-            opts.appendChild(HT.el("label.rb-opt", null, [HT.el("small", { text: o.name, title: o.note || o.name }), HT.el("div.rb-euro", null, [HT.el("span", { text: "€" }), inp])]));
-          });
-          function markEmpty() { row.classList.toggle("empty", p.active !== false && noPrice()); }
-          var mins = HT.el("input.input.rb-min", { type: "number", min: "5", step: "5", value: p.minutes || 60, "aria-label": r.name + " " + t("minuten") });
-          mins.addEventListener("change", function () { var v = Math.round(Number(mins.value)); if (v >= 5) { ensure(); p.minutes = v; save.mark(); } else mins.value = p.minutes; });
-          var on = HT.el("input", { type: "checkbox", checked: p.active !== false, "aria-label": r.name + " " + t("online") });
-          on.addEventListener("change", function () { ensure(); p.active = on.checked; save.mark(); paintKpis(); paintSideCounts(); row.classList.toggle("off", !on.checked); markEmpty(); });
-          var row = HT.el("div.rb-prow" + (p.active === false ? ".off" : ""), null, [
-            HT.el("div.rb-rep", null, [HT.el("span.rb-ico", { html: HT.icon("wrench", 16) }), HT.el("strong", { text: r.name })]),
-            opts,
-            HT.el("div.rb-dur", null, [mins, HT.el("small", { text: t("min") })]),
-            HT.el("label.rb-switch", null, [on, HT.el("i")])
-          ]);
-          markEmpty();
-          list.appendChild(row);
-        });
-        main.appendChild(list);
-        main.appendChild(HT.el("p.hint", { text: t("Leeg = niet aangeboden voor dit model. Alles leeg = ‘Prijs op aanvraag’. Uit = deze reparatie wordt voor dit model niet getoond. Opties beheer je onderaan bij Reparatiesoorten.") }));
-      }
-      function paintSideCounts() {
-        side.querySelectorAll(".rb-item").forEach(function (b, i) {
-          var m = visibleModels()[i]; if (!m) return;
-          var c = coverage(m, data.repairs), s = b.querySelector(".rb-count");
-          s.textContent = c.filled + "/" + c.total; s.className = "rb-count " + (c.filled === 0 ? "bad" : c.filled < c.total ? "warn" : "ok");
-        });
-      }
-      function confirmInline(btn, msg) {
-        if (btn.dataset.armed) return true;
-        btn.dataset.armed = "1"; var old = btn.innerHTML; btn.textContent = msg;
-        setTimeout(function () { delete btn.dataset.armed; btn.innerHTML = old; }, 3000);
-        return false;
+        body.appendChild(card);
       }
 
       function paintRepairs() {
@@ -423,15 +524,12 @@
         repairsCard.appendChild(rows);
       }
 
-      function paintAll() { paintKpis(); paintAdjust(); paintSide(); paintMain(); paintRepairs(); }
 
       HT.api(API).then(function (r) {
         data = r.repairPrices;
-        var first = data.models.filter(function (m) { return m.type === st.type; })[0];
-        st.sel = first ? first.id : "";
-        st.brand = first ? first.brand : "";
-        paintAll();
-      }).catch(function (e) { loadError(view, e); });
+        return HT.api(IMG_API).then(function (x) { images = (x && x.images) || {}; }, function () { images = {}; });
+      }).then(function () { paintTab(); })
+        .catch(function (e) { loadError(view, e); });
     }
   };
 

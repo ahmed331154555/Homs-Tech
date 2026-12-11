@@ -123,7 +123,32 @@
   function loadCatalog() {
     return fetch("/api/repair/catalog", { headers: { Accept: "application/json" }, credentials: "same-origin" })
       .then(function (r) { if (!r.ok) throw new Error(); return r.json(); })
-      .then(function (data) { catalog = data; });
+      .then(function (data) { catalog = data; loadSaleImages(); });
+  }
+  /* Photos: an uploaded model photo wins; otherwise reuse the photo of the
+   * same phone from the "Telefoons" catalogue; otherwise a neutral icon. */
+  var saleImages = {};
+  function normName(v) { return String(v || "").toLowerCase().replace(/[^a-z0-9]+/g, ""); }
+  function loadSaleImages() {
+    if (!catalog || !catalog.models.some(function (m) { return !m.image; })) return;
+    fetch("/api/site?view=devices", { headers: { Accept: "application/json" } })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (d) {
+        var found = false;
+        ((d && d.phones) || []).forEach(function (p) {
+          var g = p && p.colorGalleryImages, img = "";
+          if (g && typeof g === "object") Object.keys(g).some(function (k) { var a = g[k]; if (Array.isArray(a) && typeof a[0] === "string" && /^\/api\//.test(a[0])) { img = a[0]; return true; } return false; });
+          var key = normName(p && p.name);
+          if (img && key && !saleImages[key]) { saleImages[key] = img; found = true; }
+        });
+        if (found && S.step === 1 && mount) render();
+      })
+      .catch(function () {});
+  }
+  function modelImage(m) { return (m && (m.image || saleImages[normName(m.name)])) || ""; }
+  function modelThumb(m, size) {
+    var src = modelImage(m);
+    return src ? '<img src="' + esc(src) + '" alt="" loading="lazy" decoding="async" width="' + size + '" height="' + size + '">' : icon(m && m.type === "tablet" ? "tablet" : "phone", Math.round(size / 3));
   }
   function loadSchedule(force) {
     if ((schedule && !force) || scheduleLoading) return Promise.resolve(schedule);
@@ -209,7 +234,7 @@
     } else {
       html += '<div class="rw-filter">' + icon("search", 18) + '<input type="search" data-field="modelFilter" placeholder="Zoek je model" aria-label="Zoek je model" value="' + esc(S.modelFilter) + '"></div>';
       html += '<div class="rw-models">' + (list.length ? list.map(function (m) {
-        return '<button type="button" class="rw-model' + (S.modelId === m.id ? " on" : "") + '" data-model="' + esc(m.id) + '">' + esc(m.name) + "</button>";
+        return '<button type="button" class="rw-model rw-model-card' + (S.modelId === m.id ? " on" : "") + '" data-model="' + esc(m.id) + '" aria-pressed="' + (S.modelId === m.id) + '"><span class="rw-model-ph' + (modelImage(m) ? "" : " empty") + '">' + modelThumb(m, 120) + '</span><span class="rw-model-name">' + esc(m.name) + "</span></button>";
       }).join("") : '<p class="rw-empty">Geen model gevonden. Kies <b>Ander merk</b> en typ je toestel.</p>') + "</div>";
     }
     html += actions(1);
@@ -298,7 +323,7 @@
 
   function summary() {
     var m = model(), q = quote();
-    var rows = '<div class="rw-sum-row"><span>Toestel</span><b>' + (m ? esc(m.name) : "—") + "</b></div>";
+    var rows = (m && modelImage(m) ? '<div class="rw-sum-device"><span class="rw-sum-ph">' + modelThumb(m, 56) + "</span><div><small>Toestel</small><b>" + esc(m.name) + "</b></div></div>" : '<div class="rw-sum-row"><span>Toestel</span><b>' + (m ? esc(m.name) : "—") + "</b></div>");
     rows += q.items.length ? q.items.map(function (i) {
       return '<div class="rw-sum-row"><span>' + esc(i.name) + (i.quality ? " <em>" + esc(optionName(i.id, i.quality)) + "</em>" : "") + "</span><b>" + (i.price === null ? (i.name === "Diagnose" ? "na diagnose" : "op aanvraag") : euro(i.price)) + "</b></div>";
     }).join("") : '<div class="rw-sum-row"><span>Reparatie</span><b>—</b></div>';
