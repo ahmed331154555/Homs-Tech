@@ -227,6 +227,28 @@ async function initializeDatabaseSchema(pool) {
   await pool.query(
     `ALTER TABLE service_orders ADD COLUMN IF NOT EXISTS extra_fields TEXT DEFAULT '{}'`,
   );
+  // Repair work order (Admin › Reparaties): technician, due date, intake
+  // details and parts with cost; photos live in repair_order_photos.
+  await pool.query(
+    `ALTER TABLE service_orders ADD COLUMN IF NOT EXISTS technician TEXT NOT NULL DEFAULT ''`,
+  );
+  await pool.query(
+    `ALTER TABLE service_orders ADD COLUMN IF NOT EXISTS due_at TIMESTAMPTZ`,
+  );
+  await pool.query(
+    `ALTER TABLE service_orders ADD COLUMN IF NOT EXISTS workorder JSONB NOT NULL DEFAULT '{}'::jsonb`,
+  );
+  await pool.query(`
+      CREATE TABLE IF NOT EXISTS repair_order_photos (
+        id BIGSERIAL PRIMARY KEY,
+        order_id INTEGER NOT NULL REFERENCES service_orders(id) ON DELETE CASCADE,
+        mime TEXT NOT NULL,
+        data BYTEA NOT NULL,
+        caption TEXT NOT NULL DEFAULT '',
+        created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+      );
+      CREATE INDEX IF NOT EXISTS repair_order_photos_order_idx ON repair_order_photos(order_id);
+    `);
   await pool.query(`
       CREATE UNIQUE INDEX IF NOT EXISTS service_orders_repair_appointment_unique
       ON service_orders (appointment_date, appointment_time)

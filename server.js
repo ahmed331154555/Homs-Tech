@@ -19,6 +19,7 @@ app.set("trust proxy", 1);
 app.use(securityHeaders({ production: process.env.NODE_ENV === "production" }));
 app.use(sameOriginGuard());
 const { registerAdminOrderRoutes } = require("./routes/admin-orders");
+const { registerRepairWorkorderRoutes } = require("./routes/repair-workorders");
 const {
   registerAdminWebshopOrderRoutes,
 } = require("./routes/admin-webshop-orders");
@@ -632,6 +633,7 @@ registerAdminOrderRoutes(app, {
   fetchImpl: fetch,
   getEnv: () => process.env,
 });
+registerRepairWorkorderRoutes(app, { pool, requirePermission });
 registerRepairTrackingRoutes(app, {
   pool,
   requirePermission,

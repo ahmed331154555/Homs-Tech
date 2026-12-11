@@ -368,7 +368,8 @@ function registerAdminOrderRoutes(
                 END AS extra_fields,
                 name, email, phone, username, imei, notes, status, created_at,
                 to_char(appointment_date, 'YYYY-MM-DD') AS appointment_date,
-                appointment_time
+                appointment_time, technician, due_at, workorder,
+                (SELECT COUNT(*)::int FROM repair_order_photos p WHERE p.order_id = service_orders.id) AS photo_count
          FROM service_orders
          WHERE LOWER(service_category) IN ('reparatie','repair')
          ORDER BY created_at DESC`,
@@ -389,6 +390,7 @@ function registerAdminOrderRoutes(
             if (meta.repairQuote === true) queueMeta.repairQuote = true;
             if (typeof meta.brand === "string") queueMeta.brand = meta.brand;
             if (typeof meta.model === "string") queueMeta.model = meta.model;
+            if (meta.source === "walk-in") queueMeta.source = "walk-in";
 
             if (
               meta.offer &&
