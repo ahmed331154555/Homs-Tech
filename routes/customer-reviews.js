@@ -144,7 +144,7 @@ function registerCustomerReviewRoutes(
       console.error("[REVIEWS] Public list failed:", error);
       return res
         .status(500)
-        .json({ error: "Taidot konden niet worden geladen." });
+        .json({ error: "Beoordelingen konden niet worden geladen." });
     }
   });
 
