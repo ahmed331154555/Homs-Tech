@@ -118,7 +118,28 @@ html.homs-chat-open,html.homs-chat-open body{overflow:hidden!important}
 html.homs-chat-open #homs-ai-launch{display:none}
 }
 `;
+  /* Keep the chat button clear of sticky bars at the bottom of the screen
+   * (repair wizard "Verder" bar, checkout bars, …). */
+  style.textContent += "#homs-ai-launch{transform:translateY(calc(-1 * var(--homs-float-lift,0px)));transition:transform .2s ease}";
   document.head.appendChild(style);
+  let liftFrame = 0;
+  function updateLift() {
+    liftFrame = 0;
+    let lift = 0;
+    const vh = window.innerHeight;
+    document.querySelectorAll(".rw-bar, [data-float-avoid]").forEach(function (el) {
+      if (!el.offsetParent) return;
+      const r = el.getBoundingClientRect();
+      if (r.height && r.top < vh && r.bottom > vh - 90 && r.right > window.innerWidth - 90)
+        lift = Math.max(lift, Math.ceil(vh - r.top) + 6);
+    });
+    document.documentElement.style.setProperty("--homs-float-lift", lift + "px");
+  }
+  function queueLift() { if (!liftFrame) liftFrame = requestAnimationFrame(updateLift); }
+  window.addEventListener("scroll", queueLift, { passive: true });
+  window.addEventListener("resize", queueLift);
+  document.addEventListener("click", function () { setTimeout(queueLift, 120); }, true);
+  setTimeout(queueLift, 400);
 
   const launch = document.createElement("button");
   launch.id = "homs-ai-launch";

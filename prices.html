@@ -219,7 +219,7 @@
           <h1 id="pqTitle">Wat kost jouw <span>reparatie?</span></h1>
           <p id="pqSub">Vertel ons wat er mis is. Je krijgt snel een vrijblijvend prijsvoorstel.</p>
           <div class="pq-cta">
-            <a class="pq-btn pq-blue" href="#prijs-aanvragen">Prijs aanvragen</a>
+            <a class="pq-btn pq-blue" href="#prijslijst">Bekijk prijzen</a>
             <a class="pq-btn pq-green" data-wa data-wa-text="Hallo HOMS TECH, ik wil graag een prijs voor een reparatie." href="contact.html" target="_blank">
               <svg viewBox="0 0 32 32" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M16.04 3C9.4 3 4.02 8.37 4.02 15c0 2.12.55 4.19 1.6 6.01L4 28l7.17-1.88A12 12 0 0 0 16.04 27C22.67 27 28.05 21.63 28.05 15S22.67 3 16.04 3Zm0 21.98c-1.8 0-3.56-.48-5.1-1.4l-.37-.22-4.25 1.11 1.14-4.14-.24-.38A9.94 9.94 0 0 1 6.05 15c0-5.5 4.49-9.98 9.99-9.98S26.03 9.5 26.03 15s-4.49 9.98-9.99 9.98Zm5.48-7.47c-.3-.15-1.78-.88-2.05-.98-.28-.1-.48-.15-.68.15-.2.3-.78.98-.95 1.18-.18.2-.35.22-.65.08-.3-.15-1.27-.47-2.42-1.5-.9-.8-1.5-1.78-1.67-2.08-.18-.3-.02-.46.13-.6.13-.13.3-.35.45-.52.15-.18.2-.3.3-.5.1-.2.05-.38-.02-.53-.08-.15-.68-1.63-.93-2.23-.24-.58-.49-.5-.68-.51h-.58c-.2 0-.53.08-.8.38-.28.3-1.05 1.03-1.05 2.5s1.08 2.9 1.23 3.1c.15.2 2.12 3.23 5.13 4.53.72.31 1.28.5 1.71.64.72.23 1.38.2 1.9.12.58-.09 1.78-.73 2.03-1.43.25-.7.25-1.3.18-1.43-.08-.13-.28-.2-.58-.35Z"/></svg>WhatsApp</a>
           </div>
@@ -230,6 +230,21 @@
           </ul>
           <img class="pq-phone" id="pqImg" alt="" width="440" height="450" decoding="async" hidden />
         </div>
+      </section>
+
+      <!-- 2. Price list from the live repair catalogue -->
+      <section class="pq-card pl" id="prijslijst" aria-labelledby="plTitle">
+        <div class="pl-head">
+          <h2 id="plTitle">Prijslijst</h2>
+          <p>Kies je toestel en zie direct wat een reparatie kost. Prijzen zijn inclusief btw, onderdeel en arbeid.</p>
+        </div>
+        <div class="pl-brands" id="plBrands" role="group" aria-label="Merk"></div>
+        <label class="pl-pick">
+          <span class="pq-sr">Model</span>
+          <select id="plModel" aria-label="Kies je model"><option>Prijzen laden…</option></select>
+        </label>
+        <div id="plResult" class="pl-result" aria-live="polite"></div>
+        <p class="pl-foot">Staat je toestel er niet tussen of weet je niet wat er mis is? <a href="#prijs-aanvragen">Vraag een vrijblijvend prijsvoorstel aan</a>.</p>
       </section>
 
       <!-- 2. How it works -->
@@ -361,6 +376,35 @@
       .pq-trust{display:flex;justify-content:center;flex-wrap:wrap;gap:6px 18px;list-style:none;margin:0;padding:0;color:#c7d6e6;font-size:14px}
       .pq-trust li::before{content:"✓";color:#19d66b;font-weight:900;margin-right:6px}
       .pq-phone{display:block;width:min(300px,70%);height:auto;margin:28px auto -34px;border-radius:26px 26px 0 0;filter:drop-shadow(0 -10px 40px rgba(56,176,255,.25))}
+
+      /* Price list */
+      .pl-head h2{margin:0 0 6px}
+      .pl-head p{margin:0 0 16px;color:#52647a;font-size:15px;line-height:1.5}
+      .pl-brands{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;margin-bottom:12px;scrollbar-width:none}
+      .pl-brands button{flex:0 0 auto;min-height:40px;padding:0 16px;border:1.5px solid #dfe7f0;border-radius:999px;background:#fff;color:#1f3550;font:inherit;font-size:14px;font-weight:700;cursor:pointer}
+      .pl-brands button[aria-pressed="true"]{border-color:#1683f8;background:#eef6ff;color:#0b63ce}
+      .pl-pick select{width:100%;min-height:52px;padding:0 44px 0 16px;border:1.5px solid #dfe7f0;border-radius:14px;background:#f8fafc url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='2.4'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") right 14px center/18px no-repeat;font:inherit;font-size:16px;font-weight:650;color:#0f2540;appearance:none;-webkit-appearance:none}
+      .pl-pick select:focus{outline:none;border-color:#1683f8;background-color:#fff;box-shadow:0 0 0 3px rgba(22,131,248,.15)}
+      .pl-result{margin-top:14px}
+      .pl-model{display:flex;align-items:center;gap:14px;margin-bottom:10px}
+      .pl-model .ph{flex:0 0 64px;height:64px;border-radius:14px;background:#f3f6fa;display:grid;place-items:center;overflow:hidden;color:#a3b2c4}
+      .pl-model .ph img{width:100%;height:100%;object-fit:contain;mix-blend-mode:multiply;padding:5px}
+      .pl-model b{display:block;font-size:18px;color:#0f2540}
+      .pl-model small{color:#64748b;font-size:13px}
+      .pl-rows{display:flex;flex-direction:column;border:1px solid #e3ebf2;border-radius:16px;overflow:hidden}
+      .pl-row{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:12px;align-items:center;padding:14px 16px;border-top:1px solid #eef2f6;color:inherit;text-decoration:none;transition:background .15s}
+      .pl-row:first-child{border-top:0}
+      .pl-row:hover{background:#f7fbff}
+      .pl-row strong{display:block;font-size:15.5px;color:#0f2540}
+      .pl-row small{display:block;color:#64748b;font-size:12.5px;margin-top:2px;line-height:1.4}
+      .pl-price{text-align:right;white-space:nowrap}
+      .pl-price span{display:block;font-size:11.5px;color:#64748b;font-weight:600}
+      .pl-price b{font-size:18px;color:#0f2540}
+      .pl-go{display:inline-flex;align-items:center;justify-content:center;min-height:38px;padding:0 14px;border-radius:11px;background:#1683f8;color:#fff;font-size:13.5px;font-weight:700}
+      .pl-none{padding:14px 16px;color:#64748b;font-size:14px}
+      .pl-foot{margin:14px 0 0;font-size:14px;color:#52647a}
+      .pl-foot a{color:#1366c9;font-weight:700}
+      @media(max-width:600px){.pl-row{gap:10px;padding:12px 12px 12px 14px}.pl-go{min-height:34px;padding:0 11px;font-size:13px}.pl-price b{font-size:16.5px}.pl-row strong{font-size:15px}}
       .pq-card{position:relative;max-width:900px;margin:18px auto 0;background:#fff;border:1px solid #e3ebf2;border-radius:24px;padding:28px;box-shadow:0 12px 34px rgba(7,29,45,.07)}
       .pq-card h2{text-align:center;font-size:clamp(21px,2.6vw,28px);color:var(--navy);margin:0 0 18px}
       .pq-how{margin-top:-18px;z-index:2;box-shadow:0 22px 50px rgba(7,29,45,.14)}
@@ -770,6 +814,51 @@
         show(1);
       })();
     </script>
-    <script src="assets/homs-ai-chat.js?v=20261206-chatb" defer></script>
-  </body>
+    <script src="assets/homs-ai-chat.js?v=20261211-chatc" defer></script>
+      <script>
+      /* Price list: reads the same catalogue as the booking wizard. */
+      (function () {
+        var brandsEl = document.getElementById("plBrands"), sel = document.getElementById("plModel"), out = document.getElementById("plResult");
+        if (!brandsEl) return;
+        var cat = null, brand = "";
+        var esc = function (v) { return String(v == null ? "" : v).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); };
+        var eur = function (n) { return new Intl.NumberFormat("nl-NL", { style: "currency", currency: "EUR", maximumFractionDigits: n % 1 ? 2 : 0 }).format(n); };
+        var PHONE = '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="6" y="2.5" width="12" height="19" rx="3"/><path d="M10.5 18.5h3"/></svg>';
+        function models() { return cat.models.filter(function (m) { return m.brand === brand; }); }
+        function paintBrands() {
+          var seen = {}, list = [];
+          cat.models.forEach(function (m) { if (!seen[m.brand]) { seen[m.brand] = 1; list.push(m.brand); } });
+          brandsEl.innerHTML = list.map(function (b) { return '<button type="button" aria-pressed="' + (b === brand) + '" data-b="' + esc(b) + '">' + esc(b) + "</button>"; }).join("");
+        }
+        function paintSelect(keep) {
+          var ms = models();
+          sel.innerHTML = ms.map(function (m) { return '<option value="' + esc(m.id) + '">' + esc(m.name) + "</option>"; }).join("");
+          if (keep && ms.some(function (m) { return m.id === keep; })) sel.value = keep;
+          paintModel();
+        }
+        function paintModel() {
+          var m = cat.models.filter(function (x) { return x.id === sel.value; })[0];
+          if (!m) { out.innerHTML = ""; return; }
+          var rows = cat.repairs.map(function (r) {
+            var p = m.prices && m.prices[r.id];
+            if (!p || p.active === false) return "";
+            var opts = r.options.map(function (o) { return typeof p[o.id] === "number" ? { o: o, v: p[o.id] } : null; }).filter(Boolean);
+            if (!opts.length) return "";
+            var min = Math.min.apply(null, opts.map(function (x) { return x.v; }));
+            var detail = opts.length > 1 ? opts.map(function (x) { return esc(x.o.name) + " " + eur(x.v); }).join(" · ") : esc(r.description || "");
+            var href = "repair.html?model=" + encodeURIComponent(m.id) + "&repair=" + encodeURIComponent(r.id) + "#reparatie-boeken";
+            return '<a class="pl-row" href="' + href + '"><div><strong>' + esc(r.name) + "</strong><small>" + detail + (p.minutes ? " · ± " + p.minutes + " min" : "") + '</small></div><div class="pl-price">' + (opts.length > 1 ? "<span>vanaf</span>" : "") + "<b>" + eur(min) + '</b></div><span class="pl-go">Boek</span></a>';
+          }).join("");
+          out.innerHTML = '<div class="pl-model"><span class="ph">' + (m.image ? '<img src="' + esc(m.image) + '" alt="" loading="lazy">' : PHONE) + "</span><div><b>" + esc(m.name) + "</b><small>Reparatie aan huis of opsturen</small></div></div>" +
+            '<div class="pl-rows">' + (rows || '<div class="pl-none">Voor dit toestel geven we de prijs op aanvraag. <a href="#prijs-aanvragen">Vraag een prijs aan</a>.</div>') + "</div>";
+        }
+        brandsEl.addEventListener("click", function (e) { var b = e.target.closest("button[data-b]"); if (!b) return; brand = b.dataset.b; paintBrands(); paintSelect(); });
+        sel.addEventListener("change", paintModel);
+        fetch("/api/repair/catalog", { headers: { Accept: "application/json" } }).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
+          if (!d || !Array.isArray(d.models) || !d.models.length) { document.getElementById("prijslijst").hidden = true; return; }
+          cat = d; brand = d.models[0].brand; paintBrands(); paintSelect();
+        }).catch(function () { document.getElementById("prijslijst").hidden = true; });
+      })();
+    </script>
+</body>
 </html>

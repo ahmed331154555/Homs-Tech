@@ -33,12 +33,13 @@
   function state(b) {
     var d = today();
     if (!b.active) return ["Uit", "mut"];
+    if (/^nieuwe actie$/i.test(String(b.title || "").trim()) && !b.text && !b.highlight && !b.code) return ["Nog invullen", "warn"];
     if (b.startsAt && d < b.startsAt) return ["Gepland", "info"];
     if (b.endsAt && d > b.endsAt) return ["Verlopen", "bad"];
     return ["Live", "ok"];
   }
   function blank() {
-    return { id: "actie-" + Date.now().toString(36), active: true, kicker: "Actie", title: "Nieuwe actie", highlight: "", text: "", code: "", note: "", buttonText: "Bekijk", buttonLink: "devices.html", image: "", theme: "navy", placements: ["home"], startsAt: today(), endsAt: "" };
+    return { id: "actie-" + Date.now().toString(36), active: false, kicker: "Actie", title: "Nieuwe actie", highlight: "", text: "", code: "", note: "", buttonText: "Bekijk", buttonLink: "devices.html", image: "", theme: "navy", placements: ["home"], startsAt: today(), endsAt: "" };
   }
 
   HT.pages.promos = {

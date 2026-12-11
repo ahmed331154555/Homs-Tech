@@ -12,7 +12,7 @@
     <link rel="stylesheet" href="assets/tactile-ui.css?v=20261206-nofonts" />
     <style>
       :root{font-family:Inter,Arial,sans-serif;color:#172b43;background:#f7f9fc}*{box-sizing:border-box}body{margin:0}.hero{background:#071d2d;color:#fff;padding:48px 20px;text-align:center}.hero h1{font-size:clamp(28px,5vw,42px);margin:0 0 10px}.hero p{color:#d5e2ef}.score{font-size:34px;font-weight:800;color:#93c5fd}.wrap{max-width:1000px;margin:28px auto;padding:0 18px}.filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}.filters button{padding:9px 14px;border:1px solid #d5dfeb;background:#fff;border-radius:999px;cursor:pointer}.filters button.active{background:#2563eb;color:#fff}.list{display:grid;gap:12px}.card{background:#fff;border:1px solid #e2e8f0;border-radius:14px;padding:18px}.stars{color:#e3a008;letter-spacing:2px}.meta{font-size:13px;color:#64748b;margin:7px 0}.card p{line-height:1.65;white-space:pre-wrap}.reply{margin-top:12px;padding:12px;background:#f1f6fc;border-radius:10px}.empty{text-align:center;color:#64748b;padding:30px}.brand{font-weight:800;letter-spacing:.05em}.brand span{color:#60a5fa}
-    </style>
+    .rv-cta{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:20px}.rv-btn{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:0 18px;border-radius:12px;border:1.5px solid rgba(255,255,255,.35);color:#fff;font-weight:700;font-size:15px;text-decoration:none}.rv-btn.primary{background:#1683f8;border-color:#1683f8}.rv-btn:hover{filter:brightness(1.08)}.rv-note{margin:14px auto 0;max-width:460px;font-size:13px;color:#b9c8d8}.filters[hidden],.filters [hidden]{display:none!important}</style>
   <link rel="stylesheet" href="assets/homs-typography.css?v=20261208-srchA">
 <style>.rv-hero h1{color:#fff!important}main{max-width:1100px!important}</style>
 </head>
@@ -52,6 +52,11 @@
       <p>Echte beoordelingen van klanten die HOMS TECH hebben gebruikt.</p>
       <div class="score" id="score">—</div>
       <div id="count">Beoordelingen laden…</div>
+      <div class="rv-cta">
+        <a class="rv-btn primary" id="rvGoogle" href="https://www.google.com/maps/search/HOMS+TECH" target="_blank" rel="noopener">★ Schrijf een review op Google</a>
+        <a class="rv-btn" href="contact.html">Vraag of opmerking?</a>
+      </div>
+      <p class="rv-note">Klanten krijgen na hun reparatie of bestelling ook een persoonlijke link om hier een beoordeling te plaatsen.</p>
     </section>
     <main class="wrap">
       <div class="filters">
@@ -65,9 +70,19 @@
       </section>
     </main>
     <script>
-      let type="all";const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-      async function load(){try{const r=await fetch("/api/reviews"+(type==="all"?"":"?type="+type));const d=await r.json();if(!r.ok)throw new Error(d.error);document.getElementById("score").textContent=Number(d.summary.average).toFixed(1)+"/5 ★";document.getElementById("count").textContent=d.summary.count+" gepubliceerde beoordelingen";document.getElementById("list").innerHTML=d.reviews.length?d.reviews.map(x=>'<article class="card"><div class="stars">'+("★".repeat(x.rating))+("☆".repeat(5-x.rating))+'</div><h3>'+esc(x.title||"Beoordeling")+'</h3><div class="meta">'+esc(x.customer_name)+' · '+esc(({repair:"Reparatie",buy:"Aankoop",sell:"Verkoop"}[x.order_type]||"Klant"))+'</div><p>'+esc(x.body)+'</p>'+(x.admin_reply?'<div class="reply"><strong>Reactie HOMS TECH</strong><p>'+esc(x.admin_reply)+'</p></div>':'')+'</article>').join(""):'<div class="empty">Er zijn nog geen beoordelingen in deze categorie.</div>';}catch(e){document.getElementById("list").innerHTML='<div class="empty">Beoordelingen konden niet worden geladen.</div>';}}
-      document.querySelector(".filters").addEventListener("click",e=>{const b=e.target.closest("button[data-type]");if(!b)return;type=b.dataset.type;document.querySelectorAll("[data-type]").forEach(x=>x.classList.toggle("active",x===b));load();});load();
+      let type="all",all=[];const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+      const LABEL={repair:"Reparatie",buy:"Aankoop",sell:"Verkoop"};
+      function card(x){const r=Math.max(1,Math.min(5,Number(x.rating)||5));return '<article class="card"><div class="stars" aria-label="'+r+' van 5 sterren">'+"★".repeat(r)+"☆".repeat(5-r)+'</div><h3>'+esc(x.title||"Beoordeling")+'</h3><div class="meta">'+esc(x.customer_name)+' · '+esc(LABEL[x.order_type]||"Klant")+'</div><p>'+esc(x.body)+'</p>'+(x.admin_reply?'<div class="reply"><strong>Reactie HOMS TECH</strong><p>'+esc(x.admin_reply)+'</p></div>':'')+'</article>'}
+      function paint(){const list=type==="all"?all:all.filter(x=>x.order_type===type);document.getElementById("list").innerHTML=list.length?list.map(card).join(""):'<div class="empty">Er zijn nog geen beoordelingen in deze categorie.</div>'}
+      async function load(){try{const r=await fetch("/api/reviews");const d=await r.json();if(!r.ok)throw new Error(d.error);all=Array.isArray(d.reviews)?d.reviews:[];const n=Number(d.summary&&d.summary.count)||0,avg=Number(d.summary&&d.summary.average)||0;
+        document.getElementById("score").textContent=n?avg.toFixed(1).replace(".",",")+"/5 ★":"Nog geen beoordelingen";document.getElementById("count").textContent=n?n+(n===1?" gepubliceerde beoordeling":" gepubliceerde beoordelingen"):"Wees de eerste die een review schrijft.";
+        /* Only show category buttons that have reviews. */
+        document.querySelectorAll(".filters [data-type]").forEach(b=>{if(b.dataset.type!=="all")b.hidden=!all.some(x=>x.order_type===b.dataset.type)});
+        document.querySelector(".filters").hidden=document.querySelectorAll(".filters [data-type]:not([hidden])").length<3;
+        paint()}catch(e){document.getElementById("count").textContent="";document.getElementById("list").innerHTML='<div class="empty">Beoordelingen konden niet worden geladen.</div>'}}
+      document.querySelector(".filters").addEventListener("click",e=>{const b=e.target.closest("button[data-type]");if(!b)return;type=b.dataset.type;document.querySelectorAll("[data-type]").forEach(x=>x.classList.toggle("active",x===b));paint();});
+      fetch("/api/reviews/google").then(r=>r.ok?r.json():null).then(g=>{if(g&&/^https:\/\//.test(g.writeUrl||""))document.getElementById("rvGoogle").href=g.writeUrl}).catch(()=>{});
+      load();
     </script>
     <footer class="ht-site-footer" aria-label="Footer HOMS TECH"></footer>
     <script src="assets/homs-global-nav.js?v=20261210-co1"></script>

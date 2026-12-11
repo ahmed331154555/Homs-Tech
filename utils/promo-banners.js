@@ -115,10 +115,26 @@ function isLive(banner, today) {
 }
 
 /* Public view: live banners for one page; uploaded photos become URLs. */
+// A banner still showing the admin's default text ("Nieuwe actie") with no
+// offer text, highlight or code is unfinished and stays off the site.
+function isUnfinished(b) {
+  return (
+    /^nieuwe actie$/i.test(String(b.title || "").trim()) &&
+    !b.text &&
+    !b.highlight &&
+    !b.code
+  );
+}
+
 function publicPromoBanners(input, page, now = new Date(), hashOf = null) {
   const today = amsterdamToday(now);
   return normalizePromoBanners(input)
-    .filter((b) => isLive(b, today) && (!page || b.placements.includes(page)))
+    .filter(
+      (b) =>
+        isLive(b, today) &&
+        !isUnfinished(b) &&
+        (!page || b.placements.includes(page)),
+    )
     .map((b) => ({
       id: b.id,
       kicker: b.kicker,
@@ -139,6 +155,7 @@ function publicPromoBanners(input, page, now = new Date(), hashOf = null) {
 }
 
 module.exports = {
+  isUnfinished,
   MAX_BANNERS,
   THEMES,
   PLACEMENTS,
