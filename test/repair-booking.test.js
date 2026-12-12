@@ -498,3 +498,44 @@ test("repair options keep badge, warranty and one recommended choice", () => {
   assert.equal(r.options[0].recommended, true);
   assert.equal(r.options[1].recommended, false);
 });
+
+test("repair groups are kept and a single fixed price shows no quality name", () => {
+  const data = {
+    repairs: [
+      {
+        id: "scherm",
+        name: "Scherm vervangen",
+        group: "top",
+        options: [{ id: "origineel", name: "Origineel" }],
+      },
+      {
+        id: "microfoon",
+        name: "Microfoon vervangen",
+        group: "audio",
+        options: [{ id: "standaard", name: "Standaard" }],
+      },
+      { id: "x", name: "Iets", group: "nonsense", options: [] },
+    ],
+    models: [
+      {
+        id: "m1",
+        name: "Toestel",
+        prices: { microfoon: { standaard: 119 }, scherm: { origineel: 300 } },
+      },
+    ],
+  };
+  const cat = booking.publicCatalog(data);
+  assert.deepEqual(
+    cat.repairs.map((r) => r.group),
+    ["top", "audio", "top"],
+  );
+  const q = booking.quoteSelection(data, "m1", [
+    { repair: "microfoon", quality: "standaard" },
+    { repair: "scherm", quality: "origineel" },
+  ]);
+  assert.equal(q.total, 419);
+  assert.equal(
+    q.serviceName,
+    "Toestel · Microfoon vervangen, Scherm vervangen (Origineel)",
+  );
+});
