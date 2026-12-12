@@ -294,6 +294,11 @@ function amsterdamNow(now) {
 
 const RESERVED_OPTION_IDS = new Set(["minutes", "active"]);
 const MAX_OPTIONS = 4;
+/* Where a repair shows in the wizard: "top" = main list, the others are
+ * folded sections under "Andere reparaties". */
+const REPAIR_GROUPS = ["top", "camera", "body", "audio", "other", "svc"];
+/* An option with this id is a single fixed price: no quality choice. */
+const SINGLE_OPTION_ID = "standaard";
 
 /* Choices for one repair (e.g. three screen types). Ids stay fixed when the
  * name changes, so prices keep pointing at the right option. */
@@ -339,6 +344,7 @@ function normalizeRepairs(input, defaultOptions) {
       name,
       description: text(r?.description, 90),
       icon: slugify(r?.icon || "") || "wrench",
+      group: REPAIR_GROUPS.includes(r?.group) ? r.group : "top",
       keywords: (Array.isArray(r?.keywords) ? r.keywords : [])
         .map((k) => text(k, 40).toLowerCase())
         .filter(Boolean)
@@ -685,7 +691,7 @@ function quoteSelection(repairPrices, modelId, selection, customDevice) {
         .map(
           (i) =>
             i.name +
-            (i.quality
+            (i.quality && i.quality !== SINGLE_OPTION_ID
               ? " (" +
                 (catalog.repairs
                   .find((r) => r.id === i.repair)

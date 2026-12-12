@@ -7,7 +7,9 @@
   var API = "/api/admin/site-data/repairbooking";
   var TYPES = [["telefoon", "Telefoons"], ["tablet", "Tablets"]];
   var DAYS = [["mon", "Maandag"], ["tue", "Dinsdag"], ["wed", "Woensdag"], ["thu", "Donderdag"], ["fri", "Vrijdag"], ["sat", "Zaterdag"], ["sun", "Zondag"]];
-  var ICONS = [["screen", "Scherm"], ["battery", "Batterij"], ["plug", "Laadpoort"], ["camera", "Camera"], ["back", "Achterkant"], ["code", "Software"], ["wrench", "Overig"]];
+  var ICONS = [["screen", "Scherm"], ["battery", "Batterij"], ["plug", "Laadpoort"], ["camera", "Camera"], ["back", "Achterkant"], ["buttons", "Knoppen"], ["audio", "Geluid"], ["face", "Face ID"], ["finger", "Vingerafdruk"], ["water", "Water"], ["software", "Software"], ["search", "Onderzoek"], ["spark", "Schoonmaak"], ["code", "Code"], ["wrench", "Overig"]];
+  /* Where the repair shows in the booking wizard. */
+  var GROUPS = [["top", "Hoofdlijst"], ["camera", "Camera"], ["body", "Behuizing en knoppen"], ["audio", "Geluid"], ["other", "Overige reparaties"], ["svc", "Onderzoek en service"]];
 
   /* ---- pure helpers (exposed for tests) ---- */
   function slug(v) {
@@ -489,6 +491,8 @@
           name.addEventListener("change", function () { if (name.value.trim()) { r.name = name.value.trim(); save.mark(); paintMain(); } });
           var ico = HT.el("select.input", { "aria-label": t("Icoon") }, ICONS.map(function (o) { return HT.el("option", { value: o[0], text: t(o[1]), selected: r.icon === o[0] }); }));
           ico.addEventListener("change", function () { r.icon = ico.value; save.mark(); });
+          var grp = HT.el("select.input", { "aria-label": t("Groep") }, GROUPS.map(function (o) { return HT.el("option", { value: o[0], text: t(o[1]), selected: (r.group || "top") === o[0] }); }));
+          grp.addEventListener("change", function () { r.group = grp.value; save.mark(); });
           var desc = HT.el("input.input", { value: r.description || "", maxlength: 90, placeholder: t("Korte omschrijving, bijv. Barst, strepen of touch werkt niet"), "aria-label": t("Omschrijving") });
           desc.addEventListener("change", function () { r.description = desc.value.trim(); save.mark(); });
           var kw = HT.el("input.input", { value: r.keywords.join(", "), placeholder: t("zoekwoorden, gescheiden door komma’s"), "aria-label": t("Zoekwoorden") });
@@ -521,7 +525,7 @@
           if (r.options.length < 4) optBox.appendChild(HT.el("button.btn.btn-sm.rb-addopt", { type: "button", html: HT.icon("plus", 14) + "<span>" + esc(t("Optie toevoegen")) + "</span>", onclick: function () {
             var n = t("Nieuwe optie"); r.options.push({ id: optionId(r, n + "-" + (r.options.length + 1)), name: n, note: "" }); save.mark(); paintAll();
           } }));
-          rows.appendChild(HT.el("div.rb-rblock", null, [HT.el("div.rb-rrow", null, [name, ico, kw, HT.el("div.rb-racts", null, [up, del])]), desc, optBox]));
+          rows.appendChild(HT.el("div.rb-rblock", null, [HT.el("div.rb-rrow", null, [name, ico, grp, kw, HT.el("div.rb-racts", null, [up, del])]), desc, optBox]));
         });
         repairsCard.appendChild(rows);
       }
